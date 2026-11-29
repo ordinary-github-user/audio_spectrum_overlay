@@ -55,6 +55,7 @@ struct StaticString: StringImpl
 	INLINE constexpr StaticString& operator=(const StaticString& s)noexcept { m_data = s.m_data; m_size = s.m_size; return *this; }
 
 	INLINE constexpr Index size()const noexcept { return m_size; }
+	INLINE constexpr bool empty()const noexcept { return !m_size; }
 
 	INLINE constexpr void modify_size(Index size)noexcept { m_size = size; }
 
