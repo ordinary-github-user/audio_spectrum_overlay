@@ -2,6 +2,7 @@
 #include <charconv>
 #include "../Algorithm/Iequal.h"
 #include "../Concepts/Char.h"
+#include "../Concepts/Class.h"
 #include "../Concepts/FixSized.h"
 #include "../Concepts/ForEach.h"
 #include "../Concepts/LinearContainer.h"
@@ -39,6 +40,21 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		bool WtfVerify{};//might crash if (!WtfVerify && !Wtf8::valid(input))
 		CONSTEVAL bool valid()const noexcept { return !AllowUnknowns || KeyVerify; }
 	};
+	template<bool AllowMissing, class T>
+	constexpr bool need_init{ []static
+	{
+		using U = std::remove_cvref_t<T>;
+		/* */if constexpr (!AllowMissing) return !__is_trivially_copyable(U);
+		else if constexpr ($NotClass<U>) return false;
+		else if constexpr (!__is_trivially_copyable(U)) return true;
+		else if constexpr ($FixSized<U>) return need_init<AllowMissing, ElementOf<U>>;
+		else if constexpr ($TupleLike<U>) return []<usize...I>(std::index_sequence<I...>)static
+		{
+			return (... || need_init<AllowMissing, typename std::tuple_element<I, std::remove_cvref_t<U>>::type>);
+		}(std::make_index_sequence<std::tuple_size<std::remove_cvref_t<U>>::value>{});
+		else if constexpr ($Reflection<U>) return Reflection::size<U> != 0;
+		else return true;	
+	}() };
 	template<FixedString string, bool advance = true>
 	INLINE constexpr bool consume_iequal_unsafe(std::conditional_t<advance, c8 const*&, c8 const*> pBegin)noexcept
 	{
@@ -688,10 +704,8 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		}
 		if (!result)
 		{
-			if constexpr (requires{result.unchecked_emplace(); })
-				result.unchecked_emplace();
-			else
-				result.emplace();
+			if constexpr (requires{result.unchecked_emplace(); }) result.unchecked_emplace();
+			else                                                  result.emplace();
 		}
 		SJN_PARSE_RETURN(parse_impl<opts, LogError...>(*result, input));
 	}
@@ -730,8 +744,10 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		if (result.size() != n)
 		{
 			using T = ElementOf<decltype(result)>;
-			if constexpr (__is_trivially_copyable(T) && requires{result.resize_uninitialized(n); })result.resize_uninitialized(n);
-			else/*                                                                               */result.resize(n);
+			if constexpr (requires{ result.resize_uninitialized(n); } && !need_init<opts.AllowMissing, T>)
+				result.resize_uninitialized(n);
+			else
+				result.resize(n);
 		}
 		for (auto& x: result)
 		{
