@@ -33,7 +33,7 @@
 #include "lib/Windows/Exit.h"
 #include "lib/Windows/File/File.h"
 #include "lib/Windows/File/Filepath.h"
-#include "lib/Windows/File/StaticFileMonitor.h"
+#include "lib/Windows/File/SuperiorFileMonitor.h"
 #include "lib/Windows/Input/Keycode.h"
 #include "lib/Windows/Input/RawInput.h"
 namespace AudioSpectrum
@@ -235,8 +235,8 @@ namespace AudioSpectrum
 	};
 
 	using Input = RawInput<{.keyboard = 1, .mouse = 1, .mouseMove = 0, .lockState = 0, .allowFakeInput = 1 }>;
-	using CfgMonitor = Windows::DynamicFileMonitor<Windows::NtPath>;
-	GLOBAL CfgMonitor cfgMonitor{};
+	using CfgMonitor = SuperiorFileMonitor<Windows::DynamicFileMonitor<Windows::NtPath>>;
+	GLOBAL CfgMonitor cfgMonitor;
 	GLOBAL Overlay<Input, Direct2D::Graphics> overlay;
 	GLOBAL Config cfg;
 	GLOBAL ConfigState cfgState{.valid=1,.initialized=0};
@@ -567,13 +567,9 @@ namespace AudioSpectrum
 	> keystates;
 	inline bool loadCfgImpl()noexcept
 	{
-		const Opt<DynamicArray<u8>> chars{ readFile(cfgMonitor.path()) };
-		if (!chars) [[unlikely]]
-			return false;
-		if (!chars->size()) [[unlikely]]
-			return false;
-		const u8* pBegin{ chars->data() + ((chars->size() >= 3 && byte_pattern_simd_preload<"EF BB BF">.match(chars->data())) ? u8{3} : u8{0}) };
-		const u8* pEnd{ chars->end() };
+		const DynamicArray<u8>& chars{ cfgMonitor.bytes() };
+		const u8* pBegin{ chars.data() + ((chars.size() >= 3 && byte_pattern_simd_preload<"EF BB BF">.match(chars.data())) ? u8{3} : u8{0}) };
+		const u8* pEnd{ chars.end() };
 		auto oldCfg{ cfg };
 		const auto rollback{ [&]
 		{
@@ -766,21 +762,19 @@ namespace AudioSpectrum
 		Sjn::print<printOpts>(sb, cfg);
 		const bool succeed{ writeFile(cfgMonitor.path(), sb.str()) };
 		if (succeed) [[likely]]
-			cfgMonitor.update();
+			cfgMonitor.ignore();
 		else [[unlikely]] if (cfg.beep)
 			beeper(500, 500);
 		return succeed;
 	}
 	inline void loadCfg(bool& cfgChanged)noexcept
 	{
-		switch (cfgMonitor.update())
+		switch (cfgMonitor.update(TimePointDiff::seconds(0.1)))
 		{
 			case CfgMonitor::Status::no_access: [[unlikely]]
 			{
-				if (!cfgState.valid)
-					break;
-				saveConfig();
-				[[fallthrough]];
+				if (!cfgState.valid || !saveConfig())break;
+				else [[fallthrough]];
 			}
 			case CfgMonitor::Status::modified: [[unlikely]]
 			{
@@ -790,8 +784,7 @@ namespace AudioSpectrum
 				if (cfg.beep)beeper(success ? 1000_u32 : 500_u32, 500);
 				break;
 			}
-			case CfgMonitor::Status::not_modified:break;
-			default:UNREACHABLE;
+			default:break;
 		}
 	}
 	inline void reset()noexcept
