@@ -136,12 +136,9 @@ namespace AudioSpectrum
 			template<auto...args>
 			friend constexpr void print_impl(auto& os, Pitch x)noexcept
 			{
-				const T midi{ f2midi(x.hz) };
-				const T midi_rounded{ Math::round(midi) };
-				if (midi == midi_rounded) [[likely]]
-					Sjn::print_impl<args...>(os, midi2note<typename std::remove_cvref_t<decltype(os)>::char_type>(static_cast<i64>(midi_rounded)));
-				else[[unlikely]]
-					Sjn::print_impl<args...>(os, x.hz);
+				const auto note{ f2note_roundtrip<typename std::remove_cvref_t<decltype(os)>::char_type>(x.hz) };
+				if (note.empty())[[unlikely]]Sjn::print_impl<args...>(os, x.hz);
+				else               [[likely]]Sjn::print_impl<args...>(os, note);
 			}
 		};
 		struct Source
@@ -153,10 +150,10 @@ namespace AudioSpectrum
 			{
 			#if MSVC//msvc bug
 				.min{ []static consteval {return note2f<"C3">;}() },
-				.max{ []static consteval {return note2f<"C7">;}() }
+				.max{ []static consteval {return note2f<"C8">;}() }
 			#else
 				.min{ note2f<"C3"> },
-				.max{ note2f<"C7"> }
+				.max{ note2f<"C8"> }
 			#endif
 			};
 			u8 nBinsPerOctave{ 128 };

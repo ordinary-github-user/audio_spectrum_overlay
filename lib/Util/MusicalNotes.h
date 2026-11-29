@@ -6,8 +6,6 @@
 #include "Concepts/Floating.h"
 #include "DataStructures/FixedStringImpl.h"
 #include "DataStructures/StaticStringImpl.h"
-#include "Macro/Empty.h"
-#include "Macro/If.h"
 #include "StaticAssert.h"
 #include "StringFormat/Int2Chars.h"
 template<$Floating T>
@@ -17,9 +15,9 @@ INLINE constexpr T f2midi(T f)noexcept
 	return T{ 69 } + T{ 12 } * Math::log2(f / T{ 440 });//MIDI:69 = 440Hz = A4
 }
 template<$Char T>
-INLINE constexpr StaticString<T, sdec2chars_required_buffer_size<i64> +2> midi2note($SInt auto midi)noexcept
+INLINE constexpr StaticString<T, sdec2chars_required_buffer_size<i64> + 2> midi2note($SInt auto midi)noexcept
 {
-	StaticString<T, sdec2chars_required_buffer_size<i64> +2> result;
+	StaticString<T, sdec2chars_required_buffer_size<i64> + 2> result;
 	T* p{ result.data() };
 	const i64 octave{ (midi - (midi % 12 + 12) % 12) / 12 - 1 };//floor(midi / 12) - 1
 	const u8 k{ (u8)((midi % 12 + 12) % 12) };
@@ -44,7 +42,7 @@ INLINE constexpr StaticString<T, sdec2chars_required_buffer_size<i64> +2> midi2n
 	return result;
 }
 template<$Char T>
-INLINE constexpr StaticString<T, sdec2chars_required_buffer_size<i64> +2> f2closestNote($Floating auto f)noexcept
+INLINE constexpr StaticString<T, sdec2chars_required_buffer_size<i64> + 2> f2closestNote($Floating auto f)noexcept
 {
 	const i64 midi{ static_cast<i64>(Math::round(f2midi(f))) };
 	return midi2note<T>(midi);
@@ -88,6 +86,16 @@ constexpr auto note2f{ [] static->T//msvc bug: do not replace auto with T
 	if (!note2f_impl(note, result)) UNREACHABLE;
 	return result;
 }() };
+//return "" if cant roundtrip
+template<$Char T>
+INLINE constexpr StaticString<T, sdec2chars_required_buffer_size<i64> + 2> f2note_roundtrip($Floating auto f)noexcept
+{
+	using F = std::remove_cvref_t<decltype(f)>;
+	const i64 midi{ static_cast<i64>(Math::round(f2midi(f))) };
+	const F back{ F{ 440 } * Math::exp2(static_cast<F>(midi - 69) / F{ 12 }) };
+	if (back != f)return {};
+	else          return midi2note<T>(midi);
+}
 //https://en.wikipedia.org/wiki/Piano_key_frequencies
 STATIC_ASSERT([]static
 {
