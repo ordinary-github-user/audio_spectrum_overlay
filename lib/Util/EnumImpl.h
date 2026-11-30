@@ -9,7 +9,6 @@
 #include "EnumDefinition.h"
 #include "EnumName.h"
 #include "Fold.h"
-#include "Hash/MinHash.h"
 #include "Inline.h"
 #include "Iota.h"
 #include "IsDigit.h"
@@ -85,33 +84,6 @@ constexpr void advance_enum_unsafe(T& e)noexcept
 template<bool AssumeMinLen, $Enum T, usize...I>
 constexpr bool parse_enum_impl($String auto&& input, T& result, std::index_sequence<I...>)noexcept
 {
-#if !MSVC
-	if constexpr (Enum<T>::count >= 3)
-	{
-		using Char = ElementOf<decltype(input)>;
-		if constexpr (!AssumeMinLen)
-			if (input.size() < compact<Algorithm::min(enum_name_fixed_string<Enum<T>::entries[I], Char>...)>)
-				return false;
-		using Hasher = MinHash<true, enum_name_fixed_string<Enum<T>::entries[I], Char>...>;
-		using Hash = Hasher::Result;
-		static constexpr std::array<Hash, Enum<T>::count> hashes{ Hasher::operator()(enum_name_fixed_string<Enum<T>::entries[I], Char>)... };
-		return Switch<hashes>(
-			Hasher::operator()(input),
-			[&]<Hash H>(ImmediateValue<H>)LAMBDA_INLINE
-			{
-				static constexpr T e{ Enum<T>::entries[Algorithm::find_index_unsafe(hashes, H)] };
-				if (enum_name<e> == input)
-				{
-					result = e;
-					return true;
-				}
-				return false;
-			},
-			[]STATIC_LAMBDA_INLINE{ return false; }
-		);
-	}
-	else//todo: AssumeMinLen
-#endif
 	return ((enum_name<Enum<T>::entries[I]> == input ? ((result = constant<Enum<T>::entries[I]>), true) : false) || ...);
 }
 

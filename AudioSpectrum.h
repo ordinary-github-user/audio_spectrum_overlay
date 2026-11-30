@@ -89,18 +89,17 @@ namespace AudioSpectrum
 		{
 			f32 size{0.05f};
 			String16 familyName{ L"consolas" };
-			bool valid()const noexcept { return Math::isFinite(size) && size > 0; }
+			constexpr bool sjn_parse_valid()const noexcept { return Math::isFinite(size) && size > 0; }
 		};
 		struct Fps
 		{
 			bool enable{ true };
 			Math::float2 position{ 0.045f, 0.04f };
 			Font font;
-			bool valid()const noexcept
+			constexpr bool sjn_parse_valid()const noexcept
 			{
 				return position[0] >= 0 && position[0] <= 1
-					&& position[1] >= 0 && position[1] <= 1
-					&& font.valid();
+					&& position[1] >= 0 && position[1] <= 1;
 			}
 		};
 		struct Keybinds
@@ -159,7 +158,7 @@ namespace AudioSpectrum
 			u8 nBinsPerOctave{ 128 };
 			u8 nCyclePerWindow{ 16 };
 			f32 boostDb{ 0 };
-			bool valid()const noexcept
+			constexpr bool sjn_parse_valid()const noexcept
 			{
 				return nBinsPerOctave != 0
 					&& Pitch<f32>{ 1 } <= frequency.min && frequency.min < frequency.max && Math::isFinite(frequency.max.hz)
@@ -187,14 +186,13 @@ namespace AudioSpectrum
 			f32 strokeWidth{ 0.003f };
 			Hsla<f32> color;
 			Maximum maximum{};
-			bool valid()const noexcept
+			constexpr bool sjn_parse_valid()const noexcept
 			{
 				return left >= 0 && left <= 1
 					&& right > left && right <= 1
 					&& base >= 0 && base <= 1
 					&& Math::isFinite(scale)
-					&& (!is_harmonic(displayMode) || (nHarmonic != 0 && max_harmonic_multiple(displayMode, nHarmonic) <= u8(-1)))
-					&& maximum.font.valid();
+					&& (!is_harmonic(displayMode) || (nHarmonic != 0 && max_harmonic_multiple(displayMode, nHarmonic) <= u8(-1)));
 			}
 		};
 		bool beep{};
@@ -210,23 +208,18 @@ namespace AudioSpectrum
 			Graph{.base = 0.95f,.displayMode = DisplayMode::harmonic_product_odd	,.nHarmonic=4,.scale = 160000000	,.autoScaleGraphId = usize{},.color{0.36f, 1.f,0.85f,.8f}}
 		};
 		Fps fps{};
-		bool valid()const noexcept
+		constexpr bool sjn_parse_valid()const noexcept
 		{
 			if (!Math::isFinite(globalScale) || globalScale <= 0.f) [[unlikely]] return false;
 			if (!Math::isFinite(wait.count())) [[unlikely]] return false;
-			for (const auto& source : sources)
-				if (!source.valid()) [[unlikely]]
-					return false;
 			for (const auto& graph : graphs)
 			{
-				if (!graph.valid() || graph.sourceId >= sources.size()) [[unlikely]]
+				if (graph.sourceId >= sources.size()) [[unlikely]]
 					return false;
 				if (graph.autoScaleGraphId)
 					if (const auto id{ *graph.autoScaleGraphId }; id == graphs.index_of(graph) || id >= graphs.size() || !graphs[id].enable || graphs[id].autoScaleGraphId) [[unlikely]]
 						return false;
 			}
-			if (!fps.valid()) [[unlikely]]
-				return false;
 			return true;
 		}
 	};
@@ -279,7 +272,7 @@ namespace AudioSpectrum
 		INLINE f32 nyquist()const noexcept { return samplesPerSec() * .5f; }
 		INLINE u32 binCountInternal()const noexcept { return frequencyBins.size(); }
 		INLINE u32 binCountDisplay()const noexcept { return harmonicIndexes.extend<0>(); }
-		INLINE f32 bin2f(f32 index)const noexcept { return fMin * Math::pow(binRatio, index); }
+		INLINE f32 bin2f(f32 index)const noexcept { return fMin * Math::exp2(index * nOctavesPerBin); }
 		INLINE f32 bin2f(u32 index)const noexcept { return bin2f(f32(index)); }
 		INLINE f32 f2bin(f32 f)const noexcept { return Math::log2(f / fMin) / nOctavesPerBin; }
 		INLINE f32 f2octaveDistToFmin(f32 f)const noexcept { return Math::log2(f / fMin); }
@@ -575,7 +568,7 @@ namespace AudioSpectrum
 			sources.clear();
 			graphs.clear();
 		} };
-		if (!Sjn::parse<parseOpts>(cfg, Span{ pBegin, pEnd }) || !cfg.valid()) [[unlikely]]
+		if (!Sjn::parse<parseOpts>(cfg, Span{ pBegin, pEnd })) [[unlikely]]
 			return (rollback(), false);
 		const u32 w{ overlay.size()[0] };
 		const u32 h{ overlay.size()[1] };
