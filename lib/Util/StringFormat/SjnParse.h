@@ -17,7 +17,6 @@
 #include "../ElementOf.h"
 #include "../EnumImpl.h"
 #include "../fast_float.h"
-#include "../Hash/MinHash.h"
 #include "../Macro/ForEach.h"
 #include "../Macro/If.h"
 #include "../Macro/MovForward.h"
@@ -767,6 +766,9 @@ namespace Sjn//(S)uperior (J)son (N)otation
 	requires(!$ForEach<decltype(result)> && !$String<decltype(result)>)
 	{
 		using T = std::remove_cvref_t<decltype(result)>;
+		static constexpr bool friend_valid{ requires{ { sjn_parse_valid(result)  } -> $Same<bool>; } };
+		static constexpr bool member_valid{ requires{ { result.sjn_parse_valid() } -> $Same<bool>; } };
+		static_assert(!(friend_valid && member_valid), "you only need 1 of those");
 		static constexpr auto N{ compact<sizeof...(I)> };
 		if (input[0] != '{') [[unlikely]]
 			SJN_PARSE_RETURN_FAIL();
@@ -778,7 +780,9 @@ namespace Sjn//(S)uperior (J)son (N)otation
 			else [[likely]]
 			{
 				input += 1;
-				return true;
+				/* */if constexpr (friend_valid)return sjn_parse_valid(result);
+				else if constexpr (member_valid)return result.sjn_parse_valid();
+				else return true;
 			}
 		}
 		else 
@@ -799,7 +803,9 @@ namespace Sjn//(S)uperior (J)son (N)otation
 						if (not_seen.any()) [[unlikely]]
 							SJN_PARSE_RETURN_FAIL(+TS(", Some keys missing"));
 					input += 1;
-					return true;
+					/* */if constexpr (friend_valid)return sjn_parse_valid(result);
+					else if constexpr (member_valid)return result.sjn_parse_valid();
+					else return true;
 				}
 				if constexpr (N == 1 && !opts.AllowUnknowns)
 				{
@@ -849,60 +855,24 @@ namespace Sjn//(S)uperior (J)son (N)otation
 						input += 1;
 						if (!skip_garbage<opts, LogError...>(input)) [[unlikely]]SJN_PARSE_RETURN_FAIL();
 					}
-		#if !MSVC
-					if constexpr (N >= 2 && !opts.AllowUnknowns)//todo
+					bool error{};
+					const bool key_not_found
+					{ ((
+						(Reflection::name<T, I> == key) ?
+						(
+							(!not_seen.template at<I>() || !parse_impl<opts, LogError...>(Reflection::at<I>(result), input)) ?
+							((error = true),false) :
+							(not_seen.template set<I, false>(),false)
+						) :
+						true
+					)&&...) };
+					if (key_not_found) [[unlikely]]
 					{
-						using Hasher = MinHash<true, Reflection::name<T, I>.chars...>;//assume key.size() >= minKeyLen
-						using Hash = Hasher::Result;
-						static constexpr std::array<Hash, N> hashes{ Hasher::operator()(Reflection::name<T, I>.chars)... };
-						if (!Switch<hashes>(
-							Hasher::operator()(key),
-							[&]<Hash H>(ImmediateValue<H>)LAMBDA_INLINE
-							{
-								static constexpr auto index{ Algorithm::find_index_unsafe(hashes, H) };//for MinHash, index == H
-								if constexpr (opts.KeyVerify)
-									if (Reflection::name<T, index> != key) [[unlikely]]
-										SJN_PARSE_RETURN_FAIL(+TS(", Failed to parse unknown key "), key);
-								if (!not_seen.template at<index>()) [[unlikely]]
-									SJN_PARSE_RETURN_FAIL(+(TS(", Duplicate key: ") + Reflection::name<T, index>));
-								if (parse_impl<opts, LogError...>(Reflection::at<index>(result), input)) [[likely]]
-								{
-									not_seen.template set<index, false>();
-									return true;
-								}
-								else [[unlikely]]
-									SJN_PARSE_RETURN_FAIL(+TS(", Failed to parse "), key);
-							},
-							[&]LAMBDA_INLINE //name not found, not even hash match
-							{
-								[[unlikely]];
-								SJN_PARSE_RETURN_FAIL(+TS(", Unknown key "), key);
-							}
-							)) [[unlikely]]
-								return false;
+						if constexpr (opts.AllowUnknowns) { if (!skip_unknowns<opts, LogError...>(input))SJN_PARSE_RETURN_FAIL(+TS(", Failed to parse unknown key "), key); }
+						else SJN_PARSE_RETURN_FAIL(+TS(", Unknown key "), key);
 					}
-					else
-		#endif
-					{
-						bool error{};
-						const bool key_not_found
-						{ ((
-							(Reflection::name<T, I> == key) ?
-							(
-								(!not_seen.template at<I>() || !parse_impl<opts, LogError...>(Reflection::at<I>(result), input)) ?
-								((error = true),false) :
-								(not_seen.template set<I, false>(),false)
-							) :
-							true
-						)&&...) };
-						if (key_not_found) [[unlikely]]
-						{
-							if constexpr (opts.AllowUnknowns) { if (!skip_unknowns<opts, LogError...>(input))SJN_PARSE_RETURN_FAIL(+TS(", Failed to parse unknown key "), key); }
-							else SJN_PARSE_RETURN_FAIL(+TS(", Unknown key "), key);
-						}
-						if (error) [[unlikely]]
-							SJN_PARSE_RETURN_FAIL(+TS(", Failed to parse "), key);
-					}
+					if (error) [[unlikely]]
+						SJN_PARSE_RETURN_FAIL(+TS(", Failed to parse "), key);
 				}
 			}
 		}
