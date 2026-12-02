@@ -766,9 +766,11 @@ namespace Sjn//(S)uperior (J)son (N)otation
 	requires(!$ForEach<decltype(result)> && !$String<decltype(result)>)
 	{
 		using T = std::remove_cvref_t<decltype(result)>;
-		static constexpr bool friend_valid{ requires{ { sjn_parse_valid(result)  } -> $Same<bool>; } };
-		static constexpr bool member_valid{ requires{ { result.sjn_parse_valid() } -> $Same<bool>; } };
-		static_assert(!(friend_valid && member_valid), "you only need 1 of those");
+		static constexpr bool friend_on_finish_bool{ requires{ { sjn_parse_on_finish(result)  } -> $Same<bool>; } };
+		static constexpr bool friend_on_finish_void{ requires{ { sjn_parse_on_finish(result)  } -> $Same<void>; } };
+		static constexpr bool member_on_finish_bool{ requires{ { result.sjn_parse_on_finish() } -> $Same<bool>; } };
+		static constexpr bool member_on_finish_void{ requires{ { result.sjn_parse_on_finish() } -> $Same<void>; } };
+		static_assert(usize{ friend_on_finish_bool } + usize{ friend_on_finish_void } + usize{ member_on_finish_bool } + usize{ member_on_finish_void } <= 1, "you only need 1 of those");
 		static constexpr auto N{ compact<sizeof...(I)> };
 		if (input[0] != '{') [[unlikely]]
 			SJN_PARSE_RETURN_FAIL();
@@ -780,8 +782,10 @@ namespace Sjn//(S)uperior (J)son (N)otation
 			else [[likely]]
 			{
 				input += 1;
-				/* */if constexpr (friend_valid)return sjn_parse_valid(result);
-				else if constexpr (member_valid)return result.sjn_parse_valid();
+				/* */if constexpr (friend_on_finish_bool)return sjn_parse_on_finish(result);
+				else if constexpr (member_on_finish_bool)return result.sjn_parse_on_finish();
+				else if constexpr (friend_on_finish_void)return (sjn_parse_on_finish(result), true);
+				else if constexpr (member_on_finish_void)return (result.sjn_parse_on_finish(), true);
 				else return true;
 			}
 		}
@@ -803,8 +807,10 @@ namespace Sjn//(S)uperior (J)son (N)otation
 						if (not_seen.any()) [[unlikely]]
 							SJN_PARSE_RETURN_FAIL(+TS(", Some keys missing"));
 					input += 1;
-					/* */if constexpr (friend_valid)return sjn_parse_valid(result);
-					else if constexpr (member_valid)return result.sjn_parse_valid();
+					/* */if constexpr (friend_on_finish_bool)return sjn_parse_on_finish(result);
+					else if constexpr (member_on_finish_bool)return result.sjn_parse_on_finish();
+					else if constexpr (friend_on_finish_void)return (sjn_parse_on_finish(result), true);
+					else if constexpr (member_on_finish_void)return (result.sjn_parse_on_finish(), true);
 					else return true;
 				}
 				if constexpr (N == 1 && !opts.AllowUnknowns)

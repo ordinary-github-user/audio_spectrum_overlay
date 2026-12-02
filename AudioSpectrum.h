@@ -89,14 +89,14 @@ namespace AudioSpectrum
 		{
 			f32 size{0.05f};
 			String16 familyName{ L"consolas" };
-			constexpr bool sjn_parse_valid()const noexcept { return Math::isFinite(size) && size > 0; }
+			constexpr bool sjn_parse_on_finish()const noexcept { return Math::isFinite(size) && size > 0; }
 		};
 		struct Fps
 		{
 			bool enable{ true };
 			Math::float2 position{ 0.045f, 0.04f };
 			Font font;
-			constexpr bool sjn_parse_valid()const noexcept
+			constexpr bool sjn_parse_on_finish()const noexcept
 			{
 				return position[0] >= 0 && position[0] <= 1
 					&& position[1] >= 0 && position[1] <= 1;
@@ -158,7 +158,7 @@ namespace AudioSpectrum
 			u8 nBinsPerOctave{ 128 };
 			u8 nCyclePerWindow{ 16 };
 			f32 boostDb{ 0 };
-			constexpr bool sjn_parse_valid()const noexcept
+			constexpr bool sjn_parse_on_finish()const noexcept
 			{
 				return nBinsPerOctave != 0
 					&& Pitch<f32>{ 1 } <= frequency.min && frequency.min < frequency.max && Math::isFinite(frequency.max.hz)
@@ -186,7 +186,7 @@ namespace AudioSpectrum
 			f32 strokeWidth{ 0.003f };
 			Hsla<f32> color;
 			Maximum maximum{};
-			constexpr bool sjn_parse_valid()const noexcept
+			constexpr bool sjn_parse_on_finish()const noexcept
 			{
 				return left >= 0 && left <= 1
 					&& right > left && right <= 1
@@ -208,7 +208,7 @@ namespace AudioSpectrum
 			Graph{.base = 0.95f,.displayMode = DisplayMode::harmonic_product_odd	,.nHarmonic=4,.scale = 160000000	,.autoScaleGraphId = usize{},.color{0.36f, 1.f,0.85f,.8f}}
 		};
 		Fps fps{};
-		constexpr bool sjn_parse_valid()const noexcept
+		constexpr bool sjn_parse_on_finish()const noexcept
 		{
 			if (!Math::isFinite(globalScale) || globalScale <= 0.f) [[unlikely]] return false;
 			if (!Math::isFinite(wait.count())) [[unlikely]] return false;
@@ -490,10 +490,8 @@ namespace AudioSpectrum
 							{
 								const f32 hFront{ points[iFront][1] };
 								const f32 iBinMid{ (iFront + iBin - 1) * 0.5f };
-								if (maximums.size() < nMaximums)
-									maximums.emplace(hFront, iBinMid);
-								else if (maximums.root().h < hFront)
-									maximums.replaceRoot(hFront, iBinMid);
+								/* */if (maximums.size() < nMaximums)maximums.emplace     (hFront, iBinMid);
+								else if (maximums.root().h < hFront) maximums.replace_root(hFront, iBinMid);
 								rise = false;
 							}
 							prevH = h;
@@ -516,10 +514,8 @@ namespace AudioSpectrum
 							{
 								const f32 hFront{ pSource->absFrequencyBins[iFront] };
 								const f32 iBinMid{ (iFront + iBin - 1) * 0.5f };
-								if (maximums.size() < nMaximums)
-									maximums.emplace(hFront, iBinMid);
-								else if (maximums.root().h < hFront)
-									maximums.replaceRoot(hFront, iBinMid);
+								/* */if (maximums.size() < nMaximums)maximums.emplace     (hFront, iBinMid);
+								else if (maximums.root().h < hFront) maximums.replace_root(hFront, iBinMid);
 								rise = false;
 							}
 							prevH = h;
