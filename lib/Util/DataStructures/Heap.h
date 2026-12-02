@@ -28,18 +28,18 @@ struct Heap
 	using Index = IndexOf<Container>;
 	Container m_data;
 private:
-	INLINE static constexpr Index indexParent(Index index)noexcept { return Index(Index(index - 1) / 2); }
-	INLINE static constexpr Index indexChildL(Index index)noexcept { return Index(Index(index * 2) + 1); }
-	INLINE static constexpr Index indexChildR(Index index)noexcept { return Index(Index(index * 2) + 2); }
+	INLINE static constexpr Index index_parent(Index index)noexcept { return Index(Index(index - 1) / 2); }
+	INLINE static constexpr Index index_child_l(Index index)noexcept { return Index(Index(index * 2) + 1); }
+	INLINE static constexpr Index index_child_r(Index index)noexcept { return Index(Index(index * 2) + 2); }
 	INLINE constexpr void bubbleDown(Index index)noexcept
 	{
 		for (;;)
 		{
-			const Index iChildL{ indexChildL(index) };
+			const Index iChildL{ index_child_l(index) };
 			if (iChildL >= m_data.size()) break;
 			Index indexSwap{ index };
 			if (Compare::operator()(m_data[iChildL], m_data[indexSwap])) indexSwap = iChildL;
-			const Index iChildR{ indexChildR(index) };
+			const Index iChildR{ index_child_r(index) };
 			if (iChildR < m_data.size() && Compare::operator()(m_data[iChildR], m_data[indexSwap])) indexSwap = iChildR;
 			if (indexSwap == index) break;
 			std::swap(m_data[index], m_data[indexSwap]);
@@ -51,6 +51,7 @@ public:
 	INLINE constexpr auto capacity()const noexcept requires requires{m_data.capacity(); } { return m_data.capacity(); }
 	INLINE constexpr Index size()const noexcept { return m_data.size(); }
 	INLINE constexpr bool empty()const noexcept { return m_data.empty(); }
+	template<class Self>INLINE constexpr Like<Self, Container> container(this Self&& self)noexcept { return FWD_LIKE(self, self.m_data); }
 	template<class Self>INLINE constexpr Like<Self, T> root(this Self&& self)noexcept { return *self.m_data.data(); }
 	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index) noexcept { return FWD(self).m_data[index]; }
 	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_data.data(); }
@@ -63,13 +64,26 @@ public:
 		for (Index i{ m_data.size() / 2 }; i--;)
 			bubbleDown(i);
 	}
+	constexpr void reserve(Index cap)noexcept requires requires{ m_data.reserve(cap); }{ m_data.reserve(cap); }
 
+	constexpr void unchecked_emplace(auto&&...args)noexcept
+	requires requires{ m_data.unchecked_emplace_back(FWD(args)...); }
+	{
+		m_data.unchecked_emplace_back(FWD(args)...);
+		for (Index i{ Index(m_data.size() - 1) }; i;)
+			if (const Index iParent{ index_parent(i) }; Compare::operator()(m_data[i], m_data[iParent]))
+			{
+				std::swap(m_data[i], m_data[iParent]);
+				i = iParent;
+			}
+			else break;
+	}
 	constexpr void emplace(auto&&...args)noexcept
 	requires requires{ m_data.emplace_back(FWD(args)...); }
 	{
 		m_data.emplace_back(FWD(args)...);
 		for (Index i{ Index(m_data.size() - 1) }; i;)
-			if (const Index iParent{ indexParent(i) }; Compare::operator()(m_data[i], m_data[iParent]))
+			if (const Index iParent{ index_parent(i) }; Compare::operator()(m_data[i], m_data[iParent]))
 			{
 				std::swap(m_data[i], m_data[iParent]);
 				i = iParent;
@@ -94,7 +108,7 @@ public:
 			bubbleDown({});
 		}
 	}
-	constexpr void replaceRoot(auto&&...args)noexcept requires requires{T{FWD(args)...}; }
+	constexpr void replace_root(auto&&...args)noexcept requires requires{T{FWD(args)...}; }
 	{
 		DTOR(m_data.front());
 		CTOR(m_data.front()) { FWD(args)... };
@@ -110,13 +124,13 @@ public:
 		{
 			m_data[index] = MOV(m_data.back());
 			m_data.pop_back();
-			if (Index iParent; index && Compare::operator()(m_data[index], m_data[iParent = indexParent(index)]))//bubble up
+			if (Index iParent; index && Compare::operator()(m_data[index], m_data[iParent = index_parent(index)]))//bubble up
 				for (;;)
 				{
 					std::swap(m_data[index], m_data[iParent]);
 					if (!iParent)return;
 					index = iParent;
-					iParent = indexParent(index);
+					iParent = index_parent(index);
 					if (!Compare::operator()(m_data[index], m_data[iParent]))return;
 				}
 			else bubbleDown(index);

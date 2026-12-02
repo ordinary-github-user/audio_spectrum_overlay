@@ -147,7 +147,7 @@
 	#define DEFINE_LEXI_G(x) if(l.x!=r.x)[[likely]]return l.x>r.x;
 	#define DEFINE_LEXI_E(x) (l.x==r.x)
 	#define DEFINE_LEXI_NE(x) (l.x!=r.x)
-	#define DEFINE_LEXI_MAKE_FIXED_STRING(x) details::LexiString{#x}
+	#define DEFINE_LEXI_MAKE_FIXED_STRING(x) ::details::LexiString{#x}
 	#define DEFINE_LEXI_REQUIRES_L(x) {l.x<r.x}->$Same<bool>;
 	#define DEFINE_LEXI_REQUIRES_G(x) {l.x>r.x}->$Same<bool>;
 	#define DEFINE_LEXI_REQUIRES_LE(x) {l.x<=r.x}->$Same<bool>;

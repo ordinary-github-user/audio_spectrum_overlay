@@ -32,20 +32,20 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 								$RetAnyOf<std::remove_cvref_t<T>, void, IterationControl> &&
 								1 == FunctionTraits<std::remove_cvref_t<T>>::arity &&
 								(
-									$Callable<std::remove_cvref_t<T>, bool>									||
-									$Callable<std::remove_cvref_t<T>, u8>									||
-									$Callable<std::remove_cvref_t<T>, u16>									||
-									$Callable<std::remove_cvref_t<T>, u32>									||
-									$Callable<std::remove_cvref_t<T>, u64>									||
-									$Callable<std::remove_cvref_t<T>, i8>									||
-									$Callable<std::remove_cvref_t<T>, i16>									||
-									$Callable<std::remove_cvref_t<T>, i32>									||
-									$Callable<std::remove_cvref_t<T>, i64>									||
-									$Callable<std::remove_cvref_t<T>, f32>									||
-									$Callable<std::remove_cvref_t<T>, f64>									||
+									$Same<bool,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<u8,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<u16,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<u32,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<u64,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<i8,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<i16,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<i32,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<i64,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<f32,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<f64,				std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<Windows::DosPath,	std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
+									$Same<Windows::NtPath,	std::remove_cvref_t<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>>||
 									$Callable<std::remove_cvref_t<T>, Span<const c16>>						||
-									$Callable<std::remove_cvref_t<T>, Windows::DosPath> 					||
-									$Callable<std::remove_cvref_t<T>, Windows::NtPath> 						||
 									$Enum<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>	||
 									$Flag<typename FunctionTraits<std::remove_cvref_t<T>>::template Arg<0>>
 								);
@@ -74,8 +74,16 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 		{\
 			Arg0 value;\
 			if (!parse_impl<false, opts>(value, input)) [[unlikely]] return false;\
-			if constexpr(ret_void)action(MOV(value));\
-			else if (action(MOV(value)) == IterationControl::stop)return true;\
+			if constexpr(ret_void)\
+			{\
+				if constexpr(requires{action(MOV(value));})action(MOV(value));\
+				else                                       action(    value );\
+			}\
+			else\
+			{\
+				if constexpr(requires{action(MOV(value));}){ if (action(MOV(value)) == IterationControl::stop)return true; }\
+				else                                       { if (action(    value ) == IterationControl::stop)return true; }\
+			}\
 		}\
 		else static_assert(0, "not implemented");\
 	}while(0)

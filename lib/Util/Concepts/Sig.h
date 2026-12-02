@@ -34,22 +34,29 @@ struct ExactSigImpl<T, Ret(Args...)>
 template<class T, class   Signature >concept $ExactSig      =  ExactSigImpl<T, Signature >::value;
 template<class T, class...Signatures>concept $ExactSigAnyOf = (ExactSigImpl<T, Signatures>::value + ...) == 1;
 template<class T, class...Signatures>concept $ExactSigAllOf = (ExactSigImpl<T, Signatures>::value && ...);
+template<class T, class...Args>      concept      $Callable = requires(T f,       Args ...args){ FWD(f)(FWD(args)...); };
+template<class T, class...Args>      concept $ExactCallable = requires(T f, Exact<Args>...args){ FWD(f)(FWD(args)...); };
 
-STATIC_ASSERT($Sig<decltype([]static{}), void()>);
-STATIC_ASSERT($Sig<decltype([](int)static->int{return{}; }), int(int)>);
-STATIC_ASSERT($Sig<decltype([](u64)static->int{return{}; }), int(u32)>);
+STATIC_ASSERT( $Sig<decltype([]static{}), void()>);
+STATIC_ASSERT( $Sig<decltype([](int)static->int{return{}; }), int(int)>);
+STATIC_ASSERT( $Sig<decltype([](u64)static->int{return{}; }), int(u32)>);
 STATIC_ASSERT(!$Sig<decltype([](int)static{}), void()>);
+STATIC_ASSERT(!$Sig<decltype([](int&)static{}), void(int)>);
 STATIC_ASSERT(!$Sig<decltype([](int)static->int{return{}; }), void(int)>);
 STATIC_ASSERT(!$Sig<decltype([](int)static->bool{return{}; }), int(int)>);
 STATIC_ASSERT(!$Sig<decltype([](int)static->int{return{}; }), bool(int)>);
 
-STATIC_ASSERT($ExactSig<decltype([]static{}), void()>);
-STATIC_ASSERT($ExactSig<decltype([](int)static->int{return{}; }), int(int)>);
+STATIC_ASSERT( $ExactSig<decltype([]static{}), void()>);
+STATIC_ASSERT( $ExactSig<decltype([](int)static->int{return{}; }), int(int)>);
 STATIC_ASSERT(!$ExactSig<decltype([](u64)static->int{return{}; }), int(u32)>);
 STATIC_ASSERT(!$ExactSig<decltype([](int)static{}), void()>);
+STATIC_ASSERT(!$ExactSig<decltype([](int&)static{}), void(int)>);
 STATIC_ASSERT(!$ExactSig<decltype([](int)static->int{return{}; }), void(int)>);
 STATIC_ASSERT(!$ExactSig<decltype([](int)static->bool{return{}; }), int(int)>);
 STATIC_ASSERT(!$ExactSig<decltype([](int)static->int{return{}; }), bool(int)>);
 
-template<class T, class...Args>concept      $Callable = requires(T f,       Args ...args){ FWD(f)(FWD(args)...); };
-template<class T, class...Args>concept $ExactCallable = requires(T f, Exact<Args>...args){ FWD(f)(FWD(args)...); };
+STATIC_ASSERT( $Callable<decltype([]static{})>);
+STATIC_ASSERT( $Callable<decltype([](int)static{}), int&>);
+STATIC_ASSERT( $Callable<decltype([](int&)static{}), int&>);
+STATIC_ASSERT( $Callable<decltype([](const int&)static{}), int&>);
+STATIC_ASSERT(!$Callable<decltype([](int&&)static{}), int&>);
