@@ -1,5 +1,4 @@
 #pragma once
-#include <charconv>
 #include "../../Windows/ExePath.h"
 #include "../../Windows/File/Filepath.h"
 #include "../Algorithm/Iequal.h"
@@ -95,6 +94,7 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 		bool AllowMissing{ true };
 		RelativeDirectory RelativeDirectory{ RelativeDirectory::exeDir };
 	};
+	INLINE constexpr bool is_digit(c16 c)noexcept { return c >= '0' && c <= '9'; }
 	INLINE constexpr bool is_space(c16 c)noexcept { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
 	INLINE constexpr bool is_quote(c16 c)noexcept { return c == '\'' || c == '"' || c == '`'; }
 	INLINE constexpr bool is_letter(c16 c)noexcept { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
@@ -232,10 +232,11 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 	constexpr bool parse_impl($Enum auto& result, Span<const c16>& input)noexcept
 	{
 		using T = std::remove_cvref_t<decltype(result)>;
+		using Underlying = std::underlying_type_t<T>;
 		using E = Enum<T>;
 		if constexpr (is_field){if (!skip_equal(input))[[unlikely]]return false;}
 		else if(input.empty())[[unlikely]]return false;
-		if (input[0] < '0' || input[0] > '9') [[likely]]
+		if (!is_digit(input[0]) && !(opts.NumberEnums && $SInt<Underlying> && input[0] == '-')) [[likely]]
 		{
 			static constexpr auto minEnumLen{ [] <usize...I>(std::index_sequence<I...>)static{ return compact<Algorithm::min(enum_name<E::entries[I], c16>.size...)>; }(std::make_index_sequence<E::count>{}) };
 			if (input.size() < compact<minEnumLen>) [[unlikely]] return false;
@@ -253,15 +254,14 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 		}
 		else [[unlikely]] if constexpr (opts.NumberEnums)
 		{
-			using Underlying = std::underlying_type_t<T>;
 			if consteval
 			{
 				Underlying underlying;
-				if (!parse_impl<is_field, opts>(underlying, input)) [[unlikely]] return false;
+				if (!parse_impl<false, opts>(underlying, input)) [[unlikely]] return false;
 				result = static_cast<T>(underlying);
 				return true;
 			}
-			else { return(parse_impl<is_field, opts>(reinterpret_cast<Underlying&>(result), input)); }
+			else { return(parse_impl<false, opts>(reinterpret_cast<Underlying&>(result), input)); }
 		}
 		else return false;
 	}
@@ -297,12 +297,12 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 			if consteval
 			{
 				Underlying underlying;
-				if (!parse_impl<is_field, opts>(underlying, input)) [[unlikely]]
+				if (!parse_impl<false, opts>(underlying, input)) [[unlikely]]
 					return false;
 				result = static_cast<T>(underlying);
 				return true;
 			}
-			else { return(parse_impl<is_field, opts>(reinterpret_cast<Underlying&>(result), input)); }
+			else { return(parse_impl<false, opts>(reinterpret_cast<Underlying&>(result), input)); }
 		}
 		else return false;
 	}
@@ -399,14 +399,15 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 			result.reset();
 			return true;
 		}
-		if (!result)
+		else
 		{
-			if constexpr (requires{result.unchecked_emplace(); })
-				result.unchecked_emplace();
-			else
-				result.emplace();
+			if (!result)
+			{
+				if constexpr (requires{result.unchecked_emplace(); })result.unchecked_emplace();
+				else                                                 result.emplace();
+			}
+			return(parse_impl<false, opts>(*result, input));
 		}
-		return(parse_impl<is_field, opts>(*result, input));
 	}
 	template<ParsingOptions opts, auto...I>
 	constexpr bool parse_reflection($Reflection auto& result, Span<const c16>& input, $VarArgHandler auto&&...action)noexcept
@@ -540,168 +541,219 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 		}
 	}
 #undef SCA_VAR_ARG_HANDLER
-	namespace details::tests
-	{
-		DEFINE_ENUM(LifeState, u8, alive, dying, dead, respawnable, respawning);
-		DEFINE_ENUM(Mood, u8, 喜, 怒, 哀, 楽);//utf8_units=[3,3,3,3]; utf16_units=[1,1,1,1]
-		FLAG(TestFlag, u8){あ = 1,啊 = 2,ㅏ = 8};
-		struct U8Field{u8 asdf;};
-		struct SignedFloatFields{i16 i; f32 f;};
-		struct BoolFields{bool v; bool w;};
-		struct StringField{StringView16 s;};
-		struct C16Field{c16 c;};
-		struct C32Field{c32 c;};
-		struct EnumField{LifeState a;};
-		struct FlagField{TestFlag 旗;};
-		struct OptionalField{std::optional<u8> o;};
-		struct MixedFields{u8 x; u8 longer; f64 d;};
-		struct TwoU8Fields{u8 a; u8 b;};
-		struct UnicodeNames{u8 ü; u8 年; u8 𠀀;};//utf8_units=[2,3,4]; utf16_units=[1,1,2]
-		struct AstralName{u8 𠀀;};
+}
+#include <optional>
+namespace Sca::details::tests
+{
+	DEFINE_ENUM(LifeState, u8, alive, dying, dead, respawnable, respawning);
+	DEFINE_ENUM(Mood, u8, 喜, 怒, 哀, 楽);//utf8_units=[3,3,3,3]; utf16_units=[1,1,1,1]
+	FLAG(TestFlag, u8){あ = 1,啊 = 2,ㅏ = 8};
+	struct U8Field{u8 asdf;};
+	struct SignedFloatFields{i16 i; f32 f;};
+	struct BoolFields{bool v; bool w;};
+	struct StringField{StringView16 s;};
+	struct C16Field{c16 c;};
+	struct C32Field{c32 c;};
+	struct EnumField{LifeState a;};
+	struct FlagField{TestFlag 旗;};
+	struct MixedFields{u8 x; u8 longer; f64 d;};
+	struct TwoU8Fields{u8 a; u8 b;};
+	struct UnicodeNames{u8 ü; u8 年; u8 𠀀;};//utf8_units=[2,3,4]; utf16_units=[1,1,2]
+	struct AstralName{u8 𠀀;};
+	struct OptionalField      { std::optional<u8>           o; };
+	struct OptionalStringField{ std::optional<StringView16> o; };
+	struct OptionalEnumField  { std::optional<LifeState>    o; };
+	struct TwoOptionalFields  { std::optional<u8> a; std::optional<u8> b; };
 
-		//skip_arg0
-		STATIC_ASSERT([]static{U8Field s;   return  parse(s, encode<R"(.exe -asdf 123)",         c16>) && s.asdf == 123;}());
-		STATIC_ASSERT([]static{U8Field s;   return  parse(s, encode<R"(".exe" -asdf 0)",         c16>) && s.asdf == 0;}());
-		STATIC_ASSERT([]static{U8Field s;   return  parse(s, encode<R"(" .exe"-asdf=255)",       c16>) && s.asdf == 255;}());
-		STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"('c:\a b\x.exe' -asdf 5)", c16>) && s.asdf == 5;}());
-		STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(`c:\a b\x.exe` -asdf 5)", c16>) && s.asdf == 5;}());
-		STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(".exe -asdf 5)",          c16>);}());
-		STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(  .exe   -asdf   9   )",  c16>) && s.asdf == 9;}());
-		STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<".exe\t-asdf\t7",            c16>) && s.asdf == 7;}());
+	//optional u8 field
+	STATIC_ASSERT([]static{OptionalField s{};          return  parse(s, encode<R"(.exe -o 5)",       c16>) &&  s.o && *s.o == 5;}());
+	STATIC_ASSERT([]static{OptionalField s{.o{u8{9}}}; return  parse(s, encode<R"(.exe -o 5)",       c16>) &&  s.o && *s.o == 5;}());
+	STATIC_ASSERT([]static{OptionalField s{};          return  parse(s, encode<R"(.exe -o=5)",       c16>) &&  s.o && *s.o == 5;}());
+	STATIC_ASSERT([]static{OptionalField s{};          return  parse(s, encode<R"(.exe -o = 0x10)",  c16>) &&  s.o && *s.o == 16;}());
+	STATIC_ASSERT([]static{OptionalField s{.o{u8{9}}}; return  parse(s, encode<R"(.exe -o null)",    c16>) && !s.o;}());
+	STATIC_ASSERT([]static{OptionalField s{.o{u8{9}}}; return  parse(s, encode<R"(.exe -o NuLl)",    c16>) && !s.o;}());
+	STATIC_ASSERT([]static{OptionalField s{.o{u8{9}}}; return  parse(s, encode<R"(.exe -o=NULL)",    c16>) && !s.o;}());
+	STATIC_ASSERT([]static{OptionalField s{};          return  parse(s, encode<R"(.exe -o = null )", c16>) && !s.o;}());
+	STATIC_ASSERT([]static{OptionalField s{.o{u8{9}}}; return  parse(s, encode<R"(.exe)",            c16>) &&  s.o && *s.o == 9;}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o = = 5)",   c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o==5)",      c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{.o{u8{9}}}; return !parse(s, encode<R"(.exe -o==null)",   c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o)",         c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o=)",        c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o nullx)",   c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o "null")",  c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o 256)",     c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o 1 -o 2)",  c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse<{.AllowMissing=0}>  (s, encode<R"(.exe)",      c16>);}());
+	STATIC_ASSERT([]static{OptionalField s{};          return !parse<{.RollBackOnFail=1}>(s, encode<R"(.exe -o x)", c16>) && !s.o;}());
 
-		//u8 fields
-		STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(.exe -asdf = 7)",     c16>) && s.asdf == 7;}());
-		STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(.exe -asdf 0xff)",    c16>) && s.asdf == 255;}());
-		STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(.exe -asdf 0b101)",   c16>) && s.asdf == 5;}());
-		STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf 256)",     c16>);}());
-		STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf 12abc)",   c16>);}());
-		STATIC_ASSERT([]static{U8Field s;   return !parse(s, encode<R"("c:\.exe" -asdf -0)", c16>);}());
-		STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf)",         c16>);}());
-		STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf=)",        c16>);}());
-		//u8
-		STATIC_ASSERT([]static{u8 v{}; return  parse(v, encode<R"(.exe 42)",    c16>) && v == 42;}());
-		STATIC_ASSERT([]static{u8 v{}; return  parse(v, encode<R"(.exe 42   )", c16>) && v == 42;}());
-		STATIC_ASSERT([]static{u8 v{}; return !parse(v, encode<R"(.exe 42 43)", c16>);}());
-		STATIC_ASSERT([]static{u8 v{}; return !parse(v, encode<R"(.exe)",       c16>);}());
+	//optional string field
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o abc)",      c16>) &&  s.o && *s.o == L"abc";}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o "")",       c16>) &&  s.o &&  s.o->empty();}());
+	STATIC_ASSERT([]static{OptionalStringField s{.o{L"hi"}};    return  parse(s, encode<R"(.exe -o null)",     c16>) && !s.o;}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o "null")",   c16>) &&  s.o && *s.o == L"null";}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o nullx)",    c16>) &&  s.o && *s.o == L"nullx";}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o = =abc)",   c16>) &&  s.o && *s.o == L"=abc";}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o ==)",       c16>) &&  s.o && *s.o == L"=";}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o = =)",      c16>) &&  s.o && *s.o == L"=";}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o==null)",    c16>) &&  s.o && *s.o == L"=null";}());
+	STATIC_ASSERT([]static{OptionalStringField s{};             return  parse(s, encode<R"(.exe -o = "=a b")", c16>) &&  s.o && *s.o == L"=a b";}());
 
-		//i16 f32 fields
-		STATIC_ASSERT([]static{MixedFields s{};       return  parse(s, encode<R"(.exe -d -2.25)",        c16>) && s.d == -2.25;}());
-		STATIC_ASSERT([]static{MixedFields s{};       return  parse(s, encode<R"(.exe -d=2.5e-1)",       c16>) && s.d == 0.25;}());
-		STATIC_ASSERT([]static{MixedFields s{};       return !parse(s, encode<R"(.exe -d 1,5)",          c16>);}());
-		STATIC_ASSERT([]static{MixedFields s{};       return !parse(s, encode<R"(.exe -d abc)",          c16>);}());
-		STATIC_ASSERT([]static{SignedFloatFields s{}; return  parse(s, encode<R"(.exe -i=-123 -f -0.5)", c16>) && s.i == -123 && s.f == -0.5f;}());
-		STATIC_ASSERT([]static{SignedFloatFields s{}; return  parse(s, encode<R"(.exe -i -32768)",       c16>) && s.i == -32768;}());
-		STATIC_ASSERT([]static{SignedFloatFields s{}; return !parse(s, encode<R"(.exe -i 32768)",        c16>);}());
+	//optional enum field
+	STATIC_ASSERT([]static{OptionalEnumField s{};                       return  parse                  (s, encode<R"(.exe -o alive)", c16>) &&  s.o && *s.o == LifeState::alive;}());
+	STATIC_ASSERT([]static{OptionalEnumField s{.o{LifeState::dead}};    return  parse                  (s, encode<R"(.exe -o null)",  c16>) && !s.o;}());
+	STATIC_ASSERT([]static{OptionalEnumField s{};                       return  parse<{.NumberEnums=1}>(s, encode<R"(.exe -o=3)",     c16>) &&  s.o && *s.o == LifeState::respawnable;}());
 
-		//bool field
-		STATIC_ASSERT([]static{BoolFields s{};           return  parse(s, encode<R"(.exe -v)",       c16>) && s.v && !s.w;}());
-		STATIC_ASSERT([]static{BoolFields s{};           return  parse(s, encode<R"(.exe -w -v)",    c16>) && s.v && s.w;}());
-		STATIC_ASSERT([]static{BoolFields s{.v{1},.w{}}; return  parse(s, encode<R"(.exe -v=0 -w=1)", c16>) && !s.v && s.w;}());
-		STATIC_ASSERT([]static{BoolFields s{};           return !parse(s, encode<R"(.exe -v=2)",     c16>);}());
-		STATIC_ASSERT([]static{BoolFields s{};           return !parse(s, encode<R"(.exe -v 1)",     c16>);}());
-		//bool
-		STATIC_ASSERT([]static{bool b{};     return  parse(b, encode<R"(.exe 1)",  c16>) && b;}());
-		STATIC_ASSERT([]static{bool b{true}; return  parse(b, encode<R"(.exe 0)",  c16>) && !b;}());
-		STATIC_ASSERT([]static{bool b{};     return !parse(b, encode<R"(.exe 2)",  c16>);}());
-		STATIC_ASSERT([]static{bool b{};     return !parse(b, encode<R"(.exe 10)", c16>);}());
+	//multiple optional fields + rollback
+	STATIC_ASSERT([]static{TwoOptionalFields s{u8{1}, u8{2}}; return  parse                  (s, encode<R"(.exe -a null -b 7)",   c16>) && !s.a &&  s.b && *s.b == 7;}());
+	STATIC_ASSERT([]static{TwoOptionalFields s{u8{1}, u8{2}}; return  parse                  (s, encode<R"(.exe -a 3 -b null)",   c16>) &&  s.a && *s.a == 3 && !s.b;}());
+	STATIC_ASSERT([]static{TwoOptionalFields s{u8{1}, u8{2}}; return !parse<{.RollBackOnFail=1}>(s, encode<R"(.exe -a null -b x)", c16>) &&  s.a && *s.a == 1 && s.b && *s.b == 2;}());
 
-		//StringView16 field
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s あ)",          c16>) && s.s == L"あ";}());
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s a=b)",         c16>) && s.s == L"a=b";}());
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(" .exe"-s=ㅏ)",        c16>) && s.s == L"ㅏ";}());
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(" .exe"-s= -9 )",      c16>) && s.s == L"-9";}());
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s='a b')",       c16>) && s.s == L"a b";}());
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"("c:\.exe" -s "' '")",  c16>) && s.s == L"' '";}());
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"("c:\.exe" -s `"😀'`)", c16>) && s.s == L"\"😀'";}());
-		STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s "")",          c16>) && s.s.empty();}());
-		STATIC_ASSERT([]static{StringField s; return !parse(s, encode<R"(.exe -s "unclosed)",   c16>);}());
-		STATIC_ASSERT([]static{StringField s; return !parse(s, encode<R"(.exe -s "a"b)",        c16>);}());
-		//StringView16
-		STATIC_ASSERT([]static{StringView16 s; return  parse(s, encode<R"(.exe あ)",         c16>) && s == L"あ";}());
-		STATIC_ASSERT([]static{StringView16 s; return  parse(s, encode<R"(" .exe"-s=ㅏ)",    c16>) && s == L"-s=ㅏ";}());
-		STATIC_ASSERT([]static{StringView16 s; return  parse(s, encode<R"("c:\.exe" "' '")", c16>) && s == L"' '";}());
+	//standalone optional
+	STATIC_ASSERT([]static{std::optional<u8> o{};      return  parse(o, encode<R"(.exe 5)",      c16>) &&  o && *o == 5;}());
+	STATIC_ASSERT([]static{std::optional<u8> o{u8{9}}; return  parse(o, encode<R"(.exe null)",   c16>) && !o;}());
+	STATIC_ASSERT([]static{std::optional<u8> o{u8{9}}; return  parse(o, encode<R"(.exe NuLl  )", c16>) && !o;}());
+	STATIC_ASSERT([]static{std::optional<u8> o{};      return !parse(o, encode<R"(.exe)",        c16>);}());
+	STATIC_ASSERT([]static{std::optional<u8> o{};      return !parse(o, encode<R"(.exe =5)",     c16>);}());
+	STATIC_ASSERT([]static{std::optional<u8> o{};      return !parse(o, encode<R"(.exe null 5)", c16>);}());
 
-		//c16 field
-		STATIC_ASSERT([]static{C16Field s{}; return  parse(s, encode<R"(.exe -c x)",     c16>) && s.c == L'x';}());
-		STATIC_ASSERT([]static{C16Field s{}; return  parse(s, encode<R"(.exe -c ' ')",   c16>) && s.c == L' ';}());
-		STATIC_ASSERT([]static{C16Field s{}; return !parse(s, encode<R"(.exe -c xy)",    c16>);}());
-		STATIC_ASSERT([]static{C16Field s{}; return !parse(s, encode<R"(.exe -c 😀)",    c16>);}());
-		STATIC_ASSERT([]static{C32Field s{}; return  parse(s, encode<R"(.exe -c 😀)",    c16>) && s.c == U'😀';}());
-		STATIC_ASSERT([]static{C32Field s{}; return !parse(s, encode<R"(.exe -c 😀😀)", c16>);}());
+	//skip_arg0
+	STATIC_ASSERT([]static{U8Field s;   return  parse(s, encode<R"(.exe -asdf 123)",         c16>) && s.asdf == 123;}());
+	STATIC_ASSERT([]static{U8Field s;   return  parse(s, encode<R"(".exe" -asdf 0)",         c16>) && s.asdf == 0;}());
+	STATIC_ASSERT([]static{U8Field s;   return  parse(s, encode<R"(" .exe"-asdf=255)",       c16>) && s.asdf == 255;}());
+	STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"('c:\a b\x.exe' -asdf 5)", c16>) && s.asdf == 5;}());
+	STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(`c:\a b\x.exe` -asdf 5)", c16>) && s.asdf == 5;}());
+	STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(".exe -asdf 5)",          c16>);}());
+	STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(  .exe   -asdf   9   )",  c16>) && s.asdf == 9;}());
+	STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<".exe\t-asdf\t7",            c16>) && s.asdf == 7;}());
 
-		//enum field
-		STATIC_ASSERT([]static{EnumField s;   return  parse                  (s, encode<R"(.exe -a alive)",        c16>) && s.a == LifeState::alive;}());
-		STATIC_ASSERT([]static{EnumField s;   return  parse                  (s, encode<R"(" .exe"-a=respawning)", c16>) && s.a == LifeState::respawning;}());
-		STATIC_ASSERT([]static{EnumField s{}; return  parse                  (s, encode<R"(.exe -a dead)",         c16>) && s.a == LifeState::dead;}());
-		STATIC_ASSERT([]static{EnumField s{}; return !parse                  (s, encode<R"(.exe -a zombie)",       c16>);}());
-		STATIC_ASSERT([]static{EnumField s;   return  parse<{.NumberEnums=1}>(s, encode<R"(" .exe"-a= 3 )",        c16>) && s.a == LifeState::respawnable;}());
-		STATIC_ASSERT([]static{EnumField s;   return !parse                  (s, encode<R"("c:\.exe" -a 0)",       c16>);}());
-		//enum
-		STATIC_ASSERT([]static{LifeState e{}; return  parse                  (e, encode<R"(.exe respawnable)", c16>) && e == LifeState::respawnable;}());
-		STATIC_ASSERT([]static{LifeState e{}; return !parse                  (e, encode<R"(.exe dead dead)",   c16>);}());
-		STATIC_ASSERT([]static{LifeState e{}; return !parse                  (e, encode<R"(.exe dea)",         c16>);}());
-		STATIC_ASSERT([]static{LifeState e{}; return  parse<{.NumberEnums=1}>(e, encode<R"(.exe 4)",           c16>) && e == LifeState::respawning;}());
+	//u8 fields
+	STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(.exe -asdf = 7)",     c16>) && s.asdf == 7;}());
+	STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(.exe -asdf 0xff)",    c16>) && s.asdf == 255;}());
+	STATIC_ASSERT([]static{U8Field s{}; return  parse(s, encode<R"(.exe -asdf 0b101)",   c16>) && s.asdf == 5;}());
+	STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf 256)",     c16>);}());
+	STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf 12abc)",   c16>);}());
+	STATIC_ASSERT([]static{U8Field s;   return !parse(s, encode<R"("c:\.exe" -asdf -0)", c16>);}());
+	STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf)",         c16>);}());
+	STATIC_ASSERT([]static{U8Field s{}; return !parse(s, encode<R"(.exe -asdf=)",        c16>);}());
+	//u8
+	STATIC_ASSERT([]static{u8 v{}; return  parse(v, encode<R"(.exe 42)",    c16>) && v == 42;}());
+	STATIC_ASSERT([]static{u8 v{}; return  parse(v, encode<R"(.exe 42   )", c16>) && v == 42;}());
+	STATIC_ASSERT([]static{u8 v{}; return !parse(v, encode<R"(.exe 42 43)", c16>);}());
+	STATIC_ASSERT([]static{u8 v{}; return !parse(v, encode<R"(.exe)",       c16>);}());
 
-		//flag
-		STATIC_ASSERT([]static{FlagField s;   return  parse                  (s, encode<R"(.exe -旗 あ)",      c16>) && s.旗 == TestFlag::あ;}());
-		STATIC_ASSERT([]static{FlagField s{}; return  parse                  (s, encode<R"(.exe -旗 あ|啊|ㅏ)", c16>) && s.旗 == (TestFlag::あ|TestFlag::啊|TestFlag::ㅏ);}());
-		STATIC_ASSERT([]static{FlagField s;   return  parse                  (s, encode<R"(" .exe"-旗=ㅏ)",    c16>) && s.旗 == TestFlag::ㅏ;}());
-		STATIC_ASSERT([]static{FlagField s{}; return !parse                  (s, encode<R"(.exe -旗 あ|zzz)",  c16>);}());
-		STATIC_ASSERT([]static{FlagField s{}; return !parse                  (s, encode<R"(.exe -旗 あ|)",     c16>);}());
-		STATIC_ASSERT([]static{FlagField s;   return  parse<{.NumberEnums=1}>(s, encode<R"(" .exe"-旗= 9 )",   c16>) && s.旗 == (TestFlag::あ|TestFlag::ㅏ);}());
-		STATIC_ASSERT([]static{FlagField s;   return !parse                  (s, encode<R"("c:\.exe" -旗 0)",  c16>);}());
+	//i16 f32 fields
+	STATIC_ASSERT([]static{MixedFields s{};       return  parse(s, encode<R"(.exe -d -2.25)",        c16>) && s.d == -2.25;}());
+	STATIC_ASSERT([]static{MixedFields s{};       return  parse(s, encode<R"(.exe -d=2.5e-1)",       c16>) && s.d == 0.25;}());
+	STATIC_ASSERT([]static{MixedFields s{};       return !parse(s, encode<R"(.exe -d 1,5)",          c16>);}());
+	STATIC_ASSERT([]static{MixedFields s{};       return !parse(s, encode<R"(.exe -d abc)",          c16>);}());
+	STATIC_ASSERT([]static{SignedFloatFields s{}; return  parse(s, encode<R"(.exe -i=-123 -f -0.5)", c16>) && s.i == -123 && s.f == -0.5f;}());
+	STATIC_ASSERT([]static{SignedFloatFields s{}; return  parse(s, encode<R"(.exe -i -32768)",       c16>) && s.i == -32768;}());
+	STATIC_ASSERT([]static{SignedFloatFields s{}; return !parse(s, encode<R"(.exe -i 32768)",        c16>);}());
 
-		//optional field
-		STATIC_ASSERT([]static{OptionalField s{};          return  parse(s, encode<R"(.exe -o 5)",     c16>) && s.o && *s.o == 5;}());
-		STATIC_ASSERT([]static{OptionalField s{.o{u8{9}}}; return  parse(s, encode<R"(.exe -o NuLl)",  c16>) && !s.o;}());
-		STATIC_ASSERT([]static{OptionalField s{};          return !parse(s, encode<R"(.exe -o nullx)", c16>);}());
+	//bool field
+	STATIC_ASSERT([]static{BoolFields s{};           return  parse(s, encode<R"(.exe -v)",       c16>) && s.v && !s.w;}());
+	STATIC_ASSERT([]static{BoolFields s{};           return  parse(s, encode<R"(.exe -w -v)",    c16>) && s.v && s.w;}());
+	STATIC_ASSERT([]static{BoolFields s{.v{1},.w{}}; return  parse(s, encode<R"(.exe -v=0 -w=1)", c16>) && !s.v && s.w;}());
+	STATIC_ASSERT([]static{BoolFields s{};           return !parse(s, encode<R"(.exe -v=2)",     c16>);}());
+	STATIC_ASSERT([]static{BoolFields s{};           return !parse(s, encode<R"(.exe -v 1)",     c16>);}());
+	//bool
+	STATIC_ASSERT([]static{bool b{};     return  parse(b, encode<R"(.exe 1)",  c16>) && b;}());
+	STATIC_ASSERT([]static{bool b{true}; return  parse(b, encode<R"(.exe 0)",  c16>) && !b;}());
+	STATIC_ASSERT([]static{bool b{};     return !parse(b, encode<R"(.exe 2)",  c16>);}());
+	STATIC_ASSERT([]static{bool b{};     return !parse(b, encode<R"(.exe 10)", c16>);}());
 
-		//u8 u8 f64 fields
-		STATIC_ASSERT([]static{MixedFields s{}; return  parse(s, encode<R"(.exe -x 3 -longer 5)",             c16>) && s.x == 3 && s.longer == 5;}());
-		STATIC_ASSERT([]static{MixedFields s{}; return  parse(s, encode<R"(.exe -d 2.5 -x 255 -longer 0x10)", c16>) && s.d == 2.5 && s.x == 255 && s.longer == 16;}());
-		STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -long 5)",                    c16>);}());
-		STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -longest 5)",                 c16>);}());
-		STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -X 3)",                       c16>);}());
-		STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -x 1 -x 2)",                  c16>);}());
-		//bool bool fields
-		STATIC_ASSERT([]static{BoolFields s{};  return !parse(s, encode<R"(.exe -x)", c16>);}());
+	//StringView16 field
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s あ)",          c16>) && s.s == L"あ";}());
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s a=b)",         c16>) && s.s == L"a=b";}());
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(" .exe"-s=ㅏ)",        c16>) && s.s == L"ㅏ";}());
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(" .exe"-s= -9 )",      c16>) && s.s == L"-9";}());
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s='a b')",       c16>) && s.s == L"a b";}());
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"("c:\.exe" -s "' '")",  c16>) && s.s == L"' '";}());
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"("c:\.exe" -s `"😀'`)", c16>) && s.s == L"\"😀'";}());
+	STATIC_ASSERT([]static{StringField s; return  parse(s, encode<R"(.exe -s "")",          c16>) && s.s.empty();}());
+	STATIC_ASSERT([]static{StringField s; return !parse(s, encode<R"(.exe -s "unclosed)",   c16>);}());
+	STATIC_ASSERT([]static{StringField s; return !parse(s, encode<R"(.exe -s "a"b)",        c16>);}());
+	//StringView16
+	STATIC_ASSERT([]static{StringView16 s; return  parse(s, encode<R"(.exe あ)",         c16>) && s == L"あ";}());
+	STATIC_ASSERT([]static{StringView16 s; return  parse(s, encode<R"(" .exe"-s=ㅏ)",    c16>) && s == L"-s=ㅏ";}());
+	STATIC_ASSERT([]static{StringView16 s; return  parse(s, encode<R"("c:\.exe" "' '")", c16>) && s == L"' '";}());
 
-		//non-ascii names
-		STATIC_ASSERT([]static{UnicodeNames s{}; return  parse(s, encode<R"(.exe -ü 1 -年 2 -𠀀 3)", c16>) && s.ü == 1 && s.年 == 2 && s.𠀀 == 3;}());
-		STATIC_ASSERT([]static{AstralName s{};   return  parse(s, encode<R"(.exe -𠀀 9)",            c16>) && s.𠀀 == 9;}());
-		STATIC_ASSERT([]static{Mood m{};         return  parse(m, encode<R"(.exe 哀)",               c16>) && m == Mood::哀;}());
-		STATIC_ASSERT([]static{Mood m{};         return !parse(m, encode<R"(.exe 嬉)",               c16>);}());
+	//c16 field
+	STATIC_ASSERT([]static{C16Field s{}; return  parse(s, encode<R"(.exe -c x)",     c16>) && s.c == L'x';}());
+	STATIC_ASSERT([]static{C16Field s{}; return  parse(s, encode<R"(.exe -c ' ')",   c16>) && s.c == L' ';}());
+	STATIC_ASSERT([]static{C16Field s{}; return !parse(s, encode<R"(.exe -c xy)",    c16>);}());
+	STATIC_ASSERT([]static{C16Field s{}; return !parse(s, encode<R"(.exe -c 😀)",    c16>);}());
+	STATIC_ASSERT([]static{C32Field s{}; return  parse(s, encode<R"(.exe -c 😀)",    c16>) && s.c == U'😀';}());
+	STATIC_ASSERT([]static{C32Field s{}; return !parse(s, encode<R"(.exe -c 😀😀)", c16>);}());
 
-		//ParsingOptions
-		STATIC_ASSERT([]static{U8Field s{};         return  parse                     (s, encode<R"(.exe)",           c16>) && s.asdf == 0;}());
-		STATIC_ASSERT([]static{U8Field s{};         return !parse<{.AllowMissing=0}>  (s, encode<R"(.exe)",           c16>);}());
-		STATIC_ASSERT([]static{U8Field s{};         return  parse<{.AllowMissing=0}>  (s, encode<R"(.exe -asdf 1)",   c16>) && s.asdf == 1;}());
-		STATIC_ASSERT([]static{TwoU8Fields s{9, 9}; return !parse<{.RollBackOnFail=1}>(s, encode<R"(.exe -a 1 -b x)", c16>) && s.a == 9 && s.b == 9;}());
-		STATIC_ASSERT([]static{TwoU8Fields s{9, 9}; return  parse<{.RollBackOnFail=1}>(s, encode<R"(.exe -a 1 -b 2)", c16>) && s.a == 1 && s.b == 2;}());
+	//enum field
+	STATIC_ASSERT([]static{EnumField s;   return  parse                  (s, encode<R"(.exe -a alive)",        c16>) && s.a == LifeState::alive;}());
+	STATIC_ASSERT([]static{EnumField s;   return  parse                  (s, encode<R"(" .exe"-a=respawning)", c16>) && s.a == LifeState::respawning;}());
+	STATIC_ASSERT([]static{EnumField s{}; return  parse                  (s, encode<R"(.exe -a dead)",         c16>) && s.a == LifeState::dead;}());
+	STATIC_ASSERT([]static{EnumField s{}; return !parse                  (s, encode<R"(.exe -a zombie)",       c16>);}());
+	STATIC_ASSERT([]static{EnumField s;   return  parse<{.NumberEnums=1}>(s, encode<R"(" .exe"-a= 3 )",        c16>) && s.a == LifeState::respawnable;}());
+	STATIC_ASSERT([]static{EnumField s;   return !parse                  (s, encode<R"("c:\.exe" -a 0)",       c16>);}());
+	//enum
+	STATIC_ASSERT([]static{LifeState e{}; return  parse                  (e, encode<R"(.exe respawnable)", c16>) && e == LifeState::respawnable;}());
+	STATIC_ASSERT([]static{LifeState e{}; return !parse                  (e, encode<R"(.exe dead dead)",   c16>);}());
+	STATIC_ASSERT([]static{LifeState e{}; return !parse                  (e, encode<R"(.exe dea)",         c16>);}());
+	STATIC_ASSERT([]static{LifeState e{}; return  parse<{.NumberEnums=1}>(e, encode<R"(.exe 4)",           c16>) && e == LifeState::respawning;}());
 
-		//parse($Reflection, input, action)
-		STATIC_ASSERT([]static{BoolFields s{}; usize n{};   return  parse(s, encode<R"(.exe a -v "b c" 'd e')",   c16>, [&](const Span<const c16>){++n;}) && s.v && n == 3;}());
-		STATIC_ASSERT([]static{BoolFields s{}; bool ok{};   return  parse(s, encode<R"(.exe -v 123.456)",         c16>, [&](const Span<const c16> t){ok = StringView16{t.begin(), t.end()} == L"123.456";}) && s.v && ok;}());
-		STATIC_ASSERT([]static{BoolFields s{}; bool ok{};   return  parse(s, encode<R"(.exe a=b)",                c16>, [&](const Span<const c16> t){ok = StringView16{t.begin(), t.end()} == L"a=b";}) && ok;}());
-		STATIC_ASSERT([]static{BoolFields s{}; usize n{};   return  parse(s, encode<R"(.exe a b -v)",             c16>, [&](const Span<const c16>){++n; return IterationControl::stop;}) && n == 1 && !s.v;}());
-		STATIC_ASSERT([]static{BoolFields s{}; usize n{};   return !parse(s, encode<R"(.exe a "b)",               c16>, [&](const Span<const c16>){++n;});}());
-		STATIC_ASSERT([]static{BoolFields s{}; usize sum{}; return  parse(s, encode<R"(.exe 3 -v 4)",             c16>, [&](u8 v){sum += v;}) && s.v && sum == 7;}());
-		STATIC_ASSERT([]static{U8Field s{};    usize n{};   return  parse(s, encode<R"(.exe -asdf 7 8)",          c16>, [&](const Span<const c16>){++n;}) && s.asdf == 7 && n == 1;}());
-		STATIC_ASSERT([]static{U8Field s{};    bool ok{};   return  parse(s, encode<R"(.exe -asdf 1 respawning)", c16>, [&](LifeState e){ok = e == LifeState::respawning;}) && s.asdf == 1 && ok;}());
-		STATIC_ASSERT([]static{StringField s;               return !parse(s, encode<R"(.exe -s a b)",             c16>);}());
-		STATIC_ASSERT([]static{BoolFields s{};              return !parse(s, encode<R"(.exe x -v)",               c16>, [&](u8){});}());
+	//flag
+	STATIC_ASSERT([]static{FlagField s;   return  parse                  (s, encode<R"(.exe -旗 あ)",      c16>) && s.旗 == TestFlag::あ;}());
+	STATIC_ASSERT([]static{FlagField s{}; return  parse                  (s, encode<R"(.exe -旗 あ|啊|ㅏ)", c16>) && s.旗 == (TestFlag::あ|TestFlag::啊|TestFlag::ㅏ);}());
+	STATIC_ASSERT([]static{FlagField s;   return  parse                  (s, encode<R"(" .exe"-旗=ㅏ)",    c16>) && s.旗 == TestFlag::ㅏ;}());
+	STATIC_ASSERT([]static{FlagField s{}; return !parse                  (s, encode<R"(.exe -旗 あ|zzz)",  c16>);}());
+	STATIC_ASSERT([]static{FlagField s{}; return !parse                  (s, encode<R"(.exe -旗 あ|)",     c16>);}());
+	STATIC_ASSERT([]static{FlagField s;   return  parse<{.NumberEnums=1}>(s, encode<R"(" .exe"-旗= 9 )",   c16>) && s.旗 == (TestFlag::あ|TestFlag::ㅏ);}());
+	STATIC_ASSERT([]static{FlagField s;   return !parse                  (s, encode<R"("c:\.exe" -旗 0)",  c16>);}());
 
-		//parse(input, action)
-		STATIC_ASSERT([]static{usize n{}; bool ok{true}; return  parse(encode<R"(.exe a "b c" 'd e' `f g`)", c16>, [&](const Span<const c16> t){const StringView16 v{t.begin(), t.end()}; ok = ok && (n == 0 ? v == L"a" : n == 1 ? v == L"b c" : n == 2 ? v == L"d e" : v == L"f g"); ++n;}) && ok && n == 4;}());
-		STATIC_ASSERT([]static{usize n{};                return  parse(encode<R"(.exe a b c)", c16>, [&](const Span<const c16>){return ++n == 2 ? IterationControl::stop : IterationControl::resume;}) && n == 2;}());
-		STATIC_ASSERT([]static{usize n{};                return  parse(encode<R"(.exe)", c16>, [&](const Span<const c16>){++n;}) && n == 0;}());
-		STATIC_ASSERT([]static{usize n{};                return !parse(encode<R"(.exe a "b c)", c16>, [&](const Span<const c16>){++n;});}());
-		STATIC_ASSERT([]static{usize n{};                return !parse(encode<R"(.exe "a"b)", c16>, [&](const Span<const c16>){++n;});}());
-		STATIC_ASSERT([]static{u32 sum{};                return  parse(encode<R"(.exe 1 0x10 3)", c16>, [&](u32 v){sum += v;}) && sum == 20;}());
-		STATIC_ASSERT([]static{u32 sum{};                return !parse(encode<R"(.exe 1 x 3)", c16>, [&](u32 v){sum += v;}) && sum == 1;}());
-		STATIC_ASSERT([]static{usize n{};                return  parse(encode<R"(.exe 1 2 3)", c16>, [&](i32){return ++n == 2 ? IterationControl::stop : IterationControl::resume;}) && n == 2;}());
-		STATIC_ASSERT([]static{f64 sum{};                return  parse(encode<R"(.exe 1.5 2.5)", c16>, [&](f64 v){sum += v;}) && sum == 4.0;}());
-		STATIC_ASSERT([]static{LifeState last{};         return  parse(encode<R"(.exe alive dead)", c16>, [&](LifeState e){last = e;}) && last == LifeState::dead;}());
-		STATIC_ASSERT([]static{TestFlag f{};             return  parse(encode<R"(.exe あ|ㅏ)", c16>, [&](TestFlag x){f = x;}) && f == (TestFlag::あ|TestFlag::ㅏ);}());
-	}
+	//u8 u8 f64 fields
+	STATIC_ASSERT([]static{MixedFields s{}; return  parse(s, encode<R"(.exe -x 3 -longer 5)",             c16>) && s.x == 3 && s.longer == 5;}());
+	STATIC_ASSERT([]static{MixedFields s{}; return  parse(s, encode<R"(.exe -d 2.5 -x 255 -longer 0x10)", c16>) && s.d == 2.5 && s.x == 255 && s.longer == 16;}());
+	STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -long 5)",                    c16>);}());
+	STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -longest 5)",                 c16>);}());
+	STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -X 3)",                       c16>);}());
+	STATIC_ASSERT([]static{MixedFields s{}; return !parse(s, encode<R"(.exe -x 1 -x 2)",                  c16>);}());
+	//bool bool fields
+	STATIC_ASSERT([]static{BoolFields s{};  return !parse(s, encode<R"(.exe -x)", c16>);}());
+
+	//non-ascii names
+	STATIC_ASSERT([]static{UnicodeNames s{}; return  parse(s, encode<R"(.exe -ü 1 -年 2 -𠀀 3)", c16>) && s.ü == 1 && s.年 == 2 && s.𠀀 == 3;}());
+	STATIC_ASSERT([]static{AstralName s{};   return  parse(s, encode<R"(.exe -𠀀 9)",            c16>) && s.𠀀 == 9;}());
+	STATIC_ASSERT([]static{Mood m{};         return  parse(m, encode<R"(.exe 哀)",               c16>) && m == Mood::哀;}());
+	STATIC_ASSERT([]static{Mood m{};         return !parse(m, encode<R"(.exe 嬉)",               c16>);}());
+
+	//ParsingOptions
+	STATIC_ASSERT([]static{U8Field s{};         return  parse                     (s, encode<R"(.exe)",           c16>) && s.asdf == 0;}());
+	STATIC_ASSERT([]static{U8Field s{};         return !parse<{.AllowMissing=0}>  (s, encode<R"(.exe)",           c16>);}());
+	STATIC_ASSERT([]static{U8Field s{};         return  parse<{.AllowMissing=0}>  (s, encode<R"(.exe -asdf 1)",   c16>) && s.asdf == 1;}());
+	STATIC_ASSERT([]static{TwoU8Fields s{9, 9}; return !parse<{.RollBackOnFail=1}>(s, encode<R"(.exe -a 1 -b x)", c16>) && s.a == 9 && s.b == 9;}());
+	STATIC_ASSERT([]static{TwoU8Fields s{9, 9}; return  parse<{.RollBackOnFail=1}>(s, encode<R"(.exe -a 1 -b 2)", c16>) && s.a == 1 && s.b == 2;}());
+
+	//parse($Reflection, input, action)
+	STATIC_ASSERT([]static{BoolFields s{}; usize n{};   return  parse(s, encode<R"(.exe a -v "b c" 'd e')",   c16>, [&](const Span<const c16>){++n;}) && s.v && n == 3;}());
+	STATIC_ASSERT([]static{BoolFields s{}; bool ok{};   return  parse(s, encode<R"(.exe -v 123.456)",         c16>, [&](const Span<const c16> t){ok = StringView16{t.begin(), t.end()} == L"123.456";}) && s.v && ok;}());
+	STATIC_ASSERT([]static{BoolFields s{}; bool ok{};   return  parse(s, encode<R"(.exe a=b)",                c16>, [&](const Span<const c16> t){ok = StringView16{t.begin(), t.end()} == L"a=b";}) && ok;}());
+	STATIC_ASSERT([]static{BoolFields s{}; usize n{};   return  parse(s, encode<R"(.exe a b -v)",             c16>, [&](const Span<const c16>){++n; return IterationControl::stop;}) && n == 1 && !s.v;}());
+	STATIC_ASSERT([]static{BoolFields s{}; usize n{};   return !parse(s, encode<R"(.exe a "b)",               c16>, [&](const Span<const c16>){++n;});}());
+	STATIC_ASSERT([]static{BoolFields s{}; usize sum{}; return  parse(s, encode<R"(.exe 3 -v 4)",             c16>, [&](u8 v){sum += v;}) && s.v && sum == 7;}());
+	STATIC_ASSERT([]static{U8Field s{};    usize n{};   return  parse(s, encode<R"(.exe -asdf 7 8)",          c16>, [&](const Span<const c16>){++n;}) && s.asdf == 7 && n == 1;}());
+	STATIC_ASSERT([]static{U8Field s{};    bool ok{};   return  parse(s, encode<R"(.exe -asdf 1 respawning)", c16>, [&](LifeState e){ok = e == LifeState::respawning;}) && s.asdf == 1 && ok;}());
+	STATIC_ASSERT([]static{StringField s;               return !parse(s, encode<R"(.exe -s a b)",             c16>);}());
+	STATIC_ASSERT([]static{BoolFields s{};              return !parse(s, encode<R"(.exe x -v)",               c16>, [&](u8){});}());
+
+	//parse(input, action)
+	STATIC_ASSERT([]static{usize n{}; bool ok{true}; return  parse(encode<R"(.exe a "b c" 'd e' `f g`)", c16>, [&](const Span<const c16> t){const StringView16 v{t.begin(), t.end()}; ok = ok && (n == 0 ? v == L"a" : n == 1 ? v == L"b c" : n == 2 ? v == L"d e" : v == L"f g"); ++n;}) && ok && n == 4;}());
+	STATIC_ASSERT([]static{usize n{};                return  parse(encode<R"(.exe a b c)", c16>, [&](const Span<const c16>){return ++n == 2 ? IterationControl::stop : IterationControl::resume;}) && n == 2;}());
+	STATIC_ASSERT([]static{usize n{};                return  parse(encode<R"(.exe)", c16>, [&](const Span<const c16>){++n;}) && n == 0;}());
+	STATIC_ASSERT([]static{usize n{};                return !parse(encode<R"(.exe a "b c)", c16>, [&](const Span<const c16>){++n;});}());
+	STATIC_ASSERT([]static{usize n{};                return !parse(encode<R"(.exe "a"b)", c16>, [&](const Span<const c16>){++n;});}());
+	STATIC_ASSERT([]static{u32 sum{};                return  parse(encode<R"(.exe 1 0x10 3)", c16>, [&](u32 v){sum += v;}) && sum == 20;}());
+	STATIC_ASSERT([]static{u32 sum{};                return !parse(encode<R"(.exe 1 x 3)", c16>, [&](u32 v){sum += v;}) && sum == 1;}());
+	STATIC_ASSERT([]static{usize n{};                return  parse(encode<R"(.exe 1 2 3)", c16>, [&](i32){return ++n == 2 ? IterationControl::stop : IterationControl::resume;}) && n == 2;}());
+	STATIC_ASSERT([]static{f64 sum{};                return  parse(encode<R"(.exe 1.5 2.5)", c16>, [&](f64 v){sum += v;}) && sum == 4.0;}());
+	STATIC_ASSERT([]static{LifeState last{};         return  parse(encode<R"(.exe alive dead)", c16>, [&](LifeState e){last = e;}) && last == LifeState::dead;}());
+	STATIC_ASSERT([]static{TestFlag f{};             return  parse(encode<R"(.exe あ|ㅏ)", c16>, [&](TestFlag x){f = x;}) && f == (TestFlag::あ|TestFlag::ㅏ);}());
 }
