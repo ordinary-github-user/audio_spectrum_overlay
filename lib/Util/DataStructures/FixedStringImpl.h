@@ -113,7 +113,7 @@ public:
 	INLINE CONSTEVAL FixedString(const T(&str)[N + 1])noexcept : FixedString{ str, std::make_index_sequence<N>{} } {}
 	INLINE constexpr FixedString($Same<T> auto...c)noexcept requires(sizeof...(c) == N) : m_data{ c... } {}
 	INLINE CONSTEVAL explicit FixedString($LinearContainerOf<T> auto&& str)noexcept : FixedString{ str, std::make_index_sequence<N>{} } {}
-	static IF(MSVC, constexpr, CONSTEVAL) Index size()noexcept { return N; }
+	static IF_ELSE(MSVC, constexpr, CONSTEVAL) Index size()noexcept { return N; }
 	static CONSTEVAL bool empty()noexcept { return false; }
 	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self) noexcept { return FWD(self).m_data[0]; }
 	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self) noexcept { return FWD(self).m_data[N - 1]; }

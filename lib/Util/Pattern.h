@@ -38,7 +38,7 @@ namespace Pattern
 			if constexpr (J == 0)
 				return 0;
 			else
-				return offset_at<J - 1> + TYPE_AT<IF(MSVC,J ? J - 1 : 0,J - 1), P...>::size;//msvc bug
+				return offset_at<J - 1> + TYPE_AT<IF_ELSE(MSVC,J ? J - 1 : 0,J - 1), P...>::size;//msvc bug
 		}() };
 		INLINE static constexpr bool match($Char auto const* p)noexcept
 		{

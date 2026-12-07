@@ -210,7 +210,7 @@ namespace details::TscImpl
 	private:
 		u64 m_data;
 	public:
-		INLINE IF(MSVC, constexpr, CONSTEVAL) TimePoint()noexcept : m_data{} {}
+		INLINE IF_ELSE(MSVC, constexpr, CONSTEVAL) TimePoint()noexcept : m_data{} {}
 		INLINE constexpr TimePoint(u64 tsc)noexcept : m_data{ tsc } {}
 		INLINE static TimePoint now()noexcept 
 		{
@@ -238,7 +238,7 @@ namespace details::TscImpl
 		INLINE constexpr explicit Duration(T unit)noexcept : m_data{ unit } {}
 	public:
 		INLINE Duration(TimePointDiff<T, ratio> timePointDiff)noexcept :m_data{ timePointDiff.count() * g_frequency<T,ratio>.unitPerTsc} {}
-		INLINE IF(MSVC, constexpr, CONSTEVAL) Duration()noexcept : m_data{} {}
+		INLINE IF_ELSE(MSVC, constexpr, CONSTEVAL) Duration()noexcept : m_data{} {}
 		INLINE constexpr explicit operator bool()const noexcept { return m_data != 0; }
 		INLINE constexpr explicit operator T()const noexcept { return m_data; }
 		INLINE constexpr explicit operator T&()noexcept { return m_data; }

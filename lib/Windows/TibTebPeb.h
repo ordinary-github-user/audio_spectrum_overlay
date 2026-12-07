@@ -19,35 +19,35 @@ namespace Windows
 {
 	struct ThisPeb;
 	STRUCT_UNALIGNED(ThisTeb,
-		(IF(EQUAL(BITNESS,64),0x00	,0x00 ), pExceptionList, EXCEPTION_REGISTRATION_RECORD*),
-		(IF(EQUAL(BITNESS,64),0x08	,0x04 ), stackBase, void*),
-		(IF(EQUAL(BITNESS,64),0x10	,0x08 ), stackLimit, void*),
-		(IF(EQUAL(BITNESS,64),0x18	,0x0c ), subSystemTib, void*),
-		(IF(EQUAL(BITNESS,64),0x20	,0x10 ), fiberData, void*),
-		(IF(EQUAL(BITNESS,64),0x28	,0x14 ), arbitraryUserPointer, void*),
-		(IF(EQUAL(BITNESS,64),0x30	,0x18 ), pSelf, ThisTeb*),
-		(IF(EQUAL(BITNESS,64),0x38	,0x1c ), pEnvironment, void*),
-		(IF(EQUAL(BITNESS,64),0x40	,0x20 ), clientID, CLIENT_ID),
-		(IF(EQUAL(BITNESS,64),0x58	,0x2c ), pThreadLocalStorage, void*),
-		(IF(EQUAL(BITNESS,64),0x60	,0x30 ), pPeb, ThisPeb*),
-		(IF(EQUAL(BITNESS,64),0x68	,0x34 ), lastErrorValue, u32),
-		(IF(EQUAL(BITNESS,64),0x100	,0xC0 ), pHeavensGate, void*),
-		(IF(EQUAL(BITNESS,64),0x7D8	,0x6B4), realClientID, CLIENT_ID),
-		(IF(EQUAL(BITNESS,64),0x17B8,0xFAC), hCurrentTransaction, HANDLE)
+		(IF_ELSE(EQUAL(BITNESS,64),0x00	,0x00 ), pExceptionList, EXCEPTION_REGISTRATION_RECORD*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x08	,0x04 ), stackBase, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x10	,0x08 ), stackLimit, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x18	,0x0c ), subSystemTib, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x20	,0x10 ), fiberData, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x28	,0x14 ), arbitraryUserPointer, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x30	,0x18 ), pSelf, ThisTeb*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x38	,0x1c ), pEnvironment, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x40	,0x20 ), clientID, CLIENT_ID),
+		(IF_ELSE(EQUAL(BITNESS,64),0x58	,0x2c ), pThreadLocalStorage, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x60	,0x30 ), pPeb, ThisPeb*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x68	,0x34 ), lastErrorValue, u32),
+		(IF_ELSE(EQUAL(BITNESS,64),0x100	,0xC0 ), pHeavensGate, void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x7D8	,0x6B4), realClientID, CLIENT_ID),
+		(IF_ELSE(EQUAL(BITNESS,64),0x17B8,0xFAC), hCurrentTransaction, HANDLE)
 	);
 
 	PRAGMA_GCC(GCC diagnostic push)PRAGMA_GCC(GCC diagnostic ignored "-Winvalid-offsetof")
 	struct ThisTib
 	{
 	private:
-		template<$Size<1> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF(EQUAL(BITNESS,64),__readgsbyte ,__readfsbyte )(offset)); }
-		template<$Size<2> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF(EQUAL(BITNESS,64),__readgsword ,__readfsword )(offset)); }
-		template<$Size<4> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF(EQUAL(BITNESS,64),__readgsdword,__readfsdword)(offset)); }
-		template<$Size<8> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF(EQUAL(BITNESS,64),__readgsqword,__readfsqword)(offset)); }
-		INLINE static void write(u32 offset, $Size<1> auto x)noexcept { IF(EQUAL(BITNESS,64),__writegsbyte ,__writefsbyte )(offset, (__builtin_bit_cast(u8 ,x))); }
-		INLINE static void write(u32 offset, $Size<2> auto x)noexcept { IF(EQUAL(BITNESS,64),__writegsword ,__writefsword )(offset, (__builtin_bit_cast(u16,x))); }
-		INLINE static void write(u32 offset, $Size<4> auto x)noexcept { IF(EQUAL(BITNESS,64),__writegsdword,__writefsdword)(offset, (__builtin_bit_cast(u32,x))); }
-		INLINE static void write(u32 offset, $Size<8> auto x)noexcept { IF(EQUAL(BITNESS,64),__writegsqword,__writefsqword)(offset, (__builtin_bit_cast(u64,x))); }
+		template<$Size<1> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsbyte ,__readfsbyte )(offset)); }
+		template<$Size<2> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsword ,__readfsword )(offset)); }
+		template<$Size<4> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsdword,__readfsdword)(offset)); }
+		template<$Size<8> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsqword,__readfsqword)(offset)); }
+		INLINE static void write(u32 offset, $Size<1> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsbyte ,__writefsbyte )(offset, (__builtin_bit_cast(u8 ,x))); }
+		INLINE static void write(u32 offset, $Size<2> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsword ,__writefsword )(offset, (__builtin_bit_cast(u16,x))); }
+		INLINE static void write(u32 offset, $Size<4> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsdword,__writefsdword)(offset, (__builtin_bit_cast(u32,x))); }
+		INLINE static void write(u32 offset, $Size<8> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsqword,__writefsqword)(offset, (__builtin_bit_cast(u64,x))); }
 	public:
 #define DEFINE_TIB_ENTRY(x) INLINE static std::remove_cvref_t<decltype(std::declval<ThisTeb>().x)> x()noexcept{return read<std::remove_cvref_t<decltype(std::declval<ThisTeb>().x)>>(__builtin_offsetof(ThisTeb, x));}\
 							INLINE static void x ## _set(std::remove_cvref_t<decltype(std::declval<ThisTeb>().x)> value)noexcept{return write(__builtin_offsetof(ThisTeb, x), value);}
@@ -133,21 +133,21 @@ namespace Windows
 	};
 
 	STRUCT_UNALIGNED(ThisPeb,
-		(IF(EQUAL(BITNESS, 64), 0x2, 0x2), beingDebugged, u8),
-		(IF(EQUAL(BITNESS, 64), 0x10, 0x8), imageBase, u8*),
-		(IF(EQUAL(BITNESS, 64), 0x18, 0xC), pLdr, PebLdrData*),
-		(IF(EQUAL(BITNESS, 64), 0x20, 0x10), pProcessParameters, ThisProcessParameters*),
-		(IF(EQUAL(BITNESS, 64), 0x30, 0x18), processHeap, void*),
-		(IF(EQUAL(BITNESS, 64), 0x50, 0x28), crossProcessFlags, CrossProcessFlags),
-		(IF(EQUAL(BITNESS, 64), 0x68, 0x38), pApiSetMap, void*),
-		(IF(EQUAL(BITNESS, 64), 0xB8, 0x64), numberOfProcessors, u32),
-		(IF(EQUAL(BITNESS, 64), 0xBC, 0x68), ntGlobalFlag, u32),
-		(IF(EQUAL(BITNESS, 64), 0x118, 0xA4), osMajorVersion, u32),
-		(IF(EQUAL(BITNESS, 64), 0x11C, 0xA8), osMinorVersion, u32),
-		(IF(EQUAL(BITNESS, 64), 0x120, 0xAC), osBuildNumber, u16),
-		(IF(EQUAL(BITNESS, 64), 0x122, 0xAE), osCsdVersion, u16),
-		(IF(EQUAL(BITNESS, 64), 0x2C0, 0x1D4), sessionId, u32),
-		(IF(EQUAL(BITNESS, 64), 0x2E8, 0x1F0), osCSDVersionStr, UnicodeString)
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x2, 0x2), beingDebugged, u8),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x10, 0x8), imageBase, u8*),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x18, 0xC), pLdr, PebLdrData*),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x20, 0x10), pProcessParameters, ThisProcessParameters*),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x30, 0x18), processHeap, void*),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x50, 0x28), crossProcessFlags, CrossProcessFlags),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x68, 0x38), pApiSetMap, void*),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0xB8, 0x64), numberOfProcessors, u32),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0xBC, 0x68), ntGlobalFlag, u32),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x118, 0xA4), osMajorVersion, u32),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x11C, 0xA8), osMinorVersion, u32),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x120, 0xAC), osBuildNumber, u16),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x122, 0xAE), osCsdVersion, u16),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x2C0, 0x1D4), sessionId, u32),
+		(IF_ELSE(EQUAL(BITNESS, 64), 0x2E8, 0x1F0), osCSDVersionStr, UnicodeString)
 	);
 
 	INLINE ThisPeb& thisPeb()noexcept { return *ThisTib::pPeb(); }

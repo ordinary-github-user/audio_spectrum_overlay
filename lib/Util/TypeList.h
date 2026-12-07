@@ -29,7 +29,7 @@ private:
 				if constexpr ($Same<Ts...[I], Ts...[J]>)
 				{
 					result[I] = true;
-					IF(GCC, , break);//gcc bug: 'constexpr' call flows off the end of the function
+					break;
 				}
 		return result;
 	}() };

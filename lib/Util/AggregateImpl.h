@@ -213,6 +213,6 @@ namespace Aggregate
 	using type_at = decltype(details::AtImpl<size<T>, Index>::operator()(std::declval<T>()));
 #endif
 	template<$Aggregate T, usize Index>
-	constexpr FixedString name{ details::field_name<IF(MSVC,details::ref{at<Index>(details::fake_object<T>)},at<Index>(details::fake_object<T>))>() };
+	constexpr FixedString name{ details::field_name<IF_ELSE(MSVC,details::ref{at<Index>(details::fake_object<T>)},at<Index>(details::fake_object<T>))>() };
 }
 template<class T, usize N>concept $AggregateOfSize = __is_aggregate(std::remove_cvref_t<T>) && Aggregate::size<std::remove_cvref_t<T>> == N;

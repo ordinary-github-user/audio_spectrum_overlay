@@ -8,5 +8,5 @@
 	#pragma comment(linker, "/merge:.syscall=.text")
 #endif
 template<u8...bytes>
-IF(MSVC, __declspec(allocate(".syscall")), __attribute__((section(".text"))))
-GLOBAL IF(CLANG_CL,static,) constexpr u8 callable_bytes[]{ bytes... };
+IF_ELSE(MSVC, __declspec(allocate(".syscall")), __attribute__((section(".text"))))
+GLOBAL IF(CLANG_CL,static) constexpr u8 callable_bytes[]{ bytes... };

@@ -13,7 +13,7 @@ namespace Math
 	}
 
 	NO_SIDE_EFFECTS INLINE constexpr auto sqr(auto x)noexcept
-	requires(IF(GCC, std::is_trivially_copyable_v<decltype(x)>, __is_trivially_copyable(decltype(x))) && sizeof(x) <= sizeof(u64))
+	requires(IF_ELSE(GCC, std::is_trivially_copyable_v<decltype(x)>, __is_trivially_copyable(decltype(x))) && sizeof(x) <= sizeof(u64))
 	{
 		return x * x;
 	}

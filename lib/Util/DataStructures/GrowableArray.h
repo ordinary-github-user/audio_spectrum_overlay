@@ -57,7 +57,7 @@ public:
 			CTOR_CONST_AT(__builtin_addressof(e), FWD(args)...);
 	}
 
-	IF(CLANG, CONSTEVAL, constexpr) GrowableArray()noexcept :m_ptr{}, m_size{}, m_cap{} {}//msvc bug, gcc bug
+	IF_ELSE(CLANG, CONSTEVAL, constexpr) GrowableArray()noexcept :m_ptr{}, m_size{}, m_cap{} {}//msvc bug, gcc bug
 
 	constexpr GrowableArray(GrowableArray&& r)noexcept :m_ptr{ r.m_ptr }, m_size{ r.m_size }, m_cap{ r.m_cap } { r.m_ptr = {}; }
 

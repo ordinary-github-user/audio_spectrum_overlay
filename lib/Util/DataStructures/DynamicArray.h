@@ -15,6 +15,7 @@
 #include "../Macro/Consteval.h"
 #include "../Macro/If.h"
 #include "../Macro/MovForward.h"
+#include "../Macro/PlacementNew.h"
 #include "../ReversePointer.h"
 #include "../Tags/Uninitialized.h"
 #include "../Traits.h"
@@ -38,7 +39,7 @@ struct DynamicArray
 		}
 	}
 //public:
-	INLINE IF(CLANG, CONSTEVAL, constexpr) DynamicArray()noexcept :m_ptr{}, m_size{} {}
+	INLINE IF_ELSE(CLANG, CONSTEVAL, constexpr) DynamicArray()noexcept :m_ptr{}, m_size{} {}
 	INLINE constexpr DynamicArray(Uninitialized, S s)noexcept : m_ptr{ ::allocate<T>(s) }, m_size{ s } {}
 	INLINE constexpr DynamicArray($CvrefOf<T> auto&&...args)noexcept : DynamicArray{ uninitialized, S{sizeof...(args)} } 
 	{
@@ -237,10 +238,10 @@ namespace details::DynamicArrayTests
 	struct TestStruct
 	{
 		std::unique_ptr<i32> i;
-		IF(MSVC, constexpr, CONSTEVAL) TestStruct(i32 i = 0)noexcept :i{ new i32{i} } {}
-		friend IF(MSVC, constexpr, CONSTEVAL) bool operator==(const TestStruct& l, i32 r) noexcept { return *l.i == r; }
-		friend IF(MSVC, constexpr, CONSTEVAL) bool operator==(i32 l, const TestStruct& r) noexcept { return *r.i == l; }
-		friend IF(MSVC, constexpr, CONSTEVAL) bool operator==(const TestStruct& l, const TestStruct& r) noexcept { return *l.i == *r.i; }
+		IF_ELSE(MSVC, constexpr, CONSTEVAL) TestStruct(i32 i = 0)noexcept :i{ new i32{i} } {}
+		friend IF_ELSE(MSVC, constexpr, CONSTEVAL) bool operator==(const TestStruct& l, i32 r) noexcept { return *l.i == r; }
+		friend IF_ELSE(MSVC, constexpr, CONSTEVAL) bool operator==(i32 l, const TestStruct& r) noexcept { return *r.i == l; }
+		friend IF_ELSE(MSVC, constexpr, CONSTEVAL) bool operator==(const TestStruct& l, const TestStruct& r) noexcept { return *l.i == *r.i; }
 	};
 	template<class Container>
 	CONSTEVAL bool test()noexcept

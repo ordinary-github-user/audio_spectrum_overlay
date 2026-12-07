@@ -128,7 +128,7 @@
 		template<usize N>
 		LexiString(const c8(&)[N]) -> LexiString<N - 1>;
 	}
-	#define DEFINE_LEXI(_0,...) IF(EMPTY(__VA_ARGS__),DEFINE_LEXI1,DEFINE_LEXI_VARIADIC)(_0 __VA_OPT__(,__VA_ARGS__))
+	#define DEFINE_LEXI(_0,...) IF_ELSE(EMPTY(__VA_ARGS__),DEFINE_LEXI1,DEFINE_LEXI_VARIADIC)(_0 __VA_OPT__(,__VA_ARGS__))
 	#define DEFINE_LEXI1(_0)\
 	INLINE constexpr bool operator<(this auto&&l, auto&&r)noexcept requires($Same<std::remove_cvref_t<decltype(l)>,std::remove_cvref_t<decltype(r)>>&&requires{DEFINE_LEXI_REQUIRES_L(_0)}){DEFINE_LEXI_ASSERT_FIELDS(_0)return l._0<r._0;};\
 	INLINE constexpr bool operator>(this auto&&l, auto&&r)noexcept requires($Same<std::remove_cvref_t<decltype(l)>,std::remove_cvref_t<decltype(r)>>&&requires{DEFINE_LEXI_REQUIRES_G(_0)}){DEFINE_LEXI_ASSERT_FIELDS(_0)return l._0>r._0;};\

@@ -1,4 +1,4 @@
-# demos (videos have sound, click 🔊 to unmute)
+# **demos (videos have sound, click 🔊 to unmute)**
 
 https://github.com/user-attachments/assets/769fb24d-1eaa-4807-b4a0-50c1c5042a9b
 
@@ -6,7 +6,7 @@ https://github.com/user-attachments/assets/f1f29d64-feb8-467d-a72a-45c80188d0d2
 
 https://github.com/user-attachments/assets/41d8b62e-47fe-4f9a-821b-b49ddff91a6a
 
-# what code does
+# **what code does**
 
 1. listen to some audio endpoints (speaker/headphone/mic) with WASAPI
 
@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/41d8b62e-47fe-4f9a-821b-b49ddff91a6a
 
 5. monitor and hot-reload config file
 
-# credit
+# **credit**
 
 1. https://github.com/fastfloat/fast_float
 
@@ -80,13 +80,13 @@ https://github.com/user-attachments/assets/41d8b62e-47fe-4f9a-821b-b49ddff91a6a
 
 22. https://youtu.be/xjSkpY0XzAQ (demo song)
 
-# how to compile
+# **how to compile**
 
 you only have to compile code with 1 compiler, not all 3. my favorite is clang-cl
 
 (`CMakeLists.txt` is only for producing debug build when pressing `F5` in `vscode`. for optimized build, run 1 of below 3 `.bat` files)
 
-#### msvc:
+#### **msvc:**
 
 1. download and install latest [visual studio preview community](https://visualstudio.microsoft.com/insiders/), install desktop c++
 
@@ -94,7 +94,7 @@ you only have to compile code with 1 compiler, not all 3. my favorite is clang-c
 
     `build-msvc-release64.bat` uses `/arch:AVX512`, program will crash if your cpu does not run `avx512` code, in which case you need to change `/arch:AVX512` to something else
 
-#### clang-cl:
+#### **clang-cl:**
 
 1. download and install latest [visual studio preview community](https://visualstudio.microsoft.com/insiders/), install desktop c++
 
@@ -104,7 +104,7 @@ you only have to compile code with 1 compiler, not all 3. my favorite is clang-c
 
     `build-llvm-release64.bat` uses `-march=native`, meaning compiled `.exe` will be optimized for whatever cpu its compiled on, and it might crash when running on different cpu
 
-#### g++:
+#### **g++:**
 
 1. build g++ from https://github.com/gcc-mirror/gcc (task is left as a exercise for reader)
 
@@ -112,7 +112,7 @@ you only have to compile code with 1 compiler, not all 3. my favorite is clang-c
 
     `build-gcc-release64.bat` uses `-march=native`, meaning compiled `.exe` will be optimized for whatever cpu its compiled on, and it might crash when running on different cpu
 
-# how to use
+# **how to use**
 
 1. install x64 cpu, preferably with avx512
 
@@ -130,7 +130,7 @@ you only have to compile code with 1 compiler, not all 3. my favorite is clang-c
 
 7. edit config file and see changes right away
 
-# config file explained
+# **config file explained**
 
 ```c++
 {

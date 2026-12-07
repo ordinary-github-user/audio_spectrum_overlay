@@ -101,7 +101,7 @@ namespace Math
 				const T m03{ _10 * (_21 * _32 - _22 * _31) - _11 * (_20 * _32 - _22 * _30) + _12 * (_20 * _31 - _21 * _30) };
 				return _00 * m00 - _01 * m01 + _02 * m02 - _03 * m03;
 			}
-			else if constexpr (minor_size <= IF(CLANG, 7, 6))
+			else if constexpr (minor_size <= IF_ELSE(CLANG, 7, 6))
 				return (... + (SignedIntermediateValue<T, isEven(I)>{m[pX<0>][pY<I>] * DeterminantImpl<T, std::make_index_sequence<minor_size - 1>, std::index_sequence<pX<0>, ExcludedX...>, std::index_sequence<pY<I>, ExcludedY...>>::operator()(m)}));
 			else
 #if TEMPLATE_FOR

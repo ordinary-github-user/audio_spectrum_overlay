@@ -133,7 +133,7 @@ struct StaticVector<T, N>
 		++m_size;
 	}
 	INLINE constexpr void modify_size(Index s)noexcept
-	requires(IF(GCC, std::is_trivially_destructible_v<T>, __is_trivially_destructible(T)))
+	requires(IF_ELSE(GCC, std::is_trivially_destructible_v<T>, __is_trivially_destructible(T)))
 	{
 		m_size = s;
 	}

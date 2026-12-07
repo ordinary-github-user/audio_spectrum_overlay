@@ -133,7 +133,7 @@ public:
 	using Size = Compact<N>;
 	T m_data[N];
 	Index m_iBack{};
-	static IF(MSVC, constexpr, CONSTEVAL) Size size()noexcept { return N; }
+	static IF_ELSE(MSVC, constexpr, CONSTEVAL) Size size()noexcept { return N; }
 	INLINE constexpr FixedRingImpl(auto&&...args)noexcept
 	requires(requires{T{ FWD(args)... }; })
 	: m_data{ Identity<T, I>{ FWD(args)... }...}

@@ -64,8 +64,8 @@ constexpr usize index_of_offset{ []static
 #define STRUCT_UNALIGNED(name,...) CAT(STRUCT,EMPTY(__VA_ARGS__))(name,1 __VA_OPT__(,__VA_ARGS__))
 #define STRUCT_ALIGNED(name,align,...) CAT(STRUCT,EMPTY(__VA_ARGS__))(name,align __VA_OPT__(,__VA_ARGS__))
 
-#define STRUCT_AUTO_ALIGNED_IMPL0(name,size,...) CAT(STRUCT,EMPTY(__VA_ARGS__))(name,IF(EMPTY(__VA_ARGS__),1,Math::lcm(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_ALIGN,__VA_ARGS__))),size __VA_OPT__(,__VA_ARGS__))
-#define STRUCT_AUTO_ALIGNED_IMPL1(name,...) CAT(STRUCT,EMPTY(__VA_ARGS__))(name,IF(EMPTY(__VA_ARGS__),1,Math::lcm(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_ALIGN,__VA_ARGS__))) __VA_OPT__(,__VA_ARGS__))
+#define STRUCT_AUTO_ALIGNED_IMPL0(name,size,...) CAT(STRUCT,EMPTY(__VA_ARGS__))(name,IF_ELSE(EMPTY(__VA_ARGS__),1,Math::lcm(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_ALIGN,__VA_ARGS__))),size __VA_OPT__(,__VA_ARGS__))
+#define STRUCT_AUTO_ALIGNED_IMPL1(name,...) CAT(STRUCT,EMPTY(__VA_ARGS__))(name,IF_ELSE(EMPTY(__VA_ARGS__),1,Math::lcm(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_ALIGN,__VA_ARGS__))) __VA_OPT__(,__VA_ARGS__))
 #define STRUCT_AUTO_ALIGNED0(name,arg,...) CAT(STRUCT_AUTO_ALIGNED_IMPL,PARENTHESIZED(arg))(name,arg __VA_OPT__(,__VA_ARGS__))
 #define STRUCT_AUTO_ALIGNED1(name) struct alignas(1) name{};
 #define STRUCT_AUTO_ALIGNED(name,...) CAT(STRUCT_AUTO_ALIGNED,EMPTY(__VA_ARGS__))(name __VA_OPT__(,__VA_ARGS__))
