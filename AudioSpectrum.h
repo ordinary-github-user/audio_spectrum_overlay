@@ -744,7 +744,7 @@ namespace AudioSpectrum
 	}
 	inline bool saveConfig()noexcept
 	{
-		StringBuilderImpl<c8, GrowableArray<c8>> sb;
+		StringBuilderImpl<GrowableArray<c8>> sb;
 		Sjn::print<printOpts>(sb, cfg);
 		const bool succeed{ writeFile(cfgMonitor.path(), sb.str()) };
 		if (succeed) [[likely]]
