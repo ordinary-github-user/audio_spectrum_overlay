@@ -96,3 +96,8 @@ static_assert(sizeof(void*) * 8 == BITNESS);
 #else
 	#define BMI2 0
 #endif
+#if defined(__FAST_MATH__) || defined(_M_FP_FAST)
+	#define FAST_MATH 1
+#else
+	#define FAST_MATH 0
+#endif

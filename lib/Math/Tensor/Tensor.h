@@ -15,6 +15,7 @@
 #include "../../Util/Macro/Consteval.h"
 #include "../../Util/Macro/If.h"
 #include "../../Util/Macro/MovForward.h"
+#include "../../Util/NoFastMath.h"
 #include "../../Util/SignedIntermediateValue.h"
 #include "../../Util/StaticAssert.h"
 #include "../../Util/Traits/Like.h"
@@ -22,9 +23,6 @@
 #include "../Numeric/IsFinite.h"
 #include "../Numeric/OddEven.h"
 #include "../Numeric/Sqrt.h"
-#if defined(__FAST_MATH__) || defined(_M_FP_FAST) || (__FINITE_MATH_ONLY__==1)
-	#error delete those flags
-#endif
 namespace details
 {
 	struct IsFiniteImpl

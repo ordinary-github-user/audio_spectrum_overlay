@@ -21,62 +21,54 @@ namespace Windows
 	struct DosPath;
 	struct NtPathView;
 	struct NtPath;
-	template<class T>concept $Path = $AnyOf<std::remove_cvref_t<T>, DosPathView, DosPath, NtPathView, NtPath>;
+	template<class T>concept $Path    = $AnyOf<std::remove_cvref_t<T>, DosPathView, DosPath, NtPathView, NtPath>;
+	template<class T>concept $NtPath  = $AnyOf<std::remove_cvref_t<T>,                       NtPathView, NtPath>;
+	template<class T>concept $DosPath = $AnyOf<std::remove_cvref_t<T>, DosPathView, DosPath                    >;
 
 	template<$Path T>
 	using PathView = std::conditional_t<$AnyOf<std::remove_cvref_t<T>, NtPath, NtPathView>, NtPathView, DosPathView>;
 
-	struct PathImpl
+#define PATH_IMPL\
+	template<class Self>\
+	constexpr PathView<Self> parent_path(this Self&& self) noexcept\
+	{\
+		if (self.m_data.size() > 1)\
+			for (const c16* p{ self.m_data.back() == '\\' ? self.m_data.end() - 2 : self.m_data.end() - 1 }; p != self.m_data.begin(); --p)\
+				if (*p == '\\')\
+					return PathView<Self>{ self.m_data.data(), p + 1 };\
+		return PathView<Self>{};\
+	}\
+	constexpr StringView16 filename(this auto&& self) noexcept\
+	{\
+		if (self.m_data.size() > 1)\
+			for (auto idx{ self.m_data.size() }; idx--;)\
+				if (self.m_data[idx] == '\\')\
+					return { &self.m_data[idx + 1], self.m_data.end() };\
+		return self.m_data;\
+	}\
+	constexpr StringView16 filenameWithoutExtension(this auto&& self) noexcept\
+	{\
+		const StringView16 fullname{ self.filename() };\
+		if (const c16* pDot{ fullname.rfind('.') })return { fullname.data(), pDot };\
+		else                                       return fullname;\
+	}\
+	constexpr StringView16 extension(this auto&& self) noexcept\
+	{\
+		const StringView16 fullname{ self.filename() };\
+		if (const c16* pDot{ fullname.rfind('.') })return { pDot, fullname.end() };\
+		else                                       return {};\
+	}\
+	INLINE constexpr auto size (this auto&& self)noexcept{return self.m_data.size(); }\
+	INLINE constexpr auto begin(this auto&& self)noexcept{return self.m_data.begin();}\
+	INLINE constexpr auto data (this auto&& self)noexcept{return self.m_data.data(); }\
+	INLINE constexpr auto end  (this auto&& self)noexcept{return self.m_data.end();  }\
+	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> front(this Self&& self) noexcept { return self.m_data.front(); }\
+	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> back(this Self&& self) noexcept { return self.m_data.back(); }\
+	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> operator[](this Self&& self, decltype(self.size()) index) noexcept { return self.m_data[index]; }
+
+	struct DosPathView
 	{
-		//include last '\'
-		template<class Self>
-		constexpr PathView<Self> parent_path(this Self&& self) noexcept
-		{
-			if (self.m_data.size() > 1)
-				for (const c16* p{ self.m_data.back() == '\\' ? self.m_data.end() - 2 : self.m_data.end() - 1 }; p != self.m_data.begin(); --p)
-					if (*p == '\\')
-						return PathView<Self>{ self.m_data.data(), p + 1 };
-			return PathView<Self>{};
-		}
-
-		constexpr StringView16 filename(this auto&& self) noexcept
-		{
-			if (self.m_data.size() > 1)
-				for (auto idx{ self.m_data.size() }; idx--;)
-					if (self.m_data[idx] == '\\')
-						return { &self.m_data[idx + 1], self.m_data.end() };
-			return self.m_data;
-		}
-		constexpr StringView16 filenameWithoutExtension(this auto&& self) noexcept
-		{
-			const StringView16 fullname{ self.filename() };
-			const c16* pDot{ fullname.rfind('.') };
-			if (!pDot)
-				return fullname;
-			else
-				return { fullname.data(), pDot };
-		}
-
-		constexpr StringView16 extension(this auto&& self) noexcept
-		{
-			const StringView16 fullname{ self.filename() };
-			const c16* pDot{ fullname.rfind('.') };
-			if (!pDot)
-				return {};
-			else
-				return { pDot, fullname.end() };
-		}
-		INLINE constexpr auto size(this auto&& self)noexcept{return self.m_data.size();}
-		INLINE constexpr auto begin(this auto&& self)noexcept{return self.m_data.begin();}
-		INLINE constexpr auto data(this auto&& self)noexcept{return self.m_data.data();}
-		INLINE constexpr auto end(this auto&& self)noexcept{return self.m_data.end();}
-		template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> front(this Self&& self) noexcept { return self.m_data.front(); }
-		template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> back(this Self&& self) noexcept { return self.m_data.back(); }
-		template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> operator[](this Self&& self, decltype(self.size()) index) noexcept { return self.m_data[index]; }
-	};
-
-	struct DosPathView :PathImpl
-	{
+		PATH_IMPL
 		StringView16 m_data;
 
 		explicit constexpr DosPathView(auto&&...args)noexcept requires
@@ -92,8 +84,9 @@ namespace Windows
 		constexpr friend Stream& operator<<(Stream& os, DosPathView filepath)noexcept { os << filepath.m_data; return os; }
 	};
 
-	struct DosPath :PathImpl
+	struct DosPath
 	{
+		PATH_IMPL
 		String16 m_data;
 
 		constexpr DosPath()noexcept = default;
@@ -102,13 +95,11 @@ namespace Windows
 
 		constexpr DosPath(DosPath&& rhs)noexcept :m_data{ MOV(rhs.m_data) } {}
 		constexpr DosPath(const DosPath& rhs)noexcept :m_data{ rhs.m_data } {}
-
-		constexpr DosPath& operator=(DosPath&& rhs)noexcept { m_data = MOV(rhs.m_data); return *this; }
-		constexpr DosPath& operator=(const DosPath& rhs)noexcept { m_data = rhs.m_data; return *this; }
-		constexpr DosPath& operator=(DosPathView rhs)noexcept { m_data = rhs.m_data; return *this; }
-
-		//explicit constexpr DosPath(StringView8 str)noexcept :m_data{ str.begin(), str.end() } {}
 		explicit constexpr DosPath(DosPathView str)noexcept :m_data{ str.m_data } {}
+
+		constexpr DosPath& operator=(      DosPath&&   rhs)noexcept { DTOR_AT(this); CTOR_CONST_AT(this, MOV(rhs)); return *this; }
+		constexpr DosPath& operator=(const DosPath&    rhs)noexcept { DTOR_AT(this); CTOR_CONST_AT(this,     rhs ); return *this; }
+		constexpr DosPath& operator=(      DosPathView rhs)noexcept { DTOR_AT(this); CTOR_CONST_AT(this,     rhs ); return *this; }
 
 		constexpr void clear()noexcept { m_data.clear(); }
 
@@ -121,13 +112,9 @@ namespace Windows
 		constexpr friend Stream& operator<<(Stream& os, const DosPath& filepath)noexcept { os << filepath.m_data; return os; }
 	};
 
-	constexpr bool operator==(DosPathView    l, DosPathView    r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
-	constexpr bool operator==(const DosPath& l, const DosPath& r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
-	constexpr bool operator==(DosPathView    l, const DosPath& r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
-	constexpr bool operator==(const DosPath& l, DosPathView    r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
-
-	struct NtPathView :PathImpl
+	struct NtPathView
 	{
+		PATH_IMPL
 		StringView16 m_data;
 
 		explicit constexpr NtPathView(auto&&...args)noexcept requires
@@ -144,8 +131,9 @@ namespace Windows
 		constexpr friend Stream& operator<<(Stream& os, NtPathView filepath)noexcept { os << filepath.m_data; return os; }
 	};
 
-	struct NtPath :PathImpl
+	struct NtPath
 	{
+		PATH_IMPL
 		String16 m_data;
 
 		constexpr NtPath()noexcept = default;
@@ -156,20 +144,20 @@ namespace Windows
 
 		constexpr NtPath(DosPathView dospath)noexcept :m_data{ uninitialized, 4 + dospath.m_data.size() }//TODO operator+
 		{
-			Algorithm::copy_assign(OS(LR"(\??\)"), m_data.data());
-			Algorithm::copy_assign(dospath.m_data, m_data.data() + 4);
+			if consteval{ Algorithm::fwd_ctor(FixedString{LR"(\??\)"}, m_data.data()); }
+			else        { Algorithm::fwd_ctor(         OS(LR"(\??\)"), m_data.data()); }
+			/*          */Algorithm::fwd_ctor(         dospath.m_data, m_data.data() + 4);
 		}
+
+		explicit constexpr NtPath(NtPathView str)noexcept :m_data{ str.m_data } {}
 
 		constexpr NtPath(NtPath&& rhs)noexcept :m_data{ MOV(rhs.m_data) } {}
 		constexpr NtPath(const NtPath& rhs)noexcept :m_data{ rhs.m_data } {}
 
-		constexpr NtPath& operator=(NtPath&& rhs)noexcept { m_data = MOV(rhs.m_data); return *this; }
-		constexpr NtPath& operator=(const NtPath& rhs)noexcept { m_data = rhs.m_data; return *this; }
-
-		constexpr NtPath& operator=(NtPathView  rhs)noexcept { m_data = rhs.m_data; return *this; }
-		constexpr NtPath& operator=(DosPathView rhs)noexcept { m_data = NtPath{ rhs.m_data }; return *this; }
-
-		explicit constexpr NtPath(NtPathView str)noexcept :m_data{ str.m_data } {}
+		constexpr NtPath& operator=(      NtPath&&    rhs)noexcept { DTOR_AT(this); CTOR_CONST_AT(this, MOV(rhs)); return *this; }
+		constexpr NtPath& operator=(const NtPath&     rhs)noexcept { DTOR_AT(this); CTOR_CONST_AT(this,     rhs ); return *this; }
+		constexpr NtPath& operator=(      NtPathView  rhs)noexcept { DTOR_AT(this); CTOR_CONST_AT(this,     rhs ); return *this; }
+		constexpr NtPath& operator=(      DosPathView rhs)noexcept { DTOR_AT(this); CTOR_CONST_AT(this,     rhs ); return *this; }
 
 		constexpr void clear()noexcept { m_data.clear(); }
 
@@ -183,10 +171,7 @@ namespace Windows
 		constexpr friend Stream& operator<<(Stream& os, const NtPath& filepath)noexcept { os << filepath.m_data; return os; }
 	};
 
-	constexpr bool operator==(NtPathView    l, NtPathView    r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
-	constexpr bool operator==(const NtPath& l, const NtPath& r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
-	constexpr bool operator==(NtPathView    l, const NtPath& r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
-	constexpr bool operator==(const NtPath& l, NtPathView    r)noexcept { return Wtf16::iequal(l.m_data, r.m_data); }
+	constexpr bool operator==($Path auto&& l, $Path auto&& r)noexcept requires($Same<PathView<decltype(l)>, PathView<decltype(r)>>) { return Wtf16::iequal(l.m_data, r.m_data); }
 
 	namespace details
 	{
@@ -253,7 +238,7 @@ namespace Windows
 			return result;
 		}
 	}
-
+#undef PATH_IMPL
 	INLINE constexpr DosPath operator/(DosPathView filepath, $StringOfCharSizeAny<1,2> auto&& rhs)noexcept { return details::pathAppend<DosPath>(filepath, FWD(rhs)); }
 	INLINE constexpr NtPath  operator/(NtPathView  filepath, $StringOfCharSizeAny<1,2> auto&& rhs)noexcept { return details::pathAppend<NtPath >(filepath, FWD(rhs)); }
 
