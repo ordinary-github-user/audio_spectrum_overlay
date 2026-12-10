@@ -1,9 +1,9 @@
 #pragma once
 #include "../../Util/DataStructures/DynamicArray.h"
 #include "../../Util/DateTime.h"
-#include "../../Util/DirectoryMonitor.h"
 #include "../../Util/IndexTypeOf.h"
 #include "../../Util/ValueList.h"
+#include "DirectoryMonitor.h"
 namespace Windows
 {
 	namespace details

@@ -1,12 +1,12 @@
 #pragma once
-#include "../Windows/File/File.h"
-#include "Concepts/Sig.h"
-#include "EnumDefinition.h"
-#include "IterationControl.h"
-#include "Macro/MovForward.h"
-#include "Macro/NoCopyMove.h"
-#include "Macro/UnsignedCast.h"
-#include "Unreachable.h"
+#include "../../Util/Concepts/Sig.h"
+#include "../../Util/EnumDefinition.h"
+#include "../../Util/IterationControl.h"
+#include "../../Util/Macro/MovForward.h"
+#include "../../Util/Macro/NoCopyMove.h"
+#include "../../Util/Macro/UnsignedCast.h"
+#include "../../Util/Unreachable.h"
+#include "File.h"
 namespace Windows
 {
 	template<$AnyOf<FileNotifyInformation, FileNotifyExtendedInformation, FileNotifyFullInformation> Record = FileNotifyInformation, bool subtree = false, u32 buffer_size = 0x4000>
