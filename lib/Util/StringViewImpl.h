@@ -34,14 +34,14 @@ public:
 	template<class U>
 	requires(std::is_const_v<T>&& $Same<std::remove_const_t<T>, U>)
 	INLINE constexpr StringView(const StringView<U>& span)noexcept : m_pBegin{ span.begin() }, m_pEnd{ span.end() }{}
-	
+
 	//INLINE constexpr StringView& operator=(const StringView& span)noexcept { CTOR_CONST_AT(this, span); return *this; }
 
 	INLINE constexpr StringView(T* pBegin, T* pEnd)noexcept :m_pBegin{ pBegin }, m_pEnd{ pEnd }{}
 
 	INLINE constexpr StringView(T* pBegin, usize size)noexcept : m_pBegin{ pBegin }, m_pEnd{ pBegin + size }{}
 
-	INLINE constexpr StringView($AnyOf<std::remove_cv_t<T>*, const std::remove_cv_t<T>*> auto pBegin) noexcept : m_pBegin{ pBegin }
+	INLINE constexpr StringView($AnyOf<std::remove_cv_t<T>*, const std::remove_cv_t<T>*> auto pBegin)noexcept : m_pBegin{ pBegin }
 	{
 		while (*pBegin)
 			++pBegin;

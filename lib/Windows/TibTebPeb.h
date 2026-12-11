@@ -19,21 +19,21 @@ namespace Windows
 {
 	struct ThisPeb;
 	STRUCT_UNALIGNED(ThisTeb,
-		(IF_ELSE(EQUAL(BITNESS,64),0x00	,0x00 ), pExceptionList, EXCEPTION_REGISTRATION_RECORD*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x08	,0x04 ), stackBase, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x10	,0x08 ), stackLimit, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x18	,0x0c ), subSystemTib, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x20	,0x10 ), fiberData, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x28	,0x14 ), arbitraryUserPointer, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x30	,0x18 ), pSelf, ThisTeb*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x38	,0x1c ), pEnvironment, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x40	,0x20 ), clientID, CLIENT_ID),
-		(IF_ELSE(EQUAL(BITNESS,64),0x58	,0x2c ), pThreadLocalStorage, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x60	,0x30 ), pPeb, ThisPeb*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x68	,0x34 ), lastErrorValue, u32),
-		(IF_ELSE(EQUAL(BITNESS,64),0x100	,0xC0 ), pHeavensGate, void*),
-		(IF_ELSE(EQUAL(BITNESS,64),0x7D8	,0x6B4), realClientID, CLIENT_ID),
-		(IF_ELSE(EQUAL(BITNESS,64),0x17B8,0xFAC), hCurrentTransaction, HANDLE)
+		(IF_ELSE(EQUAL(BITNESS,64),0x00	 ,0x00 ), pExceptionList,		EXCEPTION_REGISTRATION_RECORD*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x08	 ,0x04 ), stackBase,			void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x10	 ,0x08 ), stackLimit,			void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x18	 ,0x0c ), subSystemTib,			void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x20	 ,0x10 ), fiberData,			void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x28	 ,0x14 ), arbitraryUserPointer,	void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x30	 ,0x18 ), pSelf,				ThisTeb*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x38	 ,0x1c ), pEnvironment,			void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x40	 ,0x20 ), clientID,				CLIENT_ID),
+		(IF_ELSE(EQUAL(BITNESS,64),0x58	 ,0x2c ), pThreadLocalStorage,	void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x60	 ,0x30 ), pPeb,					ThisPeb*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x68	 ,0x34 ), lastErrorValue,		u32),
+		(IF_ELSE(EQUAL(BITNESS,64),0x100 ,0xC0 ), pHeavensGate,			void*),
+		(IF_ELSE(EQUAL(BITNESS,64),0x7D8 ,0x6B4), realClientID,			CLIENT_ID),
+		(IF_ELSE(EQUAL(BITNESS,64),0x17B8,0xFAC), hCurrentTransaction,	HANDLE)
 	);
 
 	PRAGMA_GCC(GCC diagnostic push)PRAGMA_GCC(GCC diagnostic ignored "-Winvalid-offsetof")
@@ -68,10 +68,10 @@ namespace Windows
 		DEFINE_TIB_ENTRY(hCurrentTransaction);
 #undef DEFINE_TIB_ENTRY
 
-		INLINE static u32 processID() noexcept { return read<u32>(__builtin_offsetof(ThisTeb, clientID) + __builtin_offsetof(CLIENT_ID, UniqueProcess)); }
-		INLINE static u32 threadID() noexcept { return read<u32>(__builtin_offsetof(ThisTeb, clientID) + __builtin_offsetof(CLIENT_ID, UniqueThread)); }
-		INLINE static u32 realProcessID() noexcept { return read<u32>(__builtin_offsetof(ThisTeb, realClientID) + __builtin_offsetof(CLIENT_ID, UniqueProcess)); }
-		INLINE static u32 realThreadID() noexcept { return read<u32>(__builtin_offsetof(ThisTeb, realClientID) + __builtin_offsetof(CLIENT_ID, UniqueThread)); }
+		INLINE static u32 processID()noexcept { return read<u32>(__builtin_offsetof(ThisTeb, clientID) + __builtin_offsetof(CLIENT_ID, UniqueProcess)); }
+		INLINE static u32 threadID()noexcept { return read<u32>(__builtin_offsetof(ThisTeb, clientID) + __builtin_offsetof(CLIENT_ID, UniqueThread)); }
+		INLINE static u32 realProcessID()noexcept { return read<u32>(__builtin_offsetof(ThisTeb, realClientID) + __builtin_offsetof(CLIENT_ID, UniqueProcess)); }
+		INLINE static u32 realThreadID()noexcept { return read<u32>(__builtin_offsetof(ThisTeb, realClientID) + __builtin_offsetof(CLIENT_ID, UniqueThread)); }
 	};
 	PRAGMA_GCC(GCC diagnostic pop)
 
@@ -157,10 +157,10 @@ namespace Windows
 		struct Iterator
 		{
 			INLINE Iterator(LdrDataTableEntry* ptr)noexcept :m_ptr{ ptr } {}
-			INLINE Iterator& operator++() noexcept { m_ptr = m_ptr->pNext(); return *this; }
+			INLINE Iterator& operator++()noexcept { m_ptr = m_ptr->pNext(); return *this; }
 
-			INLINE bool operator!=(Iterator rhs)const noexcept { return m_ptr != rhs.m_ptr; }
-			INLINE bool operator==(Iterator rhs)const noexcept { return m_ptr == rhs.m_ptr; }
+			INLINE bool operator!=(Iterator r)const noexcept { return m_ptr != r.m_ptr; }
+			INLINE bool operator==(Iterator r)const noexcept { return m_ptr == r.m_ptr; }
 			INLINE LdrDataTableEntry& operator*() const noexcept { return *m_ptr; }
 		private:
 			LdrDataTableEntry* m_ptr;
@@ -187,36 +187,15 @@ namespace Windows
 		static INLINE void* exeBase()noexcept { return exe().DllBase; }
 		static INLINE void* ntdllBase()noexcept { return ntdll().DllBase; }
 
-		INLINE const LdrDataTableEntry* getPtrEntry($TString auto moduleName)const noexcept
-		{
-			return getPtrEntry([&](const LdrDataTableEntry& entry)LAMBDA_INLINE
-			{
-				return entry.BaseDllName.Buffer != nullptr && iequal(moduleName, entry.BaseDllName);
-			});
-		}
-		INLINE const LdrDataTableEntry* getPtrEntry(StringView8 moduleName)const noexcept
-		{
-			return getPtrEntry([&](const LdrDataTableEntry& entry)LAMBDA_INLINE
-			{
-				return entry.BaseDllName.Buffer != nullptr && modNameEqual(entry.BaseDllName, moduleName);
-			});
-		}
+		INLINE const LdrDataTableEntry* getPtrEntry($TString auto moduleName)const noexcept{return getPtrEntry([&](const LdrDataTableEntry& entry)LAMBDA_INLINE{return entry.BaseDllName.Buffer != nullptr && iequal<moduleName.chars>(entry.BaseDllName);});}
+		INLINE const LdrDataTableEntry* getPtrEntry(StringView8   moduleName)const noexcept{return getPtrEntry([&](const LdrDataTableEntry& entry)LAMBDA_INLINE{return entry.BaseDllName.Buffer != nullptr && modNameEqual(entry.BaseDllName, moduleName);});}
 
-		INLINE void* getModuleBase($TString auto moduleName)const noexcept
-		{
-			const LdrDataTableEntry* pEntry{ getPtrEntry(moduleName) };
-			return pEntry ? pEntry->DllBase : nullptr;
-		}
-
-		INLINE void* getModuleBase(StringView8 moduleName)const noexcept
-		{
-			const LdrDataTableEntry* pEntry{ getPtrEntry(moduleName) };
-			return pEntry ? pEntry->DllBase : nullptr;
-		}
+		INLINE void* getModuleBase($TString auto moduleName)const noexcept{const LdrDataTableEntry* pEntry{ getPtrEntry(moduleName) };return pEntry ? pEntry->DllBase : nullptr;}
+		INLINE void* getModuleBase(StringView8   moduleName)const noexcept{const LdrDataTableEntry* pEntry{ getPtrEntry(moduleName) };return pEntry ? pEntry->DllBase : nullptr;}
 
 		template<class Stream>
 		requires(sizeof(typename Stream::char_type) == sizeof(c16))
-		friend Stream& operator<<(Stream& os, const LocalModules& localModules) noexcept
+		friend Stream& operator<<(Stream& os, const LocalModules& localModules)noexcept
 		{
 			bool isFirst{true};
 			for (const LdrDataTableEntry& entry : localModules)
@@ -232,24 +211,17 @@ namespace Windows
 
 	private:
 
-		INLINE static bool modNameEqual(StringView16 lhs, StringView8 rhs) noexcept
+		INLINE static constexpr bool modNameEqual(StringView16 l, StringView8 r)noexcept
 		{
-			if (lhs.size() > 4 && iequal<L".dll">(lhs.substr(lhs.size() - 4)))lhs = lhs.substr(0, lhs.size() - 4);//TODO
-			if (rhs.size() > 4 && iequal< ".dll">(rhs.substr(rhs.size() - 4)))rhs = rhs.substr(0, rhs.size() - 4);
-
-			if (lhs.size() != rhs.size())return false;
-
-			const c16* pL{ lhs.data() };
-			const c16* pLEnd{ pL + lhs.size() };
-			const c8* pR{ rhs.data() };
+			if (l.ends_with<L".dll", Strcmp::Encoding::ascii, false>())l = l.substr(0, l.size() - 4);
+			if (r.ends_with< ".dll", Strcmp::Encoding::ascii, false>())r = r.substr(0, r.size() - 4);
+			if (l.size() != r.size())return false;
+			const c16* pL   { l.data() };
+			const c16* pLEnd{ l.size() + pL };
+			const c8*  pR   { r.data() };
 			for (; pL != pLEnd; ++pL, ++pR)
-			{
-				const c16 l{ *pL };
-				const c8 r{ *pR };
-
-				if (Algorithm::tolower(l) != Algorithm::tolower(r))
+				if (Algo::tolower(*pL) != Algo::tolower(*pR))
 					return false;
-			}
 			return true;
 		}
 	};

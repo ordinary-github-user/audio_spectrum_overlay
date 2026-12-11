@@ -3,19 +3,18 @@
 #include "DataStructures/FixedStringImpl.h"
 #include "DataStructures/StaticStringImpl.h"
 #include "FunctionName.h"
-#include "Macro/Consteval.h"
 namespace details
 {
-	CONSTEVAL bool not_cpp_identifier(c8 x)noexcept
+	consteval bool not_cpp_identifier(c8 x)noexcept
 	{
 		return x == ' ' || x == '!' || x == '*' || x == '&' || x == '^' || x == '~' || x == ',' || x == '.' || x == ':' || x == '<' || x == '>' || x == '(' || x == ')' || x == '[' || x == ']' || x == '{' || x == '}';
 	}
 }
 template<class T>
-CONSTEVAL auto nameof_impl()noexcept
+consteval auto nameof_impl()noexcept
 {
 	static constexpr FixedString functionName{ FUNCTION_NAME };
-	static constexpr StaticString typeName{ [] static CONSTEVAL
+	static constexpr StaticString typeName{ [] static consteval
 	{
 		StaticString result{ functionName };
 #if MSVC

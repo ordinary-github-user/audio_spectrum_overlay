@@ -31,10 +31,10 @@ namespace User32
 	DLLCALL_CALLER_CACHED(UnregisterClassW		,__stdcall, BOOL,(const c16*,lpClassName),(HINSTANCE,hInstance));
 	DLLCALL_CALLER_CACHED(RegisterClassExW		,__stdcall, ATOM,(const WNDCLASSEXW*,Arg1));
 	DLLCALL_CALLER_CACHED(CreateWindowInBand	,__stdcall, HWND,(u32,dwExStyle),(const c16*,lpClassName),(const c16*,lpWindowName),(u32,dwStyle),(int,X),(int,Y),(int,nWidth),(int,nHeight),(HWND,hWndParent),(HMENU,hMenu),(HINSTANCE,hInstance),(void*,lpParam),(Windows::Band,band));
-#if _WIN64												
+#if _WIN64
 	DLLCALL_CALLER_CACHED(SetWindowLongPtrW		,__stdcall, isize,(HWND,hWnd),(int,nIndex),(isize,dwNewLong));
 	DLLCALL_CALLER_CACHED(GetWindowLongPtrW		,__stdcall, isize,(HWND,hWnd),(int,nIndex));
-#else													
+#else
 	DLLCALL_CALLER_CACHED(SetWindowLongPtrW		,__stdcall, LONG,(HWND,hWnd),(int,nIndex),(LONG,dwNewLong));
 	DLLCALL_CALLER_CACHED(GetWindowLongPtrW		,__stdcall, LONG,(HWND,hWnd),(int,nIndex));
 #endif

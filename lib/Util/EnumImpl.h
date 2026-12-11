@@ -25,10 +25,10 @@ template<$Enum T>struct Enum;
 	{
 	private:
 		static constexpr u64 maxEntryCount{ 0xff };
-		static constexpr u64 maxSize{ Algorithm::min(u64{UnsignedBits<sizeof(T) * 8>(-1)}, maxEntryCount) };
+		static constexpr u64 maxSize{ Algo::min(u64{UnsignedBits<sizeof(T) * 8>(-1)}, maxEntryCount) };
 		static constexpr std::array<bool, maxSize> validities{ Fold::construct<std::array<bool, maxSize>, maxSize>([](auto I)static{return is_named_enum<T(I())>; }) };
 	public:
-		static constexpr auto count{ Algorithm::sum<usize>(validities) };
+		static constexpr auto count{ Algo::sum<usize>(validities) };
 		static constexpr std::array<T, count> entries{ [] static
 		{
 			usize resultIndex{};

@@ -22,7 +22,7 @@ namespace Math
 		}(std::make_index_sequence<maximumBesselTerm>{}) };
 		static constexpr T inverseModifiedBesselI0Beta{ 1 / modifiedBesselI0(beta) };
 		const T centeredFraction{ fraction + fraction - 1 };
-		const T radius{ Math::sqrt(Algorithm::max(T{}, 1 - centeredFraction * centeredFraction)) };
+		const T radius{ Math::sqrt(Algo::max(T{}, 1 - centeredFraction * centeredFraction)) };
 		return modifiedBesselI0(beta * radius) * inverseModifiedBesselI0Beta;
 	}
 }

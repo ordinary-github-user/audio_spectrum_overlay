@@ -82,7 +82,7 @@ namespace Math
 	struct Transform2x3
 	{
 		Matrix2x3<T> matrix;
-		static constexpr Transform2x3<T> from(const Rad<T>& angle, const Math::Vector2<T>& pos) noexcept
+		static constexpr Transform2x3<T> from(const Rad<T>& angle, const Math::Vector2<T>& pos)noexcept
 		{
 			const SinCos<T> sc{ sincos(angle) };
 			return {{{
@@ -270,7 +270,7 @@ namespace Math
 		((result = l[lT]),...);
 		return true;
 	}
-	
+
 	template<$Floating T>
 	constexpr bool intersect(const Segment2<T>& l, const Ray2<T>& r, $Same<Vector2<T>> auto&...result)noexcept
 	requires(sizeof...(result) <= 1)
@@ -284,14 +284,14 @@ namespace Math
 		using Point = Vector2<T>;
 		GrowableArray<Point> m_vertices;
 		using Index = IndexOf<decltype(m_vertices)>;
-		
+
 		constexpr Polygon2(auto&&...args)noexcept :m_vertices{FWD(args)...} {}
-		template<class Self>constexpr Like<Self, Point> operator[](this Self&& self, Index index) noexcept { return FWD_LIKE(self, self.m_vertices[index]); }
-		template<class Self>constexpr LikePtr<Self, T> data(this Self&& self) noexcept{ return self.m_vertices.data(); };
-		template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self) noexcept{ return self.m_vertices.begin(); };
-		template<class Self>constexpr LikePtr<Self, T> end(this Self&& self) noexcept{ return self.m_vertices.end(); };
+		template<class Self>constexpr Like<Self, Point> operator[](this Self&& self, Index index)noexcept { return FWD_LIKE(self, self.m_vertices[index]); }
+		template<class Self>constexpr LikePtr<Self, T> data(this Self&& self)noexcept{ return self.m_vertices.data(); };
+		template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self)noexcept{ return self.m_vertices.begin(); };
+		template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept{ return self.m_vertices.end(); };
 		constexpr Index size()const noexcept { return m_vertices.size(); }
-		constexpr void reverse() noexcept { Algorithm::reverse(m_vertices); }
+		constexpr void reverse()noexcept { Algo::reverse(m_vertices); }
 
 		//return true to break
 		template<$SigAnyOf<void(const Index, const Index), IterationControl(const Index, const Index)> Action>
@@ -400,7 +400,7 @@ namespace Math
 		constexpr Point size()const noexcept { return max - min; }
 		constexpr Point halfSize()const noexcept { return size() * static_cast<T>(0.5); }
 		constexpr Point center()const noexcept { return (min + max) * static_cast<T>(0.5); }
-		
+
 		template<u8 index>
 		constexpr Point cornerPoint() const noexcept
 		{
@@ -474,7 +474,7 @@ namespace Math
 			if (counter_clockwise_or_linear(points[i - 2], points[i - 1], points[i]))
 			{
 				points.erase(i - 1);
-				i = Algorithm::max(static_cast<Index>(i - 1), Index{ 2 });
+				i = Algo::max(static_cast<Index>(i - 1), Index{ 2 });
 			}
 			else
 				++i;

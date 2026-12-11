@@ -79,7 +79,7 @@ INLINE constexpr Stream& operator<<(Stream& os, Dec<T, FixedLength, Padding> dec
 						return ch;
 					})
 			};
-			Algorithm::reverse(buffer);
+			Algo::reverse(buffer);
 			if constexpr (FixedLength > 1)
 			{
 				// Convert leading zeros to spaces (keep the last digit intact).
@@ -110,7 +110,7 @@ INLINE constexpr Stream& operator<<(Stream& os, Dec<T, FixedLength, Padding> dec
 				value /= 10;
 				return result;
 			}) };
-			Algorithm::reverse(buffer);//TODO: optimize
+			Algo::reverse(buffer);//TODO: optimize
 			if constexpr (Padding != '0' && FixedLength > 1)
 			{
 				for (auto it{ buffer.data() }; it != buffer.data() + FixedLength - 1; ++it)

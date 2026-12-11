@@ -26,7 +26,7 @@ struct StringImpl
 		static constexpr auto s{ target.size() };
 		return self.size() >= s && Strcmp::Equal<target, encoding, case_sensitive>::match(self.data() + self.size() - s);
 	}
-	
+
 	//todo: optimize
 	template<class Self>
 	constexpr auto find(this Self&& self, ElementOf<Self> c)noexcept
@@ -51,7 +51,7 @@ struct StringImpl
 	}
 	//todo: optimize
 	template<FixedString target, Strcmp::Encoding encoding = Strcmp::Encoding::ascii, bool case_sensitive = true>
-	constexpr auto find(this auto&& self) noexcept
+	constexpr auto find(this auto&& self)noexcept
 	requires(!target.empty() && sizeof(ElementOf<decltype(self)>) == sizeof(ElementOf<decltype(target)>))
 	{
 		using Iter = std::remove_cvref_t<decltype(self.begin())>;
@@ -64,7 +64,7 @@ struct StringImpl
 	}
 	//todo: optimize
 	template<FixedString target, Strcmp::Encoding encoding = Strcmp::Encoding::ascii, bool case_sensitive = true>
-	constexpr auto rfind(this auto&& self) noexcept
+	constexpr auto rfind(this auto&& self)noexcept
 	requires(!target.empty() && sizeof(ElementOf<decltype(self)>) == sizeof(ElementOf<decltype(target)>))
 	{
 		using Iter = std::remove_cvref_t<decltype(self.begin())>;
@@ -108,7 +108,7 @@ struct StringImpl
 	INLINE constexpr void replace(this Self&& self, $LinearContainerOf<ElementOf<Self>> auto const& with)noexcept
 	requires
 	(
-		!target.empty() && 
+		!target.empty() &&
 		requires{self.m_size -= IndexOf<Self>{}; }&&
 		requires{self.insert(IndexOf<Self>{}, with.data() + target.size(), with.size() - target.size()); }
 	)

@@ -26,7 +26,7 @@ struct BitsetImpl<1, std::index_sequence<>>
 	constexpr bool none()const noexcept { return !bits; }
 	constexpr bool any()const noexcept { return bits; }
 	template<usize Index>requires(Index == 0)constexpr bool at()const noexcept { return bits; }
-	template<usize Index, bool value>requires(Index == 0)constexpr void set() noexcept { bits = value; }
+	template<usize Index, bool value>requires(Index == 0)constexpr void set()noexcept { bits = value; }
 };
 
 template<usize N, usize...I>
@@ -48,18 +48,16 @@ public:
 	constexpr bool any()const noexcept { return bits != T{}; }
 	template<usize Index>
 	requires(Index < N)
-	constexpr bool at()const noexcept 
+	constexpr bool at()const noexcept
 	{
 		return static_cast<bool>(bits & constant<T(T{ 1 } << Index)>);
 	}
 	template<usize Index, bool value>
 	requires(Index < N)
-	constexpr void set() noexcept 
+	constexpr void set()noexcept
 	{
-		if constexpr (value)
-			bits |= constant<T(T{ 1 } << Index)>;
-		else
-			bits &= constant<T(~T((T{ 1 } << Index)))>;
+		if constexpr (value)bits |= constant<T(    T{ 1 } << Index  )>;
+		else                bits &= constant<T(~T((T{ 1 } << Index)))>;
 	}
 };
 
@@ -73,13 +71,13 @@ struct BitsetImpl<N, std::index_sequence<I...>>
 	constexpr bool any()const noexcept { return (bits[I].bits | ...); }
 	template<usize Index>
 	requires(Index < N)
-	constexpr bool at()const noexcept 
+	constexpr bool at()const noexcept
 	{
 		return bits[Index / 64].template at<Index % 64>();
 	}
 	template<usize Index, bool value>
 	requires(Index < N)
-	constexpr void set() noexcept 
+	constexpr void set()noexcept
 	{
 		bits[Index / 64].template set<Index % 64, value>();
 	}
@@ -96,14 +94,14 @@ struct BitsetImpl<N, std::index_sequence<I...>>
 	constexpr bool any()const noexcept { return (bits[I].bits | ... | u64{ tail.bits }); }
 	template<usize Index>
 	requires(Index < N)
-	constexpr bool at()const noexcept 
+	constexpr bool at()const noexcept
 	{
 		if constexpr (Index >= sizeof...(I) * 64)return tail.template at<Index % 64>();
 		else return bits[Index / 64].template at<Index % 64>();
 	}
 	template<usize Index, bool value>
 	requires(Index < N)
-	constexpr void set() noexcept 
+	constexpr void set()noexcept
 	{
 		if constexpr (Index >= sizeof...(I) * 64)tail.template set<Index % 64, value>();
 		else bits[Index / 64].template set<Index % 64, value>();
@@ -157,7 +155,7 @@ struct PackedBitsetImpl<1, std::index_sequence<0>>
 	constexpr bool none()const noexcept { return !bits; }
 	constexpr bool any()const noexcept { return bits; }
 	template<usize Index>requires(Index == 0)constexpr bool at()const noexcept { return bits; }
-	template<usize Index, bool value>requires(Index == 0)constexpr void set() noexcept { bits = value; }
+	template<usize Index, bool value>requires(Index == 0)constexpr void set()noexcept { bits = value; }
 };
 
 
@@ -182,18 +180,18 @@ struct PackedBitsetImpl<N, std::index_sequence<I...>>
 		static constexpr usize tail_byte_count{ byte_count % max_block_size };
 		static constexpr usize tail_size      { !tail_byte_count ? max_block_size : [] static->usize{for (usize size{ packed_bitset_simd_width / 2 }; size; size /= 2) if (tail_byte_count > size) return size * 2; return usize{ 1 }; }() };
 		return std::array<Block, sizeof...(I)>{
-		{ 
+		{
 			.index{ (I == sizeof...(I) - 1) ? byte_count - tail_size :I * max_block_size },
 			.size{ (I == sizeof...(I) - 1) ? tail_size : max_block_size },
 			.offset{ (I == sizeof...(I) - 1 && tail_byte_count) ? tail_size - tail_byte_count : 0 }
 		}... };
 	}() };
 
-	constexpr Compact<N> count()const noexcept 
+	constexpr Compact<N> count()const noexcept
 	{
-		
+
 	}
-	constexpr bool none()const noexcept 
+	constexpr bool none()const noexcept
 	{
 		if consteval
 		{
@@ -204,7 +202,7 @@ struct PackedBitsetImpl<N, std::index_sequence<I...>>
 		}
 		else { return (...&&!*(const NBytes<blocks[I].size>*)(bytes + blocks[I].index)); }
 	}
-	constexpr bool any()const noexcept 
+	constexpr bool any()const noexcept
 	{
 		if consteval
 		{
@@ -218,14 +216,14 @@ struct PackedBitsetImpl<N, std::index_sequence<I...>>
 
 	template<usize Index>
 	requires(Index < N)
-	constexpr bool at()const noexcept 
+	constexpr bool at()const noexcept
 	{
 		return static_cast<bool>(bytes[Index / 8] & constant<u8(u8{ 1 } << (Index % 8))>);
 	}
 
 	template<usize Index, bool value>
 	requires(Index < N)
-	constexpr void set() noexcept 
+	constexpr void set()noexcept
 	{
 		if constexpr (value)
 			bytes[Index / 8] |= constant<u8(u8{ 1 } << (Index % 8))>;

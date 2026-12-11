@@ -55,7 +55,7 @@ template<class T>
 }
 
 template<class T, T min, T max>
-[[nodiscard]] INLINE T randFloat()noexcept 
+[[nodiscard]] INLINE T randFloat()noexcept
 {
 	return UniformFloatDistribution<T, min, max>{}(g_rng);
 }
@@ -68,7 +68,7 @@ template<$AnyOf<c8,c16> T, T min, T max>
 }
 
 template<FixedString alphabet>
-[[nodiscard]] INLINE ElementOf<decltype(alphabet)> randChar() noexcept
+[[nodiscard]] INLINE ElementOf<decltype(alphabet)> randChar()noexcept
 {
 	return Switch<array_sequence<alphabet.size()>>(randInt<Compact<alphabet.size() - 1>, 0, alphabet.size() - 1> (), [&](auto I)LAMBDA_INLINE
 	{

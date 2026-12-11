@@ -24,7 +24,7 @@ namespace Wtf8
 		while (pBegin < pEnd)
 		{
 			const u8 unit{ UNSIGNED(pBegin[0]) };
-			/* */if (unit <= 0x7F) 
+			/* */if (unit <= 0x7F)
 			{
 				prevHSurrogate = false;
 				pBegin += 1;
@@ -32,17 +32,17 @@ namespace Wtf8
 			else if (unit <= 0xC1) [[unlikely]] return false;
 			else if (unit <= 0xDF)
 			{
-				if (pEnd - pBegin < 2 || 
-					!WTF_IN_RANGE(pBegin[1], 0x80, 0xbf)) [[unlikely]] 
+				if (pEnd - pBegin < 2 ||
+					!WTF_IN_RANGE(pBegin[1], 0x80, 0xbf)) [[unlikely]]
 					return false;
 				prevHSurrogate = false;
 				pBegin += 2;
 			}
 			else if (unit == 0xE0)
 			{
-				if (pEnd - pBegin < 3 || 
-					!WTF_IN_RANGE(pBegin[1], 0xa0, 0xbf) || 
-					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf)) [[unlikely]] 
+				if (pEnd - pBegin < 3 ||
+					!WTF_IN_RANGE(pBegin[1], 0xa0, 0xbf) ||
+					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf)) [[unlikely]]
 					return false;
 				prevHSurrogate = false;
 				pBegin += 3;
@@ -51,7 +51,7 @@ namespace Wtf8
 			{
 				if (pEnd - pBegin < 3 ||
 					!WTF_IN_RANGE(pBegin[1], 0x80, 0xbf) ||
-					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf)) [[unlikely]] 
+					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf)) [[unlikely]]
 					return false;
 				if (prevHSurrogate && unit == 0xED && UNSIGNED(pBegin[1]) >= 0xB0)[[unlikely]]
 					return false;
@@ -60,30 +60,30 @@ namespace Wtf8
 			}
 			else if (unit == 0xF0)
 			{
-				if (pEnd - pBegin < 4 || 
-					!WTF_IN_RANGE(pBegin[1], 0x90, 0xbf) || 
-					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf) || 
-					!WTF_IN_RANGE(pBegin[3], 0x80, 0xbf)) [[unlikely]] 
+				if (pEnd - pBegin < 4 ||
+					!WTF_IN_RANGE(pBegin[1], 0x90, 0xbf) ||
+					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf) ||
+					!WTF_IN_RANGE(pBegin[3], 0x80, 0xbf)) [[unlikely]]
 					return false;
 				prevHSurrogate = false;
 				pBegin += 4;
 			}
 			else if (unit <= 0xF3)
 			{
-				if (pEnd - pBegin < 4 || 
-					!WTF_IN_RANGE(pBegin[1], 0x80, 0xbf) || 
-					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf) || 
-					!WTF_IN_RANGE(pBegin[3], 0x80, 0xbf)) [[unlikely]] 
+				if (pEnd - pBegin < 4 ||
+					!WTF_IN_RANGE(pBegin[1], 0x80, 0xbf) ||
+					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf) ||
+					!WTF_IN_RANGE(pBegin[3], 0x80, 0xbf)) [[unlikely]]
 					return false;
 				prevHSurrogate = false;
 				pBegin += 4;
 			}
 			else if (unit == 0xF4)
 			{
-				if (pEnd - pBegin < 4 || 
-					!WTF_IN_RANGE(pBegin[1], 0x80, 0x8f) || 
-					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf) || 
-					!WTF_IN_RANGE(pBegin[3], 0x80, 0xbf)) [[unlikely]] 
+				if (pEnd - pBegin < 4 ||
+					!WTF_IN_RANGE(pBegin[1], 0x80, 0x8f) ||
+					!WTF_IN_RANGE(pBegin[2], 0x80, 0xbf) ||
+					!WTF_IN_RANGE(pBegin[3], 0x80, 0xbf)) [[unlikely]]
 					return false;
 				prevHSurrogate = false;
 				pBegin += 4;
@@ -96,7 +96,7 @@ namespace Wtf8
 	constexpr bool valid($LinearContainer auto&& string)noexcept { return valid(string.data(), string.data() + string.size()); }
 
 	//assume valid
-	constexpr u8 code_point_size($Size<1> auto unit) noexcept
+	constexpr u8 code_point_size($Size<1> auto unit)noexcept
 	{
 		/* */if (UNSIGNED(unit) <= 0x7F) return 1;
 		else if (UNSIGNED(unit) <= 0xDF) return 2;
@@ -144,26 +144,10 @@ namespace Wtf8
 		{
 			const u8 unit{ u8(*pUnit) };
 			u32 codePoint;
-			if (unit <= 0x7F)					//1 byte
-			{
-				codePoint = unit;
-				pUnit += 1;
-			}
-			else if (unit <= 0xDF)				//2 byte
-			{
-				codePoint = ((unit & u8(0b11111)) << 6) | (pUnit[1] & u8(0b111111));
-				pUnit += 2;
-			}
-			else if (unit <= 0xEF)				//3 byte
-			{
-				codePoint = ((unit & u8(0b1111)) << 12) | ((pUnit[1] & u8(0b111111)) << 6) | ((pUnit[2] & u8(0b111111)));
-				pUnit += 3;
-			}
-			else
-			{
-				codePoint = ((unit & u8(0b111)) << 18) | ((pUnit[1] & u8(0b111111)) << 12) | ((pUnit[2] & u8(0b111111)) << 6) | ((pUnit[3] & u8(0b111111)));
-				pUnit += 4;
-			}
+			/* */if (unit <= 0x7F){ codePoint = unit;                                                                                                                              pUnit += 1; }
+			else if (unit <= 0xDF){ codePoint = ((unit & u8(0b11111)) <<  6) | ( pUnit[1] & u8(0b111111));                                                                         pUnit += 2; }
+			else if (unit <= 0xEF){ codePoint = ((unit & u8(0b1111 )) << 12) | ((pUnit[1] & u8(0b111111)) <<  6) | ((pUnit[2] & u8(0b111111)));                                    pUnit += 3; }
+			else                  { codePoint = ((unit & u8(0b111  )) << 18) | ((pUnit[1] & u8(0b111111)) << 12) | ((pUnit[2] & u8(0b111111)) << 6) | ((pUnit[3] & u8(0b111111))); pUnit += 4; }
 			action(codePoint);
 		}
 	}
@@ -177,20 +161,19 @@ namespace Wtf8
 	//assume valid
 	constexpr void encode_unsafe(u32 codePoint, $Sig<void(const c8)> auto&& action)noexcept
 	{
-		if (codePoint < 0x80)			//1 bytes
-			action(c8(codePoint));
-		else if (codePoint < 0x800)		//2 bytes
+		/* */if (codePoint < 0x80 )action(c8(codePoint));
+		else if (codePoint < 0x800)
 		{
 			action(c8(u8(codePoint >> 6) | u8(0b11000000)));
 			action(c8(u8(u8(codePoint) & u8(0b111111)) | u8(0b10000000)));
 		}
-		else if (codePoint < 0x10000)	//3 bytes
+		else if (codePoint < 0x10000)
 		{
 			action(c8(u8(codePoint >> 12) | u8(0b11100000)));
 			action(c8(u8(u8(codePoint >> 6) & u8(0b111111)) | u8(0b10000000)));
 			action(c8(u8(u8(codePoint) & u8(0b111111)) | u8(0b10000000)));
 		}
-		else							//4 bytes
+		else
 		{
 			action(c8(u8(codePoint >> 18) | u8(0b11110000)));
 			action(c8(u8(u8(codePoint >> 12) & u8(0b111111)) | u8(0b10000000)));
@@ -201,25 +184,25 @@ namespace Wtf8
 
 	constexpr bool encode(u32 codePoint, $Sig<void(const c8)> auto&& action)noexcept
 	{
-		if (codePoint < 0x80)			//1 bytes
+		if (codePoint < 0x80)
 		{
 			action(c8(codePoint));
 			return true;
 		}
-		else if (codePoint < 0x800)		//2 bytes
+		else if (codePoint < 0x800)
 		{
 			action(c8(u8(codePoint >> 6) | u8(0b11000000)));
 			action(c8(u8(u8(codePoint) & u8(0b111111)) | u8(0b10000000)));
 			return true;
 		}
-		else if (codePoint < 0x10000)	//3 bytes
+		else if (codePoint < 0x10000)
 		{
 			action(c8(u8(codePoint >> 12) | u8(0b11100000)));
 			action(c8(u8(u8(codePoint >> 6) & u8(0b111111)) | u8(0b10000000)));
 			action(c8(u8(u8(codePoint) & u8(0b111111)) | u8(0b10000000)));
 			return true;
 		}
-		else if (codePoint < 0x110000)	//4 bytes
+		else if (codePoint < 0x110000)
 		{
 			action(c8(u8(codePoint >> 18) | u8(0b11110000)));
 			action(c8(u8(u8(codePoint >> 12) & u8(0b111111)) | u8(0b10000000)));

@@ -11,7 +11,7 @@
 	namespace Windows::SyscallIndexGrabber
 	{
 #if 0
-		[[nodiscard]] INLINE bool hasValidSig(const void* pFunc) noexcept
+		[[nodiscard]] INLINE bool hasValidSig(const void* pFunc)noexcept
 		{
 			//4C 8B D1       mov     r10, rcx
 			//B8 5B 00 00 00 mov     eax, 5Bh
@@ -25,7 +25,7 @@
 #endif
 		template<FixedString dll>
 		requires(dll == "ntdll" || dll == "win32u")//use Zw for ntdll, use Nt for win32u, ntdll!NtGetTickCount is not a syscall
-		[[nodiscard]] INLINE u32 get(const void* pFunc, MappedPeView pe) noexcept
+		[[nodiscard]] INLINE u32 get(const void* pFunc, MappedPeView pe)noexcept
 		{
 			static constexpr auto prefix{ (dll == "ntdll") ? FixedString{"Zw"} : FixedString{"Nt"}};
 			static constexpr auto base{ compact<(dll == "ntdll") ? 0 : 0x1000> };
@@ -60,7 +60,7 @@
 				//win32u.NtUserSelectPalette+C- C2 0C00              - ret 000C
 				if (byte_pattern_simd_preload<"B8 ? ? ? ? BA ? ? ? ? FF D2 C2 ? ?">.match(m_funcAddr))
 				{
-					result = 
+					result =
 					{
 						.index{ *reinterpret_cast<const u32*>(m_funcAddr + 1) },
 						//.pWow64SystemServiceCall{ *reinterpret_cast<const u32*>(m_funcAddr + 6) },
@@ -74,8 +74,8 @@
 				//win32u.NtUserGetForegroundWindow + C - C3 - ret
 				else if (byte_pattern_simd_preload<"B8 ? ? ? ? BA ? ? ? ? FF D2 C3">.match(m_funcAddr))
 				{
-					result = 
-					{ 
+					result =
+					{
 						.index{ *reinterpret_cast<const u32*>(m_funcAddr + 1) },
 						//.pWow64SystemServiceCall{ *reinterpret_cast<const u32*>(m_funcAddr + 6) },
 						.paramCount{}
@@ -111,14 +111,14 @@
 				//.text:4B2F17B6                     _ZwQueryInformationProcess@20 endp
 				else if (byte_pattern_simd_preload<"B8 ? ? ? ? E8 00 00 00 00 5A 80 7A 14 4B 75 0E 64 FF 15 C0 00 00 00 C2 14 00 ? ? ? ? BA ? ? ? ? FF D2 C2 ? ?">.match(m_funcAddr))
 				{
-					result = 
+					result =
 					{
 						.index{ *reinterpret_cast<const u32*>(m_funcAddr + 1) },
 						//.pWow64SystemServiceCall{ *reinterpret_cast<const u32*>(m_funcAddr + 32) },
 						.paramCount{ static_cast<u16>(*reinterpret_cast<const u16*>(m_funcAddr + 39) / 4) }
 					};
 					return true;
-				}	
+				}
 				return false;
 			}
 

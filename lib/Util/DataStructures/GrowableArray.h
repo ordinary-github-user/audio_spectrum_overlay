@@ -39,7 +39,7 @@ private:
 
 	constexpr Index growCap(Index newSize)noexcept
 	{
-		return Algorithm::max(m_cap * 2, newSize);
+		return Algo::max(m_cap * 2, newSize);
 	}
 	template<usize...I>
 	constexpr GrowableArray(std::index_sequence<I...>, $CvrefOf<T> auto&&...args)noexcept : GrowableArray{ uninitialized, sizeof...(args) }
@@ -57,7 +57,7 @@ public:
 			CTOR_CONST_AT(__builtin_addressof(e), FWD(args)...);
 	}
 
-	IF_ELSE(CLANG, CONSTEVAL, constexpr) GrowableArray()noexcept :m_ptr{}, m_size{}, m_cap{} {}//msvc bug, gcc bug
+	IF_ELSE(CLANG, consteval, constexpr) GrowableArray()noexcept :m_ptr{}, m_size{}, m_cap{} {}//msvc bug, gcc bug
 
 	constexpr GrowableArray(GrowableArray&& r)noexcept :m_ptr{ r.m_ptr }, m_size{ r.m_size }, m_cap{ r.m_cap } { r.m_ptr = {}; }
 
@@ -98,12 +98,12 @@ public:
 	INLINE constexpr Index capacity()const noexcept { return m_cap; }
 	INLINE constexpr bool empty()const noexcept { return !m_size; }
 
-	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self) noexcept { return FWD(self).m_ptr[0]; }
-	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self) noexcept { return FWD(self).m_ptr[self.m_size - 1]; }
-	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index) noexcept { return FWD(self).m_ptr[index]; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_ptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return self.m_ptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + self.m_size; }
+	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self)noexcept { return FWD(self).m_ptr[0]; }
+	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self)noexcept { return FWD(self).m_ptr[self.m_size - 1]; }
+	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index)noexcept { return FWD(self).m_ptr[index]; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_ptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return self.m_ptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + self.m_size; }
 
 	INLINE constexpr Index index_of(const T& e)const noexcept { return static_cast<Index>(__builtin_addressof(e) - data()); }
 	INLINE constexpr Index index_of(const T* p)const noexcept { return static_cast<Index>(p - data()); }
@@ -141,12 +141,12 @@ public:
 		m_size = s;
 	}
 
-	constexpr void clear()noexcept 
+	constexpr void clear()noexcept
 	{
 		if constexpr (!__is_trivially_destructible(T))
 			for (T& e : *this)
-				e.~T(); 
-		m_size = {}; 
+				e.~T();
+		m_size = {};
 	}
 
 	constexpr void reserve_impl(Index x)noexcept
@@ -311,7 +311,7 @@ public:
 	{
 		const Index newSize{ m_size + s };
 		if (newSize > m_cap)
-			reserve_impl(Algorithm::max(m_cap * 2, newSize));
+			reserve_impl(Algo::max(m_cap * 2, newSize));
 
 		const T* pEnd{ m_ptr + newSize };
 		for (T* p{ m_ptr + m_size }; p != pEnd; ++p)
@@ -374,7 +374,7 @@ constexpr Stream& operator<<(Stream& os, const GrowableArray<T>& array)noexcept
 
 //tests-----------------------------------------------------------------------------------------------------------------------------------------
 //ctor
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a{ 3, uninitialized, usize{10} };
@@ -386,7 +386,7 @@ STATIC_ASSERT([]
 }());
 
 //pop_back
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a{ uninitialized, 3 };
@@ -406,7 +406,7 @@ STATIC_ASSERT([]
 	return true;
 }());
 //erase back
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a{ uninitialized, 3 };
@@ -426,7 +426,7 @@ STATIC_ASSERT([]
 	return true;
 }());
 //pop_front
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a{ uninitialized, 3 };
@@ -446,7 +446,7 @@ STATIC_ASSERT([]
 	return true;
 }());
 //erase front
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a{ uninitialized, 3 };
@@ -466,7 +466,7 @@ STATIC_ASSERT([]
 	return true;
 }());
 //push_back(T&&) && push_back(const T&)
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a;
@@ -499,7 +499,7 @@ STATIC_ASSERT([]
 	return true;
 }());
 //emplace_back(T&&) emplace_back(const T&)
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a;
@@ -533,7 +533,7 @@ STATIC_ASSERT([]
 }());
 
 //insert front
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	using Index = usize;
@@ -555,7 +555,7 @@ STATIC_ASSERT([]
 }());
 
 //insert back middle
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	using Index = usize;
@@ -590,7 +590,7 @@ STATIC_ASSERT([]
 }());
 
 //uninitialized ctor + resize + move ctor + move assign + truncate + clear
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = GrowableArray<int>;
 	GrowableArray<Element> a{ uninitialized, 10 };
@@ -617,7 +617,7 @@ STATIC_ASSERT([]
 }());
 
 //reserve
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	using Element = std::unique_ptr<int>;
 	GrowableArray<Element> a{ uninitialized, 5 };

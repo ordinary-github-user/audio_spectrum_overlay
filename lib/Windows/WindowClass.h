@@ -37,7 +37,7 @@ namespace Windows
 				.lpszMenuName{nullptr},
 				.lpszClassName{m_name.data()},
 				.hIconSm{hIconSm}
-			} 
+			}
 		{}
 
 		//template<class Self>INLINE Like<Self, WNDCLASSEXW> native(this Self&& self)noexcept { return self.m_data; }

@@ -1,7 +1,7 @@
 #pragma once
 #include "Concat.h"
 #define INDEXES(x) CAT(INDEXES,x)
-#define INDEXES0 
+#define INDEXES0
 #define INDEXES1 0
 #define INDEXES2 0,1
 #define INDEXES3 0,1,2

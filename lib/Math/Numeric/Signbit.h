@@ -6,7 +6,7 @@
 #include "../../Util/Pure.h"
 namespace Math
 {
-	NO_SIDE_EFFECTS INLINE constexpr bool signbit($Floating auto x) noexcept
+	NO_SIDE_EFFECTS INLINE constexpr bool signbit($Floating auto x)noexcept
 	{
 		using T = std::remove_cvref_t<decltype(x)>;
 		if !consteval

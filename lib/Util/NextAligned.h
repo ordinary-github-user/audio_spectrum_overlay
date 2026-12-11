@@ -34,7 +34,7 @@ NO_SIDE_EFFECTS INLINE constexpr T next_aligned_greater(T x)noexcept
 }
 template<usize align, $UInt T>
 requires(align == T(align) && align != 0)
-NO_SIDE_EFFECTS INLINE constexpr T prev_aligned_less_equal(T x) noexcept
+NO_SIDE_EFFECTS INLINE constexpr T prev_aligned_less_equal(T x)noexcept
 {
 	const T offset{ static_cast<T>(x % compact<align>) };
 	return static_cast<T>(x - offset);
@@ -42,7 +42,7 @@ NO_SIDE_EFFECTS INLINE constexpr T prev_aligned_less_equal(T x) noexcept
 
 template<usize align, $UInt T>
 requires(align == T(align) && align != 0)
-NO_SIDE_EFFECTS INLINE constexpr T prev_aligned_less(T x) noexcept
+NO_SIDE_EFFECTS INLINE constexpr T prev_aligned_less(T x)noexcept
 {
 	ASSERT(x != 0);
 	return prev_aligned_less_equal<align>(static_cast<T>(x - T{ 1 }));

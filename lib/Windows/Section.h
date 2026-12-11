@@ -19,15 +19,15 @@ namespace Windows
 			//return NT_SUCCESS(NTDLL::NtMapViewOfSection(m_handle, hProcess, &address, 0, 0, nullptr, &size, inherit, {}, accessProtection));
 			return NT_SUCCESS(NTDLL::NtMapViewOfSectionEx(m_handle, hProcess, reinterpret_cast<usize*>(&address), {}, &size, allocationType, accessProtection, nullptr, {}));
 		}
-		INLINE static bool unmap(HANDLE hProcess, auto address) noexcept
+		INLINE static bool unmap(HANDLE hProcess, auto address)noexcept
 		requires($Same<usize, decltype(address)> || std::is_pointer_v<decltype(address)>)
 		{
 			return NT_SUCCESS(NTDLL::NtUnmapViewOfSection(hProcess, std::bit_cast<usize>(address)));
 		}
-		INLINE ~Section()noexcept 
+		INLINE ~Section()noexcept
 		{
-			if (m_handle) 
-				NTDLL::NtClose(m_handle); 
+			if (m_handle)
+				NTDLL::NtClose(m_handle);
 		}
 	};
 }

@@ -54,10 +54,10 @@ namespace Math
 		DEFINE_LEXI(m_data)
 
 		static constexpr Rad<T> fromVector(const Vector2<T>& vec)noexcept { return Trig::atan2(vec[1], vec[0]); }
-		constexpr Vector2<T> toUnitVector()const noexcept 
+		constexpr Vector2<T> toUnitVector()const noexcept
 		{
 			const SinCos<T> sc{ Trig::sincos(m_data) };
-			return { sc.c, sc.s }; 
+			return { sc.c, sc.s };
 		}
 
 		//[0,2pi)
@@ -78,7 +78,7 @@ namespace Math
 		}
 
 		template<class Stream>
-		constexpr friend Stream& operator<<(Stream& os, Rad<T> rad) noexcept
+		constexpr friend Stream& operator<<(Stream& os, Rad<T> rad)noexcept
 		{
 			if constexpr ($Same<c16, typename Stream::char_type>)
 				os << static_cast<T>(rad) * (T{ 180 } / pi<T>) << L'°';
@@ -134,7 +134,7 @@ namespace Math
 		constexpr Vector2<T> toUnitVector()const noexcept { return Rad<T>{*this}.toUnitVector(); }
 
 		template<class Stream>
-		constexpr friend Stream& operator<<(Stream& os, Deg<T> deg) noexcept
+		constexpr friend Stream& operator<<(Stream& os, Deg<T> deg)noexcept
 		{
 			if constexpr ($Same<c16, typename Stream::char_type>)
 				os << deg.m_data << L'°';

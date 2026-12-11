@@ -17,7 +17,7 @@ public:
 		(...,(operator<<(*this, FWD(args))));
 	}
 
-	template<class Self>constexpr Like<Self, Buffer> str(this Self&& self) noexcept { return FWD(self).m_buffer; }
+	template<class Self>constexpr Like<Self, Buffer> str(this Self&& self)noexcept { return FWD(self).m_buffer; }
 	constexpr void put(char_type c)noexcept { m_buffer.push_back(c); }
 
 	constexpr void write(const char_type* s, $UInt auto count)noexcept
@@ -31,7 +31,7 @@ public:
 	{
 		m_buffer.insert(m_buffer.end(), s, s + count);
 	}
-	
+
 	constexpr void write(const char_type* pStart, const char_type* pEnd)noexcept
 	requires(requires{m_buffer.append(pStart, usize{}); } || requires{m_buffer.insert(m_buffer.end(), pStart, usize{}); })
 	{

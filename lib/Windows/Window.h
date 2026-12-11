@@ -88,12 +88,12 @@ namespace Windows
 	private:
 		HWND m_handle;
 	public:
-		constexpr Window(HWND hwnd = nullptr) noexcept :m_handle{ hwnd } {}
+		constexpr Window(HWND hwnd = nullptr)noexcept :m_handle{ hwnd } {}
 
 		bool isValid()const noexcept { return User32::IsWindow(m_handle); }
 
 		template<u16 MaxCount = 256>
-		requires(MaxCount <= u16(256))//Max value of lpszClassName is 256 
+		requires(MaxCount <= u16(256))//Max value of lpszClassName is 256
 		StaticString<c16, MaxCount> className()const noexcept
 		{
 			StaticString<c16, MaxCount> result{};
@@ -115,13 +115,13 @@ namespace Windows
 		//	return result;
 		//}
 
-		String16 title()const noexcept 
+		String16 title()const noexcept
 		{
 			const u32 maxLength{ static_cast<u32>(User32::GetWindowTextLengthW(m_handle)) };
 			String16 result(uninitialized, maxLength + 1);
 			const u32 length{ static_cast<u32>(User32::GetWindowTextW(m_handle, result.data(), maxLength + 1))};
-			result.truncate(Algorithm::min(length, maxLength));
-			return result; 
+			result.truncate(Algo::min(length, maxLength));
+			return result;
 		}
 
 		WindowStyle style()const noexcept { return static_cast<WindowStyle>(static_cast<u32>(User32::GetWindowLongPtrW(m_handle, GWL_STYLE))); }
@@ -132,8 +132,8 @@ namespace Windows
 			if (1 != Win32u::NtUserGetWindowBand(m_handle, &result))
 				return {};
 			return result;
-		}		
-		
+		}
+
 		NtStatus setBand(Band band)const noexcept { return Win32u::NtUserSetWindowBand(m_handle, HWND_TOPMOST, band); }
 
 		WNDPROC pMsgProc()const noexcept { return reinterpret_cast<WNDPROC>(User32::GetWindowLongPtrW(m_handle, /*GWL_WNDPROC*/-4)); }
@@ -148,19 +148,19 @@ namespace Windows
 		constexpr HWND handle()const noexcept { return m_handle; }
 		bool destroy()const noexcept { return Win32u::NtUserDestroyWindow(m_handle); }
 
-		u64 processID()const noexcept { return Win32u::NtUserQueryWindow(m_handle, WindowQueryID::UNIQUE_PROCESS_ID); }//DWORD result; User32::GetWindowThreadProcessId(m_handle, &result); return result; 
-		u64 threadID()const noexcept {return Win32u::NtUserQueryWindow(m_handle, WindowQueryID::UNIQUE_THREAD_ID);}//return User32::GetWindowThreadProcessId(m_handle, nullptr); 
+		u64 processID()const noexcept { return Win32u::NtUserQueryWindow(m_handle, WindowQueryID::UNIQUE_PROCESS_ID); }//DWORD result; User32::GetWindowThreadProcessId(m_handle, &result); return result;
+		u64 threadID()const noexcept {return Win32u::NtUserQueryWindow(m_handle, WindowQueryID::UNIQUE_THREAD_ID);}//return User32::GetWindowThreadProcessId(m_handle, nullptr);
 
 		// screen coordinates of the upper-left and lower-right corners of the window.
 		// the bottom-right coordinates of the returned rectangle are exclusive. In other words, the pixel at (right, bottom) lies immediately outside the rectangle.
 		//Opt<RECT> windowRect()const noexcept { RECT result; return User32::GetWindowRect(m_handle, &result) ? result : Opt<RECT>{}; }
-		
+
 		// The left and top members are zero. The right and bottom members contain the width and height of the window.
 		// the bottom-right coordinates of the returned rectangle are exclusive. In other words, the pixel at (right, bottom) lies immediately outside the rectangle
 		Opt<RECT> clientRect()const noexcept { RECT result; return User32::GetClientRect(m_handle, &result) ? result : Opt<RECT>{}; }
-		Opt<RECT> clientRect2Screen()const noexcept 
+		Opt<RECT> clientRect2Screen()const noexcept
 		{
-			RECT result; 
+			RECT result;
 			if (!User32::GetClientRect(m_handle, &result))return {};
 			if (!User32::ClientToScreen(m_handle, reinterpret_cast<POINT*>(&result.left)))return {};
 			if (!User32::ClientToScreen(m_handle, reinterpret_cast<POINT*>(&result.right)))return {};
@@ -193,8 +193,8 @@ namespace Windows
 		}
 		bool placeAtTopMost()const noexcept { return 0 != Win32u::NtUserSetWindowPos(m_handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE); }
 		bool setPosition(const Math::Vector2<i32>& pos)const noexcept { return 0 != Win32u::NtUserSetWindowPos(m_handle, 0, pos[0], pos[1], 0, 0, SWP_NOZORDER | SWP_NOSIZE); }
-		static Window foregroundWindow() noexcept { return Win32u::NtUserGetForegroundWindow(); }
-		//static Window desktop() noexcept { return User32::GetDesktopWindow(); }
+		static Window foregroundWindow()noexcept { return Win32u::NtUserGetForegroundWindow(); }
+		//static Window desktop()noexcept { return User32::GetDesktopWindow(); }
 		bool operator==(Window rhs)const noexcept { return m_handle == rhs.m_handle; }
 		bool operator!=(Window rhs)const noexcept { return m_handle != rhs.m_handle; }
 		explicit operator bool()const noexcept { return m_handle != 0; }
@@ -288,7 +288,7 @@ namespace Windows
 		template<u32 InitialBufferSize = 512_u32>INLINE Opt<DynamicArray<Windows::Window, u32>> children()noexcept{return list<InitialBufferSize>(nullptr, m_handle, true);}
 
 		//template<class lambda_t>
-		//static GrowableArray<Window> getTopLevelWindowsEx(lambda_t&& match) noexcept
+		//static GrowableArray<Window> getTopLevelWindowsEx(lambda_t&& match)noexcept
 		//{
 		//	GrowableArray<Window> result;
 		//	enumTopLevelWindows([&](const Window& window)->bool

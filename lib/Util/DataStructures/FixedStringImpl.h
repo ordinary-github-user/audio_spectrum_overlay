@@ -12,7 +12,6 @@
 #include "../IndexTypeOf.h"
 #include "../Inline.h"
 #include "../Iota.h"
-#include "../Macro/Consteval.h"
 #include "../Macro/If.h"
 #include "../Macro/MovForward.h"
 #include "../StaticAssert.h"
@@ -107,20 +106,20 @@ struct FixedString
 	T m_data[N];
 private:
 	template<usize...I>
-	INLINE CONSTEVAL FixedString(auto&& str, std::index_sequence<I...>)noexcept :m_data{ str[I]... } {}
+	INLINE consteval FixedString(auto&& str, std::index_sequence<I...>)noexcept :m_data{ str[I]... } {}
 public:
 	INLINE constexpr FixedString()noexcept {}//uninitialized
-	INLINE CONSTEVAL FixedString(const T(&str)[N + 1])noexcept : FixedString{ str, std::make_index_sequence<N>{} } {}
+	INLINE consteval FixedString(const T(&str)[N + 1])noexcept : FixedString{ str, std::make_index_sequence<N>{} } {}
 	INLINE constexpr FixedString($Same<T> auto...c)noexcept requires(sizeof...(c) == N) : m_data{ c... } {}
-	INLINE CONSTEVAL explicit FixedString($LinearContainerOf<T> auto&& str)noexcept : FixedString{ str, std::make_index_sequence<N>{} } {}
-	static IF_ELSE(MSVC, constexpr, CONSTEVAL) Index size()noexcept { return N; }
-	static CONSTEVAL bool empty()noexcept { return false; }
-	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self) noexcept { return FWD(self).m_data[0]; }
-	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self) noexcept { return FWD(self).m_data[N - 1]; }
-	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index) noexcept { return FWD(self).m_data[index]; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_data; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return self.m_data; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.m_data + N; }
+	INLINE consteval explicit FixedString($LinearContainerOf<T> auto&& str)noexcept : FixedString{ str, std::make_index_sequence<N>{} } {}
+	static IF_ELSE(MSVC, constexpr, consteval) Index size()noexcept { return N; }
+	static consteval bool empty()noexcept { return false; }
+	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self)noexcept { return FWD(self).m_data[0]; }
+	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self)noexcept { return FWD(self).m_data[N - 1]; }
+	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index)noexcept { return FWD(self).m_data[index]; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_data; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return self.m_data; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.m_data + N; }
 	template<Index start, Index end = N>
 	requires(start <= end && end <= N)
 	INLINE constexpr FixedString<T, end - start> substr()const noexcept
@@ -187,17 +186,17 @@ struct FixedString<T, 0>
 {
 	using char_type = T;
 	using Index = u8;
-	INLINE CONSTEVAL FixedString(const T(&)[1])noexcept {}
-	INLINE CONSTEVAL FixedString()noexcept {}
+	INLINE consteval FixedString(const T(&)[1])noexcept {}
+	INLINE consteval FixedString()noexcept {}
 	INLINE constexpr explicit FixedString($LinearContainerOf<T> auto&&)noexcept {}
 	INLINE static constexpr Index size()noexcept { return 0; }
-	static CONSTEVAL bool empty()noexcept { return true; }
-	template<class Self>INLINE constexpr Like<Self, T> front(this Self&&) noexcept;
-	template<class Self>INLINE constexpr Like<Self, T> back(this Self&&) noexcept;
-	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&&, Index) noexcept;
-	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&&) noexcept { return nullptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&&) noexcept { return nullptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&&) noexcept { return nullptr; }
+	static consteval bool empty()noexcept { return true; }
+	template<class Self>INLINE constexpr Like<Self, T> front(this Self&&)noexcept;
+	template<class Self>INLINE constexpr Like<Self, T> back(this Self&&)noexcept;
+	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&&, Index)noexcept;
+	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&&)noexcept { return nullptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&&)noexcept { return nullptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&&)noexcept { return nullptr; }
 	template<Index start, Index end = 0>
 	requires(start == 0 && end == 0)
 	INLINE constexpr FixedString<T, 0> substr()const noexcept { return {}; }
@@ -221,10 +220,10 @@ struct FixedString<T, 0>
 	INLINE constexpr FixedString<T, 0> repeat()const noexcept { return {}; }
 	template<usize count>
 	requires(count == 0)
-	INLINE static constexpr FixedString<T, 0> erase(const T*) noexcept { return {}; }
+	INLINE static constexpr FixedString<T, 0> erase(const T*)noexcept { return {}; }
 	template<usize count>
 	requires(count == 0)
-	INLINE static constexpr FixedString<T, 0> erase(Index) noexcept { return {}; }
+	INLINE static constexpr FixedString<T, 0> erase(Index)noexcept { return {}; }
 	FIXED_STRING_IMPL
 };
 #undef FIXED_STRING_IMPL

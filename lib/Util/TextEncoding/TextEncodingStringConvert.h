@@ -2,7 +2,7 @@
 #include "../DataStructures/StringSso.h"
 #include "TextEncodingStringConvertStatic.h"
 template<HaltAtNull haltAtNull = HaltAtNull::no, $Size<2> T>
-constexpr String8 utf16ToUtf8(const T* pBegin, const T* pEnd) noexcept
+constexpr String8 utf16ToUtf8(const T* pBegin, const T* pEnd)noexcept
 {
 	String8 result;
 	result.reserve((pEnd - pBegin) * 3);
@@ -20,7 +20,7 @@ template<HaltAtNull haltAtNull = HaltAtNull::no>
 constexpr String8 utf16ToUtf8($Size<2> auto const* pBegin, $UInt auto size)noexcept { return utf16ToUtf8<haltAtNull>(pBegin, pBegin + size); }
 
 template<HaltAtNull haltAtNull = HaltAtNull::no>
-constexpr String8 utf16ToUtf8($StringOfCharSize<2> auto&& str) noexcept
+constexpr String8 utf16ToUtf8($StringOfCharSize<2> auto&& str)noexcept
 {
 	return utf16ToUtf8<haltAtNull>(str.data(), str.data() + str.size());
 }
@@ -46,6 +46,6 @@ constexpr String16 utf8ToUtf16($Size<1> auto const* pBegin, $UInt auto size)noex
 template<HaltAtNull haltAtNull = HaltAtNull::no>
 constexpr String16 utf8ToUtf16($StringOfCharSize<1> auto&& str)noexcept
 requires(!$FixSized<decltype(str)>)
-{ 
+{
 	return utf8ToUtf16<haltAtNull>(str.data(), str.data() + str.size());
 }

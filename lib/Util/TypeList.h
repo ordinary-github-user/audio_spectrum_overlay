@@ -5,7 +5,6 @@
 #include "Concepts/Same.h"
 #include "IndexOf.h"
 #include "Iota.h"
-#include "Macro/Consteval.h"
 #include "Macro/If.h"
 #include "Macro/Pragma.h"
 #include "TypeAt.h"
@@ -121,13 +120,13 @@ public:
 	template<auto condition>using filter = filter_impl<decltype(condition), 1>;
 	template<auto condition>using filter_out = filter_impl<decltype(condition), 0>;
 };
-template<class...L, class...R>CONSTEVAL bool operator==(TypeList<L...>, TypeList<R...>)noexcept { return $Same<TypeList<L...>, TypeList<R...>>; }
-template<class...L, class...R>CONSTEVAL bool operator!=(TypeList<L...>, TypeList<R...>)noexcept { return !$Same<TypeList<L...>, TypeList<R...>>; }
-template<class...L, class...R>CONSTEVAL TypeList<L..., R...>operator+(TypeList<L...>, TypeList<R...>)noexcept { return {}; }
-template<class...Ts, class condition>CONSTEVAL auto operator&(TypeList<Ts...>, condition)noexcept { return typename TypeList<Ts...>::template filter<condition{}>{}; }
-template<class condition, class...Ts>CONSTEVAL auto operator&(condition, TypeList<Ts...>)noexcept { return typename TypeList<Ts...>::template filter<condition{}>{}; }
-template<class...Ts, class condition>CONSTEVAL auto operator-(TypeList<Ts...>, condition)noexcept { return typename TypeList<Ts...>::template filter_out<condition{}>{}; }
-template<class...L, class...R>CONSTEVAL auto operator-(TypeList<L...>, TypeList<R...>)noexcept { return typename TypeList<L...>::template filter_out<[]<$AnyOf<R...>>()static{}>{}; }
+template<class...L, class...R>consteval bool operator==(TypeList<L...>, TypeList<R...>)noexcept { return $Same<TypeList<L...>, TypeList<R...>>; }
+template<class...L, class...R>consteval bool operator!=(TypeList<L...>, TypeList<R...>)noexcept { return !$Same<TypeList<L...>, TypeList<R...>>; }
+template<class...L, class...R>consteval TypeList<L..., R...>operator+(TypeList<L...>, TypeList<R...>)noexcept { return {}; }
+template<class...Ts, class condition>consteval auto operator&(TypeList<Ts...>, condition)noexcept { return typename TypeList<Ts...>::template filter<condition{}>{}; }
+template<class condition, class...Ts>consteval auto operator&(condition, TypeList<Ts...>)noexcept { return typename TypeList<Ts...>::template filter<condition{}>{}; }
+template<class...Ts, class condition>consteval auto operator-(TypeList<Ts...>, condition)noexcept { return typename TypeList<Ts...>::template filter_out<condition{}>{}; }
+template<class...L, class...R>consteval auto operator-(TypeList<L...>, TypeList<R...>)noexcept { return typename TypeList<L...>::template filter_out<[]<$AnyOf<R...>>()static{}>{}; }
 namespace details
 {
 	template<class>constexpr bool is_type_list{};

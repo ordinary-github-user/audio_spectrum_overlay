@@ -12,7 +12,6 @@
 #include "../../Util/Identity.h"
 #include "../../Util/Inline.h"
 #include "../../Util/Iota.h"
-#include "../../Util/Macro/Consteval.h"
 #include "../../Util/Macro/If.h"
 #include "../../Util/Macro/MovForward.h"
 #include "../../Util/NoFastMath.h"
@@ -65,9 +64,9 @@ namespace Math
 	template<class T>using Matrix3x4 = Matrix<T, 3, 4>; using float3x4 = Matrix3x4<f32>;
 	template<class T>using Matrix4x3 = Matrix<T, 4, 3>; using float4x3 = Matrix4x3<f32>;
 	template<class T>using Matrix4x4 = Matrix<T, 4, 4>; using float4x4 = Matrix4x4<f32>;
-	
+
 	template<class...>struct DeterminantImpl;
-	template<class T, auto...I, auto...ExcludedX, auto...ExcludedY>
+	template<class T, usize...I, auto...ExcludedX, auto...ExcludedY>
 	struct DeterminantImpl<T, std::index_sequence<I...>, std::index_sequence<ExcludedX...>, std::index_sequence<ExcludedY...>>
 	{
 		static constexpr auto minor_size{ compact<sizeof...(I)> };
@@ -221,7 +220,7 @@ namespace Math
 		Element m_data[N];
 
 		static constexpr Compact<1 + sizeof...(Ns)> rank{ 1 + sizeof...(Ns) };
-		static CONSTEVAL Index size() noexcept { return N; }
+		static consteval Index size()noexcept { return N; }
 		template<class Self>constexpr LikePtr<Self, Element> data(this Self&& self)noexcept { return &self.m_data[0]; }
 		template<class Self>constexpr LikePtr<Self, Element> begin(this Self&& self)noexcept { return &self.m_data[0]; }
 		template<class Self>constexpr LikePtr<Self, Element> end(this Self&& self)noexcept { return &self.m_data[N]; }
@@ -236,19 +235,19 @@ namespace Math
 		constexpr Tensor operator-()const noexcept { static constexpr auto [...I] { iota<N> }; return { -m_data[compact<I>]... }; }
 		//constexpr Tensor operator+()const noexcept { static constexpr auto [...I] { iota<N> }; return { +m_data[compact<I>]... }; }
 		//constexpr Tensor operator~()const noexcept { static constexpr auto [...I] { iota<N> }; return { ~m_data[compact<I>]... }; }
-		
+
 		//vector only
 		constexpr T      lengthSqr      ()const noexcept requires(sizeof...(Ns) == 0) { static constexpr auto [...I] { iota<N> }; return      (... + (m_data[compact<I>] * m_data[compact<I>])); }
 		constexpr T      length         ()const noexcept requires(sizeof...(Ns) == 0) { static constexpr auto [...I] { iota<N> }; return sqrt((... + (m_data[compact<I>] * m_data[compact<I>]))); }
 		constexpr Tensor normalized     ()const noexcept requires(sizeof...(Ns) == 0) { return (*this) / length(); }
 		constexpr Tensor normalized_safe()const noexcept requires(sizeof...(Ns) == 0) { if (const T lenSqr{ lengthSqr() }; lenSqr != T{}) [[likely]] return (*this) / sqrt(lenSqr); return {}; }
-		constexpr void   normalize      ()      noexcept requires(sizeof...(Ns) == 0) { (*this) /= length(); }
-		constexpr void   normalize_safe ()      noexcept requires(sizeof...(Ns) == 0) { if (const T lenSqr{ lengthSqr() }; lenSqr != T{}) [[likely]] (*this) /= sqrt(lenSqr); }
-		friend constexpr T      distanceSqr(const Tensor& l, const Tensor& r) noexcept requires(sizeof...(Ns) == 0) { return (l - r).lengthSqr(); }
-		friend constexpr T      distance   (const Tensor& l, const Tensor& r) noexcept requires(sizeof...(Ns) == 0) { return (l - r).length(); }
-		friend constexpr Tensor cross      (const Tensor& l, const Tensor& r) noexcept requires(sizeof...(Ns) == 0 && N == 3) { return { l[1] * r[2] - l[2] * r[1],l[2] * r[0] - l[0] * r[2],l[0] * r[1] - l[1] * r[0] }; }
-		friend constexpr T      cross      (const Tensor& l, const Tensor& r) noexcept requires(sizeof...(Ns) == 0 && N == 2) { return l[0] * r[1] - r[0] * l[1]; }
-		friend constexpr T      dot        (const Tensor& l, const Tensor& r) noexcept 
+		constexpr void   normalize      ()noexcept requires(sizeof...(Ns) == 0) { (*this) /= length(); }
+		constexpr void   normalize_safe ()noexcept requires(sizeof...(Ns) == 0) { if (const T lenSqr{ lengthSqr() }; lenSqr != T{}) [[likely]] (*this) /= sqrt(lenSqr); }
+		friend constexpr T      distanceSqr(const Tensor& l, const Tensor& r)noexcept requires(sizeof...(Ns) == 0) { return (l - r).lengthSqr(); }
+		friend constexpr T      distance   (const Tensor& l, const Tensor& r)noexcept requires(sizeof...(Ns) == 0) { return (l - r).length(); }
+		friend constexpr Tensor cross      (const Tensor& l, const Tensor& r)noexcept requires(sizeof...(Ns) == 0 && N == 3) { return { l[1] * r[2] - l[2] * r[1],l[2] * r[0] - l[0] * r[2],l[0] * r[1] - l[1] * r[0] }; }
+		friend constexpr T      cross      (const Tensor& l, const Tensor& r)noexcept requires(sizeof...(Ns) == 0 && N == 2) { return l[0] * r[1] - r[0] * l[1]; }
+		friend constexpr T      dot        (const Tensor& l, const Tensor& r)noexcept
 		{
 			static constexpr auto [...I] { iota<N> };
 			if constexpr (sizeof...(Ns) == 0)return (... + (l[compact<I>] * r[compact<I>]));
@@ -389,7 +388,7 @@ namespace Math
 		template<auto X, auto Y>INLINE constexpr T determinant_minor(this auto&& self)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns))) { return DeterminantMinor<T, N, X, Y>::operator()(FWD(self)); }
 		INLINE constexpr T determinant(this auto&& self)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns))) { return Determinant<T, N>::operator()(FWD(self)); }
 
-		constexpr Opt<Tensor, details::IsFiniteImpl{}> inverse(this auto&& self) noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
+		constexpr Opt<Tensor, details::IsFiniteImpl{}> inverse(this auto&& self)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
 		{
 			if constexpr (N == 1)return Tensor{ {{T{1} / self[0][0]}} };
 			else if constexpr (N == 2)
@@ -411,7 +410,7 @@ namespace Math
 			{
 				static constexpr auto impl{ [] (Tensor<T, N, N>&& m)STATIC_LAMBDA_INLINE
 				{
-					Tensor result{ []static CONSTEVAL
+					Tensor result{ []static consteval
 					{
 						Tensor eye;
 						for (const auto i : iota<N>)
@@ -465,7 +464,7 @@ namespace Math
 			}
 		}
 
-		constexpr Opt<Tensor<T, N>, details::IsFiniteImpl{}> solve(this auto&& self, Tensor<T, N> v) noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
+		constexpr Opt<Tensor<T, N>, details::IsFiniteImpl{}> solve(this auto&& self, Tensor<T, N> v)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
 		{
 			if constexpr (N <= 4)
 			{
@@ -553,7 +552,7 @@ namespace Math
 		}
 		else
 		{
-			static constexpr auto print_tensor{ [] <auto...J> (this auto&& self, Stream& os, const Tensor<T, J...>&tensor)
+			static constexpr auto print_tensor{ [] <usize...J> (this auto&& self, Stream& os, const Tensor<T, J...>&tensor)
 			{
 				os << '[';
 				template for (constexpr auto I : iota<J...[0]>)
@@ -581,7 +580,7 @@ namespace Math
 		Element m_data[N];
 
 		static constexpr Compact<1 + sizeof...(Ns)> rank{ 1 + sizeof...(Ns) };
-		static CONSTEVAL Index size() noexcept { return N; }
+		static consteval Index size()noexcept { return N; }
 		template<class Self>constexpr LikePtr<Self, Element> data(this Self&& self)noexcept { return &self.m_data[0]; }
 		template<class Self>constexpr LikePtr<Self, Element> begin(this Self&& self)noexcept { return &self.m_data[0]; }
 		template<class Self>constexpr LikePtr<Self, Element> end(this Self&& self)noexcept { return &self.m_data[N]; }
@@ -602,13 +601,13 @@ namespace Math
 		constexpr T          length         ()const noexcept requires(sizeof...(Ns) == 0) { return sqrt((... + (m_data[I] * m_data[I]))); }
 		constexpr TensorImpl normalized     ()const noexcept requires(sizeof...(Ns) == 0) { return (*this) / length(); }
 		constexpr TensorImpl normalized_safe()const noexcept requires(sizeof...(Ns) == 0) { if (const T lenSqr{ lengthSqr() }; lenSqr != T{}) [[likely]] return (*this) / sqrt(lenSqr); return {}; }
-		constexpr void       normalize      ()      noexcept requires(sizeof...(Ns) == 0) { (*this) /= length(); }
-		constexpr void       normalize_safe ()      noexcept requires(sizeof...(Ns) == 0) { if (const T lenSqr{ lengthSqr() }; lenSqr != T{}) [[likely]] (*this) /= sqrt(lenSqr); }
-		friend constexpr T          distanceSqr (const TensorImpl& l, const TensorImpl& r) noexcept requires(sizeof...(Ns) == 0) { return (l - r).lengthSqr(); }
-		friend constexpr T          distance    (const TensorImpl& l, const TensorImpl& r) noexcept requires(sizeof...(Ns) == 0) { return (l - r).length(); }
-		friend constexpr TensorImpl cross       (const TensorImpl& l, const TensorImpl& r) noexcept requires(sizeof...(Ns) == 0 && N == 3) { return { l[1] * r[2] - l[2] * r[1],l[2] * r[0] - l[0] * r[2],l[0] * r[1] - l[1] * r[0] }; }
-		friend constexpr T          cross       (const TensorImpl& l, const TensorImpl& r) noexcept requires(sizeof...(Ns) == 0 && N == 2) { return l[0] * r[1] - r[0] * l[1]; }
-		friend constexpr T          dot         (const TensorImpl& l, const TensorImpl& r) noexcept 
+		constexpr void       normalize      ()noexcept requires(sizeof...(Ns) == 0) { (*this) /= length(); }
+		constexpr void       normalize_safe ()noexcept requires(sizeof...(Ns) == 0) { if (const T lenSqr{ lengthSqr() }; lenSqr != T{}) [[likely]] (*this) /= sqrt(lenSqr); }
+		friend constexpr T          distanceSqr (const TensorImpl& l, const TensorImpl& r)noexcept requires(sizeof...(Ns) == 0) { return (l - r).lengthSqr(); }
+		friend constexpr T          distance    (const TensorImpl& l, const TensorImpl& r)noexcept requires(sizeof...(Ns) == 0) { return (l - r).length(); }
+		friend constexpr TensorImpl cross       (const TensorImpl& l, const TensorImpl& r)noexcept requires(sizeof...(Ns) == 0 && N == 3) { return { l[1] * r[2] - l[2] * r[1],l[2] * r[0] - l[0] * r[2],l[0] * r[1] - l[1] * r[0] }; }
+		friend constexpr T          cross       (const TensorImpl& l, const TensorImpl& r)noexcept requires(sizeof...(Ns) == 0 && N == 2) { return l[0] * r[1] - r[0] * l[1]; }
+		friend constexpr T          dot         (const TensorImpl& l, const TensorImpl& r)noexcept
 		{
 			if constexpr(sizeof...(Ns) == 0)return (... + (l[I] * r[I]));
 			else return (... + dot(l[I], r[I]));
@@ -742,7 +741,7 @@ namespace Math
 		template<auto X, auto Y>INLINE constexpr T determinant_minor(this auto&& self)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns))) { return DeterminantMinor<T, N, X, Y>::operator()(FWD(self)); }
 		INLINE constexpr T determinant(this auto&& self)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns))) { return Determinant<T, N>::operator()(FWD(self)); }
 
-		constexpr Opt<TensorImpl, details::IsFiniteImpl{}> inverse(this auto&& self) noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
+		constexpr Opt<TensorImpl, details::IsFiniteImpl{}> inverse(this auto&& self)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
 		{
 			if constexpr (N == 1)return TensorImpl{ {{T{1} / self[0][0]}} };
 			else if constexpr (N == 2)
@@ -771,7 +770,7 @@ namespace Math
 			{
 				static constexpr auto impl{ [] (TensorImpl&& m)STATIC_LAMBDA_INLINE
 				{
-					TensorImpl result{ []static CONSTEVAL
+					TensorImpl result{ []static consteval
 					{
 						TensorImpl eye;
 						for (const auto i : iota<N>)
@@ -826,7 +825,7 @@ namespace Math
 			}
 		}
 
-		constexpr Opt<Tensor<T, N>, details::IsFiniteImpl{}> solve(this auto&& self, Tensor<T, N> v) noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
+		constexpr Opt<Tensor<T, N>, details::IsFiniteImpl{}> solve(this auto&& self, Tensor<T, N> v)noexcept requires(sizeof...(Ns) == 1 && (...&&(N == Ns)))//square matrix
 		{
 			if constexpr (N == 1)
 				return { v[0] / self[0][0] };
@@ -1026,7 +1025,7 @@ namespace details::TensorTests
 				return false;
 		return true;
 	}
-	
+
 	constexpr bool almost_equal(auto&& l, auto&& r)noexcept
 	requires(requires{l.has_value(); })
 	{

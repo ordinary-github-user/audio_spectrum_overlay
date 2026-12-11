@@ -3,7 +3,7 @@
 #include "../ElementOf.h"
 #include "../Inline.h"
 #include "../Unreachable.h"
-namespace Algorithm
+namespace Algo
 {
 	template<class Container>
 	INLINE constexpr decltype(&std::declval<Container>()[0]) find(Container&& container, const ElementOf<Container>& value)noexcept

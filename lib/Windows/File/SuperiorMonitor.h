@@ -1,6 +1,6 @@
 #pragma once
 #include "../../Util/Time/TscTime.h"
-#include "StaticFileMonitor.h"
+#include "Monitor.h"
 template<class Monitor>
 struct SuperiorFileMonitor
 {
@@ -29,7 +29,7 @@ public:
 				break;
 			}
 			case Monitor::Status::modified:
-			{		
+			{
 				Opt<DynamicArray<u8>> chars{ readFile(m_monitor.path()) };
 				if (!chars) [[unlikely]]
 				{

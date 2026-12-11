@@ -10,7 +10,7 @@
 enum class HaltAtNull : u8 { no, yes };
 namespace Utf8
 {
-	constexpr u8 codePointSize($Size<1> auto firstCodeUnit) noexcept
+	constexpr u8 codePointSize($Size<1> auto firstCodeUnit)noexcept
 	{
 		const u8 unit{ static_cast<u8>(firstCodeUnit) };
 		/* */if (unit <= 0x7F) return 1;
@@ -133,7 +133,7 @@ namespace Utf8
 
 namespace Utf16
 {
-	constexpr u8 codePointSize($Size<2> auto firstCodeUnit) noexcept
+	constexpr u8 codePointSize($Size<2> auto firstCodeUnit)noexcept
 	{
 		const u16 unit{ static_cast<u16>(firstCodeUnit) };
 		return (unit >= u16(0xD800) && unit < u16(0xE000)) ? 2 : 1;

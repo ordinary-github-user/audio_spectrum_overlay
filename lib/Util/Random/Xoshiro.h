@@ -8,7 +8,6 @@
 #include "../BasicTypes.h"
 #include "../Hash/Splitmix.h"
 #include "../Inline.h"
-#include "../Macro/Consteval.h"
 #include "../Rot.h"
 enum class XoshiroType :u8
 {
@@ -27,7 +26,7 @@ private:
 public:
 	using result_type = u64;
 
-	constexpr BasicXoshiro(u64 initialSeed = 0) noexcept { seed(initialSeed); }
+	constexpr BasicXoshiro(u64 initialSeed = 0)noexcept { seed(initialSeed); }
 
 	constexpr void seed(u64 v)noexcept
 	{
@@ -37,23 +36,23 @@ public:
 		s[3] = splitmix(v);
 	}
 
-	static CONSTEVAL u64 min()noexcept { return 0; }
-	static CONSTEVAL u64 max()noexcept { return std::numeric_limits<u64>::max(); }
+	static consteval u64 min()noexcept { return 0; }
+	static consteval u64 max()noexcept { return std::numeric_limits<u64>::max(); }
 
-	constexpr u64 operator()() noexcept
+	constexpr u64 operator()()noexcept
 	{
-		const u64 result{ [&]LAMBDA_INLINE 
+		const u64 result{ [&]LAMBDA_INLINE
 		{
 			/* */if constexpr (Type == XoshiroType::plus)return s[0] + s[3];
 			else if constexpr (Type == XoshiroType::plus_plus)return Bits::rotL(s[0] + s[3], 23) + s[0];
 			else if constexpr (Type == XoshiroType::star_star)return Bits::rotL(s[1] * 5, 7) * 9;
 		}()};
-		const u64 t{ s[1] << 17 }; 
-		s[2] ^= s[0]; 
-		s[3] ^= s[1]; 
-		s[1] ^= s[2]; 
-		s[0] ^= s[3]; 
-		s[2] ^= t; 
+		const u64 t{ s[1] << 17 };
+		s[2] ^= s[0];
+		s[3] ^= s[1];
+		s[1] ^= s[2];
+		s[0] ^= s[3];
+		s[2] ^= t;
 		s[3] = Bits::rotL(s[3], 45);
 		return result;
 	}

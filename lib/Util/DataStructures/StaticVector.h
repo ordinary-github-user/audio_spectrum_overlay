@@ -14,7 +14,6 @@
 #include "../ElementOf.h"
 #include "../Inline.h"
 #include "../Iota.h"
-#include "../Macro/Consteval.h"
 #include "../Macro/If.h"
 #include "../Macro/MovForward.h"
 #include "../Macro/PlacementNew.h"
@@ -96,15 +95,15 @@ struct StaticVector<T, N>
 	INLINE constexpr ~StaticVector()noexcept { if constexpr (!__is_trivially_destructible(T))for (T& entry : *this)entry.~T(); }
 	INLINE constexpr Index size()const noexcept { return m_size; }
 	INLINE constexpr bool empty()const noexcept { return !m_size; }
-	static CONSTEVAL Index capacity() noexcept { return N; }
-	template<class Self>constexpr Like<Self, T> front(this Self&& self) noexcept { return FWD(self)[{}]; }
-	template<class Self>constexpr Like<Self, T> back(this Self&& self) noexcept { return FWD(self)[self.m_size - 1]; }
-	template<class Self>constexpr Like<Self, T> operator[](this Self&& self, Index index) noexcept { return FWD(self).m_data[index]; }
-	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return __builtin_addressof(self.m_data[0]); }
-	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return self.data(); }
-	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + self.m_size; }
-	template<class Self>constexpr ReversePointer<LikePtr<Self, T>> rbegin(this Self&& self) noexcept { return ReversePointer<LikePtr<Self, T>>{__builtin_addressof(self.m_data[self.m_size])}; }
-	template<class Self>constexpr ReversePointer<LikePtr<Self, T>> rend(this Self&& self) noexcept { return ReversePointer<LikePtr<Self, T>>{__builtin_addressof(self.m_data[0])}; }
+	static consteval Index capacity()noexcept { return N; }
+	template<class Self>constexpr Like<Self, T> front(this Self&& self)noexcept { return FWD(self)[{}]; }
+	template<class Self>constexpr Like<Self, T> back(this Self&& self)noexcept { return FWD(self)[self.m_size - 1]; }
+	template<class Self>constexpr Like<Self, T> operator[](this Self&& self, Index index)noexcept { return FWD(self).m_data[index]; }
+	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return __builtin_addressof(self.m_data[0]); }
+	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return self.data(); }
+	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + self.m_size; }
+	template<class Self>constexpr ReversePointer<LikePtr<Self, T>> rbegin(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{__builtin_addressof(self.m_data[self.m_size])}; }
+	template<class Self>constexpr ReversePointer<LikePtr<Self, T>> rend(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{__builtin_addressof(self.m_data[0])}; }
 	INLINE constexpr void clear()noexcept
 	{
 		if constexpr (!__is_trivially_destructible(T))for (T& entry : *this)entry.~T();
@@ -153,8 +152,8 @@ struct StaticVector<T, N>
 template<$NotCvref T>
 struct StaticVector<T, 0>
 {
-	static CONSTEVAL u8 size() noexcept { return {}; }
-	static CONSTEVAL u8 capacity() noexcept { return {}; }
+	static consteval u8 size()noexcept { return {}; }
+	static consteval u8 capacity()noexcept { return {}; }
 };
 template<$NotCvref T, usize N>
 constexpr bool operator==(const StaticVector<T, N>& l, const StaticVector<T, N>& r)noexcept
@@ -195,12 +194,12 @@ namespace details::StaticVectorTests
 		constexpr TestStruct(i32 i)noexcept :i{ new i32{i} } {}
 		constexpr TestStruct(const TestStruct& x)noexcept : i{ new i32{*x.i} } {}
 		constexpr TestStruct(TestStruct&& x)noexcept : i{ MOV(x.i) } {}
-		friend constexpr bool operator==(const TestStruct& l, i32 r) noexcept { return *l.i == r; }
-		friend constexpr bool operator==(i32 l, const TestStruct& r) noexcept { return *r.i == l; }
-		friend constexpr bool operator==(const TestStruct& l, const TestStruct& r) noexcept { return *l.i == *r.i; }
+		friend constexpr bool operator==(const TestStruct& l, i32 r)noexcept { return *l.i == r; }
+		friend constexpr bool operator==(i32 l, const TestStruct& r)noexcept { return *r.i == l; }
+		friend constexpr bool operator==(const TestStruct& l, const TestStruct& r)noexcept { return *l.i == *r.i; }
 	};
 	template<class Container>
-	CONSTEVAL bool test()noexcept
+	consteval bool test()noexcept
 	{
 		using Index = Container::Index;
 		using Element = ElementOf<Container>;

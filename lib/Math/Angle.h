@@ -15,7 +15,7 @@ namespace Math
 		{
 			const SinCos<T> scPitch{ sincos(pitch) };
 			const SinCos<T> scYaw  { sincos(yaw) };
-			return 
+			return
 			{
 				scYaw.s * scPitch.c,
 				-scPitch.s,

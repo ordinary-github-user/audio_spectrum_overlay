@@ -58,11 +58,11 @@ namespace Sjn//(S)uperior (J)son (N)otation
 
 	template<$TupleLike T>//tuple should be packed if their elements should be packed
 	requires(!$LinearContainer<T> && !$Reflection<T>)
-	constexpr bool must_pack<T> 
+	constexpr bool must_pack<T>
 	{
 		[] <usize...I>(std::index_sequence<I...>)static
 		{
-			return (...&&must_pack<std::tuple_element_t<I, std::remove_cvref_t<T>>>); 
+			return (...&&must_pack<std::tuple_element_t<I, std::remove_cvref_t<T>>>);
 		}(std::make_index_sequence<std::tuple_size<std::remove_cvref_t<T>>::value>{})
 	};
 
@@ -106,9 +106,9 @@ namespace Sjn//(S)uperior (J)son (N)otation
 	requires((opts.EnumFlagName || opts.EnumFlagFields) && Enum<T>::count != 0)
 	constexpr auto comment_of_impl<opts, T>
 	{
-		[] <usize...I>(std::index_sequence<I...>)static CONSTEVAL
+		[] <usize...I>(std::index_sequence<I...>)static consteval
 		{
-			return std::conditional_t<opts.EnumFlagName, decltype(tstring<nameof<T>>), TString<c8>>{} 
+			return std::conditional_t<opts.EnumFlagName, decltype(tstring<nameof<T>>), TString<c8>>{}
 				 + std::conditional_t<opts.EnumFlagFields && opts.EnumFlagName, TString<c8, ':'>, TString<c8>>{}
 				 + std::conditional_t<opts.EnumFlagFields, decltype((... + (std::conditional_t<I == 0, TString<c8>, TString<c8, ','>>{} + enum_name<Enum<T>::entries[I]>))), TString<c8>>{};
 		}(std::make_index_sequence<Enum<T>::count>{})
@@ -118,7 +118,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 	requires((opts.EnumFlagName || opts.EnumFlagFields) && Flag<T>::named_entries.size() != 0)
 	constexpr auto comment_of_impl<opts, T>
 	{
-		[] <usize...I, T...flag>(std::index_sequence<I...>, ValueList<flag...>)static CONSTEVAL
+		[] <usize...I, T...flag>(std::index_sequence<I...>, ValueList<flag...>)static consteval
 		{
 			return std::conditional_t<opts.EnumFlagName, decltype(tstring<nameof<T>>), TString<c8>>{}
 				 + std::conditional_t<opts.EnumFlagFields && opts.EnumFlagName, TString<c8, ':'>, TString<c8>>{}
@@ -141,7 +141,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 	{
 		std::conditional_t
 		<
-			!has_trailing_comment<opts, std::remove_cvref_t<T>>, 
+			!has_trailing_comment<opts, std::remove_cvref_t<T>>,
 			TString<c8>,
 			std::conditional_t
 			<
@@ -225,9 +225,9 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		using StreamChar = typename std::remove_cvref_t<decltype(os)>::char_type;
 		using Prefix = std::conditional_t<!packParent && mode == PrintMode::array_element, decltype(tstring<'\n' + totalIndent>), TString<c8>>;
 		c8 quote;
-		/* */if (!Algorithm::find(x, '"'))  [[likely]] { quote = '"';  os << (Prefix{} + TString<c8, '"'>{}); }
-		else if (!Algorithm::find(x, '\'')) [[likely]] { quote = '\''; os << (Prefix{} + TString<c8, '\''>{}); }
-		else if (!Algorithm::find(x, '`'))  [[likely]] { quote = '`';  os << (Prefix{} + TString<c8, '`'>{}); }
+		/* */if (!Algo::find(x, '"'))  [[likely]] { quote = '"';  os << (Prefix{} + TString<c8, '"'>{}); }
+		else if (!Algo::find(x, '\'')) [[likely]] { quote = '\''; os << (Prefix{} + TString<c8, '\''>{}); }
+		else if (!Algo::find(x, '`'))  [[likely]] { quote = '`';  os << (Prefix{} + TString<c8, '`'>{}); }
 		else/*                         */ [[unlikely]] { quote = '"';  os << (Prefix{} + TString<c8, '"'>{}); }
 #define SJN_PRINT_ENCODE(bits, c) CAT(SJN_PRINT_ENCODE,bits)(c)
 #define SJN_PRINT_ENCODE8(c) if (!Wtf8::encode(c, [&](auto unit) { os << unit; })) [[unlikely]] os.put(std::bit_cast<StreamChar>(opts.ErrorCodeUnit8))
@@ -341,7 +341,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 	SJN_PRINT_TUPLE;		//forward decl
 	SJN_PRINT_ARRAY;		//forward decl
 	SJN_PRINT_REFLECTION;	//forward decl
-	
+
 	template<PrintingOptions opts, bool packParent, FixedString totalIndent, PrintMode mode, usize...I>
 	constexpr void print_reflection(auto& os, $Reflection auto&& reflect, std::index_sequence<I...>)noexcept
 	{
@@ -364,7 +364,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		));
 		if constexpr (sizeof...(I))
 			os << (
-				comment_of<opts, pack, typename Reflection::type_at<T, sizeof...(I) - 1>> + 
+				comment_of<opts, pack, typename Reflection::type_at<T, sizeof...(I) - 1>> +
 				std::conditional_t<pack, TString<c8, '}'>, decltype(tstring<'\n' + totalIndent + '}'>)>{}
 			);
 		else
@@ -380,7 +380,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 			os << Prefix{};
 		(...,(
 			(
-				os << 
+				os <<
 				(
 					std::conditional_t<I == 0, Prefix, decltype(comment_of<opts, pack, std::tuple_element_t<I ? I - 1 : 0, std::remove_cvref_t<decltype(tuple)>>>)>{} +
 					std::conditional_t<pack && I, TString<c8, ','>, TString<c8>>{}

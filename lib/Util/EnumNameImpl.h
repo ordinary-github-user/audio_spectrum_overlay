@@ -6,7 +6,7 @@ template<auto value>
 consteval auto enum_name_impl()noexcept
 {
 	static constexpr FixedString functionName{ FUNCTION_NAME };
-	static constexpr StaticString name{ []static CONSTEVAL
+	static constexpr StaticString name{ []static consteval
 	{
 		StaticString result{ functionName };
 #if CLANG || GCC
@@ -18,18 +18,14 @@ consteval auto enum_name_impl()noexcept
 		//constexpr auto enum_name_impl() [with auto value = (E)123]
 		result.erase(result.end() - 1, result.end());
 		result.erase(result.begin(), result.rfind(' ') + 1);
-		if (const c8* p{ result.rfind(')') }; p)
-			result.erase(result.begin(), p + 1);
 #elif MSVC
-		//auto __cdecl enum_name_impl<E::c>(void) noexcept
-		//auto __cdecl enum_name_impl<(enum E)0x7b>(void) noexcept
+		//auto __cdecl enum_name_impl<E::c>(void)noexcept
+		//auto __cdecl enum_name_impl<(enum E)0x7b>(void)noexcept
 		result.erase(result.rfind('>'), result.end());
 		result.erase(result.begin(), result.rfind('<') + 1);
-		if (const c8* p{ result.rfind(')') }; p)
-			result.erase(result.begin(), p + 1);
 #endif
-		if (const c8* p{ result.rfind(':') }; p)
-			result.erase(result.begin(), p + 1);
+		if (const c8* p{ result.rfind(')') })result.erase(result.begin(), p + 1);
+		if (const c8* p{ result.rfind(':') })result.erase(result.begin(), p + 1);
 		return result;
 	}() };
 	return FixedString<c8, name.size()>{name};

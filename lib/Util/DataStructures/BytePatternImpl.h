@@ -152,7 +152,7 @@ namespace BytePattern
 					}
 				}
 			}
-			Algorithm::sort(dp.back().choices, [](const CmpEntry& l, const CmpEntry& r) static
+			Algo::sort(dp.back().choices, [](const CmpEntry& l, const CmpEntry& r) static
 			{
 				if (!l.simd() && r.simd())return true;
 				if (l.simd() && !r.simd())return false;
@@ -164,7 +164,7 @@ namespace BytePattern
 			return dp[Elements.size()].choices;
 		}() };
 
-		static constexpr u64 cost{ Algorithm::sum<u64>(entries, [](const CmpEntry& e) static{return e.cost; }) };
+		static constexpr u64 cost{ Algo::sum<u64>(entries, [](const CmpEntry& e) static{return e.cost; }) };
 	private:
 #if defined(__AVX512F__)
 		//masked, no nibbles

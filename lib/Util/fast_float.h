@@ -1525,41 +1525,41 @@ static_assert(
     "std::bfloat16_t must fulfill the requirements of IEC 559 (IEEE 754)");
 #endif // __STDCPP_BFLOAT16_T__
 
-constexpr chars_format operator~(chars_format rhs) noexcept {
+constexpr chars_format operator~(chars_format rhs)noexcept {
   using int_type = std::underlying_type<chars_format>::type;
   return static_cast<chars_format>(~static_cast<int_type>(rhs));
 }
 
-constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept {
+constexpr chars_format operator&(chars_format lhs, chars_format rhs)noexcept {
   using int_type = std::underlying_type<chars_format>::type;
   return static_cast<chars_format>(static_cast<int_type>(lhs) &
                                    static_cast<int_type>(rhs));
 }
 
-constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept {
+constexpr chars_format operator|(chars_format lhs, chars_format rhs)noexcept {
   using int_type = std::underlying_type<chars_format>::type;
   return static_cast<chars_format>(static_cast<int_type>(lhs) |
                                    static_cast<int_type>(rhs));
 }
 
-constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept {
+constexpr chars_format operator^(chars_format lhs, chars_format rhs)noexcept {
   using int_type = std::underlying_type<chars_format>::type;
   return static_cast<chars_format>(static_cast<int_type>(lhs) ^
                                    static_cast<int_type>(rhs));
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 chars_format &
-operator&=(chars_format &lhs, chars_format rhs) noexcept {
+operator&=(chars_format &lhs, chars_format rhs)noexcept {
   return lhs = (lhs & rhs);
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 chars_format &
-operator|=(chars_format &lhs, chars_format rhs) noexcept {
+operator|=(chars_format &lhs, chars_format rhs)noexcept {
   return lhs = (lhs | rhs);
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 chars_format &
-operator^=(chars_format &lhs, chars_format rhs) noexcept {
+operator^=(chars_format &lhs, chars_format rhs)noexcept {
   return lhs = (lhs ^ rhs);
 }
 
@@ -1615,7 +1615,7 @@ template <typename T, typename UC = char,
           typename = FASTFLOAT_ENABLE_IF(is_supported_float_type<T>::value)>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 from_chars(UC const *first, UC const *last, T &value,
-           chars_format fmt = chars_format::general) noexcept;
+           chars_format fmt = chars_format::general)noexcept;
 
 /**
  * Like from_chars, but accepts an `options` argument to govern number parsing.
@@ -1624,7 +1624,7 @@ from_chars(UC const *first, UC const *last, T &value,
 template <typename T, typename UC = char>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 from_chars_advanced(UC const *first, UC const *last, T &value,
-                    parse_options_t<UC> options) noexcept;
+                    parse_options_t<UC> options)noexcept;
 
 /**
  * This function multiplies an integer number by a power of 10 and returns
@@ -1640,9 +1640,9 @@ from_chars_advanced(UC const *first, UC const *last, T &value,
  * `new` or `malloc`).
  */
 FASTFLOAT_CONSTEXPR20 inline double
-integer_times_pow10(uint64_t mantissa, int decimal_exponent) noexcept;
+integer_times_pow10(uint64_t mantissa, int decimal_exponent)noexcept;
 FASTFLOAT_CONSTEXPR20 inline double
-integer_times_pow10(int64_t mantissa, int decimal_exponent) noexcept;
+integer_times_pow10(int64_t mantissa, int decimal_exponent)noexcept;
 
 /**
  * This function is a template overload of `integer_times_pow10()`
@@ -1652,11 +1652,11 @@ integer_times_pow10(int64_t mantissa, int decimal_exponent) noexcept;
 template <typename T>
 FASTFLOAT_CONSTEXPR20
     typename std::enable_if<is_supported_float_type<T>::value, T>::type
-    integer_times_pow10(uint64_t mantissa, int decimal_exponent) noexcept;
+    integer_times_pow10(uint64_t mantissa, int decimal_exponent)noexcept;
 template <typename T>
 FASTFLOAT_CONSTEXPR20
     typename std::enable_if<is_supported_float_type<T>::value, T>::type
-    integer_times_pow10(int64_t mantissa, int decimal_exponent) noexcept;
+    integer_times_pow10(int64_t mantissa, int decimal_exponent)noexcept;
 
 /**
  * from_chars for integer types.
@@ -1664,7 +1664,7 @@ FASTFLOAT_CONSTEXPR20
 template <typename T, typename UC = char,
           typename = FASTFLOAT_ENABLE_IF(is_supported_integer_type<T>::value)>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
-from_chars(UC const *first, UC const *last, T &value, int base = 10) noexcept;
+from_chars(UC const *first, UC const *last, T &value, int base = 10)noexcept;
 
 } // namespace fast_float
 
@@ -1702,7 +1702,7 @@ template <typename UC> fastfloat_really_inline constexpr bool has_simd_opt() {
 // Next function can be micro-optimized, but compilers are entirely
 // able to optimize it well.
 template <typename UC>
-fastfloat_really_inline constexpr bool is_integer(UC c) noexcept {
+fastfloat_really_inline constexpr bool is_integer(UC c)noexcept {
   // UC can be signed (wchar_t is a signed int on Linux and macOS), and the
   // subtraction is then promoted to int and overflows for code units near the
   // bottom of the range. Subtracting in the unsigned type wraps instead, which
@@ -1831,7 +1831,7 @@ parse_eight_digits_unrolled(uint64_t val) {
 // Call this if chars are definitely 8 digits.
 template <typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 uint32_t
-parse_eight_digits_unrolled(UC const *chars) noexcept {
+parse_eight_digits_unrolled(UC const *chars)noexcept {
   if (cpp20_and_in_constexpr() || !has_simd_opt<UC>()) {
     return parse_eight_digits_unrolled(read8_to_u64(chars)); // truncation okay
   }
@@ -1840,18 +1840,18 @@ parse_eight_digits_unrolled(UC const *chars) noexcept {
 
 // credit @aqrit
 fastfloat_really_inline constexpr bool
-is_made_of_eight_digits_fast(uint64_t val) noexcept {
+is_made_of_eight_digits_fast(uint64_t val)noexcept {
   return !((((val + 0x4646464646464646) | (val - 0x3030303030303030)) &
             0x8080808080808080));
 }
 
 fastfloat_really_inline constexpr bool
-is_made_of_four_digits_fast(uint32_t val) noexcept {
+is_made_of_four_digits_fast(uint32_t val)noexcept {
   return !((((val + 0x46464646) | (val - 0x30303030)) & 0x80808080));
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 uint32_t
-parse_four_digits_unrolled(uint32_t val) noexcept {
+parse_four_digits_unrolled(uint32_t val)noexcept {
   val -= 0x30303030;
   val = (val * 10) + (val >> 8);
   return (((val & 0x00FF00FF) * 0x00640001) >> 16) & 0xFFFF;
@@ -1864,7 +1864,7 @@ parse_four_digits_unrolled(uint32_t val) noexcept {
 // parse_eight_digits_unrolled()) ensures we don't load SIMD registers twice.
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 bool
 simd_parse_if_eight_digits_unrolled(char16_t const *chars,
-                                    uint64_t &i) noexcept {
+                                    uint64_t &i)noexcept {
   if (cpp20_and_in_constexpr()) {
     return false;
   }
@@ -2023,7 +2023,7 @@ template <bool basic_json_fmt, bool basic_javascript_fmt, typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 parsed_number_string_t<UC>
 parse_number_string_impl(UC const *p, UC const *pend,
                          parse_options_t<UC> options,
-                         bool store_spans) noexcept {
+                         bool store_spans)noexcept {
   chars_format const fmt = detail::adjust_for_feature_macros(options.format);
   UC const decimal_point = options.decimal_point;
 
@@ -2276,7 +2276,7 @@ template <typename UC>
 fastfloat_never_inline FASTFLOAT_CONSTEXPR20 parsed_number_string_t<UC>
 parse_number_string_javascript(UC const *p, UC const *pend,
                                parse_options_t<UC> options,
-                               bool store_spans) noexcept {
+                               bool store_spans)noexcept {
   return parse_number_string_impl<false, true, UC>(p, pend, options,
                                                    store_spans);
 }
@@ -2289,7 +2289,7 @@ parse_number_string_javascript(UC const *p, UC const *pend,
 template <bool basic_json_fmt, typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 parsed_number_string_t<UC>
 parse_number_string(UC const *p, UC const *pend, parse_options_t<UC> options,
-                    bool store_spans = true) noexcept {
+                    bool store_spans = true)noexcept {
   // JSON and JavaScript are mutually exclusive, so only the non-JSON
   // instantiation has to look at the flag.
   FASTFLOAT_IF_CONSTEXPR17(!basic_json_fmt) {
@@ -3371,7 +3371,7 @@ namespace detail {
  * non-negative without changing the result: the bias is a multiple of 2^16
  * and is removed again after the shift.
  */
-constexpr fastfloat_really_inline int32_t power(int32_t q) noexcept {
+constexpr fastfloat_really_inline int32_t power(int32_t q)noexcept {
   return (((152170 + 65536) * q + (2048 * 65536)) >> 16) - 2048 + 63;
 }
 } // namespace detail
@@ -3380,7 +3380,7 @@ constexpr fastfloat_really_inline int32_t power(int32_t q) noexcept {
 // for significant digits already multiplied by 10 ** q.
 template <typename binary>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 adjusted_mantissa
-compute_error_scaled(int64_t q, uint64_t w, int lz) noexcept {
+compute_error_scaled(int64_t q, uint64_t w, int lz)noexcept {
   int hilz = int(w >> 63) ^ 1;
   adjusted_mantissa answer;
   answer.mantissa = w << hilz;
@@ -3394,7 +3394,7 @@ compute_error_scaled(int64_t q, uint64_t w, int lz) noexcept {
 // the power2 in the exponent will be adjusted by invalid_am_bias.
 template <typename binary>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa
-compute_error(int64_t q, uint64_t w) noexcept {
+compute_error(int64_t q, uint64_t w)noexcept {
   int lz = leading_zeroes(w);
   w <<= lz;
   value128 product =
@@ -3409,7 +3409,7 @@ compute_error(int64_t q, uint64_t w) noexcept {
 // should recompute in such cases.
 template <typename binary>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa
-compute_float(int64_t q, uint64_t w) noexcept {
+compute_float(int64_t q, uint64_t w)noexcept {
   adjusted_mantissa answer;
   if ((w == 0) || (q < binary::smallest_power_of_ten())) {
     answer.power2 = 0;
@@ -3591,7 +3591,7 @@ template <uint16_t size> struct stackvec {
 
   // user-provided, so that value-initialization (stackvec()) does not zero
   // data: only the first length limbs are ever read.
-  FASTFLOAT_CONSTEXPR20 stackvec() noexcept {}
+  FASTFLOAT_CONSTEXPR20 stackvec()noexcept {}
 
   stackvec(stackvec const &) = delete;
   stackvec &operator=(stackvec const &) = delete;
@@ -3603,7 +3603,7 @@ template <uint16_t size> struct stackvec {
     FASTFLOAT_ASSERT(try_extend(s));
   }
 
-  FASTFLOAT_CONSTEXPR14 limb &operator[](size_t index) noexcept {
+  FASTFLOAT_CONSTEXPR14 limb &operator[](size_t index)noexcept {
     FASTFLOAT_DEBUG_ASSERT(index < length);
     return data[index];
   }
@@ -3621,7 +3621,7 @@ template <uint16_t size> struct stackvec {
   }
 
   // set the length, without bounds checking.
-  FASTFLOAT_CONSTEXPR14 void set_len(size_t len) noexcept {
+  FASTFLOAT_CONSTEXPR14 void set_len(size_t len)noexcept {
     length = uint16_t(len);
   }
 
@@ -3632,13 +3632,13 @@ template <uint16_t size> struct stackvec {
   constexpr size_t capacity() const noexcept { return size; }
 
   // append item to vector, without bounds checking
-  FASTFLOAT_CONSTEXPR14 void push_unchecked(limb value) noexcept {
+  FASTFLOAT_CONSTEXPR14 void push_unchecked(limb value)noexcept {
     data[length] = value;
     length++;
   }
 
   // append item to vector, returning if item was added
-  FASTFLOAT_CONSTEXPR14 bool try_push(limb value) noexcept {
+  FASTFLOAT_CONSTEXPR14 bool try_push(limb value)noexcept {
     if (len() < capacity()) {
       push_unchecked(value);
       return true;
@@ -3648,14 +3648,14 @@ template <uint16_t size> struct stackvec {
   }
 
   // add items to the vector, from a span, without bounds checking
-  FASTFLOAT_CONSTEXPR20 void extend_unchecked(limb_span s) noexcept {
+  FASTFLOAT_CONSTEXPR20 void extend_unchecked(limb_span s)noexcept {
     limb *ptr = data + length;
     std::copy_n(s.ptr, s.len(), ptr);
     set_len(len() + s.len());
   }
 
   // try to add items to the vector, returning if items were added
-  FASTFLOAT_CONSTEXPR20 bool try_extend(limb_span s) noexcept {
+  FASTFLOAT_CONSTEXPR20 bool try_extend(limb_span s)noexcept {
     if (len() + s.len() <= capacity()) {
       extend_unchecked(s);
       return true;
@@ -3668,7 +3668,7 @@ template <uint16_t size> struct stackvec {
   // if the new size is longer than the vector, assign value to each
   // appended item.
   FASTFLOAT_CONSTEXPR20
-  void resize_unchecked(size_t new_len, limb value) noexcept {
+  void resize_unchecked(size_t new_len, limb value)noexcept {
     if (new_len > len()) {
       size_t count = new_len - len();
       limb *first = data + len();
@@ -3681,7 +3681,7 @@ template <uint16_t size> struct stackvec {
   }
 
   // try to resize the vector, returning if the vector was resized.
-  FASTFLOAT_CONSTEXPR20 bool try_resize(size_t new_len, limb value) noexcept {
+  FASTFLOAT_CONSTEXPR20 bool try_resize(size_t new_len, limb value)noexcept {
     if (new_len > capacity()) {
       return false;
     } else {
@@ -3704,7 +3704,7 @@ template <uint16_t size> struct stackvec {
   }
 
   // normalize the big integer, so most-significant zero limbs are removed.
-  FASTFLOAT_CONSTEXPR14 void normalize() noexcept {
+  FASTFLOAT_CONSTEXPR14 void normalize()noexcept {
     while (len() > 0 && rindex(0) == 0) {
       length--;
     }
@@ -3712,20 +3712,20 @@ template <uint16_t size> struct stackvec {
 };
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 uint64_t
-empty_hi64(bool &truncated) noexcept {
+empty_hi64(bool &truncated)noexcept {
   truncated = false;
   return 0;
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 uint64_t
-uint64_hi64(uint64_t r0, bool &truncated) noexcept {
+uint64_hi64(uint64_t r0, bool &truncated)noexcept {
   truncated = false;
   int shl = leading_zeroes(r0);
   return r0 << shl;
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 uint64_t
-uint64_hi64(uint64_t r0, uint64_t r1, bool &truncated) noexcept {
+uint64_hi64(uint64_t r0, uint64_t r1, bool &truncated)noexcept {
   int shl = leading_zeroes(r0);
   if (shl == 0) {
     truncated = r1 != 0;
@@ -3738,19 +3738,19 @@ uint64_hi64(uint64_t r0, uint64_t r1, bool &truncated) noexcept {
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 uint64_t
-uint32_hi64(uint32_t r0, bool &truncated) noexcept {
+uint32_hi64(uint32_t r0, bool &truncated)noexcept {
   return uint64_hi64(r0, truncated);
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 uint64_t
-uint32_hi64(uint32_t r0, uint32_t r1, bool &truncated) noexcept {
+uint32_hi64(uint32_t r0, uint32_t r1, bool &truncated)noexcept {
   uint64_t x0 = r0;
   uint64_t x1 = r1;
   return uint64_hi64((x0 << 32) | x1, truncated);
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 uint64_t
-uint32_hi64(uint32_t r0, uint32_t r1, uint32_t r2, bool &truncated) noexcept {
+uint32_hi64(uint32_t r0, uint32_t r1, uint32_t r2, bool &truncated)noexcept {
   uint64_t x0 = r0;
   uint64_t x1 = r1;
   uint64_t x2 = r2;
@@ -3762,7 +3762,7 @@ uint32_hi64(uint32_t r0, uint32_t r1, uint32_t r2, bool &truncated) noexcept {
 // we don't have built-in intrinsics, this is still
 // pretty fast.
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 limb
-scalar_add(limb x, limb y, bool &overflow) noexcept {
+scalar_add(limb x, limb y, bool &overflow)noexcept {
   limb z;
 // gcc and clang
 #if defined(__has_builtin)
@@ -3782,7 +3782,7 @@ scalar_add(limb x, limb y, bool &overflow) noexcept {
 
 // multiply two small integers, getting both the high and low bits.
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 limb
-scalar_mul(limb x, limb y, limb &carry) noexcept {
+scalar_mul(limb x, limb y, limb &carry)noexcept {
 #ifdef FASTFLOAT_64BIT_LIMB
 #if defined(__SIZEOF_INT128__)
   // GCC and clang both define it as an extension.
@@ -3810,7 +3810,7 @@ scalar_mul(limb x, limb y, limb &carry) noexcept {
 // used in grade school multiplication
 template <uint16_t size>
 inline FASTFLOAT_CONSTEXPR20 bool small_add_from(stackvec<size> &vec, limb y,
-                                                 size_t start) noexcept {
+                                                 size_t start)noexcept {
   size_t index = start;
   limb carry = y;
   bool overflow;
@@ -3828,14 +3828,14 @@ inline FASTFLOAT_CONSTEXPR20 bool small_add_from(stackvec<size> &vec, limb y,
 // add scalar value to bigint.
 template <uint16_t size>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 bool
-small_add(stackvec<size> &vec, limb y) noexcept {
+small_add(stackvec<size> &vec, limb y)noexcept {
   return small_add_from(vec, y, 0);
 }
 
 // multiply bigint by scalar value.
 template <uint16_t size>
 inline FASTFLOAT_CONSTEXPR20 bool small_mul(stackvec<size> &vec,
-                                            limb y) noexcept {
+                                            limb y)noexcept {
   limb carry = 0;
   for (size_t index = 0; index < vec.len(); index++) {
     vec[index] = scalar_mul(vec[index], y, carry);
@@ -3850,7 +3850,7 @@ inline FASTFLOAT_CONSTEXPR20 bool small_mul(stackvec<size> &vec,
 // used in grade school multiplication
 template <uint16_t size>
 FASTFLOAT_CONSTEXPR20 bool large_add_from(stackvec<size> &x, limb_span y,
-                                          size_t start) noexcept {
+                                          size_t start)noexcept {
   // the effective x buffer is from `xstart..x.len()`, so exit early
   // if we can't get that current range.
   if (x.len() < start || y.len() > x.len() - start) {
@@ -3881,13 +3881,13 @@ FASTFLOAT_CONSTEXPR20 bool large_add_from(stackvec<size> &x, limb_span y,
 // add bigint to bigint.
 template <uint16_t size>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 bool
-large_add_from(stackvec<size> &x, limb_span y) noexcept {
+large_add_from(stackvec<size> &x, limb_span y)noexcept {
   return large_add_from(x, y, 0);
 }
 
 // grade-school multiplication algorithm
 template <uint16_t size>
-FASTFLOAT_CONSTEXPR20 bool long_mul(stackvec<size> &x, limb_span y) noexcept {
+FASTFLOAT_CONSTEXPR20 bool long_mul(stackvec<size> &x, limb_span y)noexcept {
   limb_span xs = limb_span(x.data, x.len());
   FASTFLOAT_INDETERMINATE stackvec<size> z(xs);
   limb_span zs = limb_span(z.data, z.len());
@@ -3915,7 +3915,7 @@ FASTFLOAT_CONSTEXPR20 bool long_mul(stackvec<size> &x, limb_span y) noexcept {
 
 // grade-school multiplication algorithm
 template <uint16_t size>
-FASTFLOAT_CONSTEXPR20 bool large_mul(stackvec<size> &x, limb_span y) noexcept {
+FASTFLOAT_CONSTEXPR20 bool large_mul(stackvec<size> &x, limb_span y)noexcept {
   if (y.len() == 1) {
     FASTFLOAT_TRY(small_mul(x, y[0]));
   } else {
@@ -4058,7 +4058,7 @@ struct bigint : pow5_tables<> {
 
   // shift left each limb n bits, carrying over to the new limb
   // returns true if we were able to shift all the digits.
-  FASTFLOAT_CONSTEXPR20 bool shl_bits(size_t n) noexcept {
+  FASTFLOAT_CONSTEXPR20 bool shl_bits(size_t n)noexcept {
     // Internally, for each item, we shift left by n, and add the previous
     // right shifted limb-bits.
     // For example, we transform (for u8) shifted left 2, to:
@@ -4084,7 +4084,7 @@ struct bigint : pow5_tables<> {
   }
 
   // move the limbs left by `n` limbs.
-  FASTFLOAT_CONSTEXPR20 bool shl_limbs(size_t n) noexcept {
+  FASTFLOAT_CONSTEXPR20 bool shl_limbs(size_t n)noexcept {
     FASTFLOAT_DEBUG_ASSERT(n != 0);
     if (n + vec.len() > vec.capacity()) {
       return false;
@@ -4105,7 +4105,7 @@ struct bigint : pow5_tables<> {
   }
 
   // move the limbs left by `n` bits.
-  FASTFLOAT_CONSTEXPR20 bool shl(size_t n) noexcept {
+  FASTFLOAT_CONSTEXPR20 bool shl(size_t n)noexcept {
     size_t rem = n % limb_bits;
     size_t div = n / limb_bits;
     if (rem != 0) {
@@ -4138,15 +4138,15 @@ struct bigint : pow5_tables<> {
     return int(limb_bits * vec.len()) - lz;
   }
 
-  FASTFLOAT_CONSTEXPR20 bool mul(limb y) noexcept { return small_mul(vec, y); }
+  FASTFLOAT_CONSTEXPR20 bool mul(limb y)noexcept { return small_mul(vec, y); }
 
-  FASTFLOAT_CONSTEXPR20 bool add(limb y) noexcept { return small_add(vec, y); }
+  FASTFLOAT_CONSTEXPR20 bool add(limb y)noexcept { return small_add(vec, y); }
 
   // multiply as if by 2 raised to a power.
-  FASTFLOAT_CONSTEXPR20 bool pow2(uint32_t exp) noexcept { return shl(exp); }
+  FASTFLOAT_CONSTEXPR20 bool pow2(uint32_t exp)noexcept { return shl(exp); }
 
   // multiply as if by 5 raised to a power.
-  FASTFLOAT_CONSTEXPR20 bool pow5(uint32_t exp) noexcept {
+  FASTFLOAT_CONSTEXPR20 bool pow5(uint32_t exp)noexcept {
     // multiply by a power of 5
     size_t large_length = sizeof(large_power_of_5) / sizeof(limb);
     limb_span large = limb_span(large_power_of_5, large_length);
@@ -4177,7 +4177,7 @@ struct bigint : pow5_tables<> {
   }
 
   // multiply as if by 10 raised to a power.
-  FASTFLOAT_CONSTEXPR20 bool pow10(uint32_t exp) noexcept {
+  FASTFLOAT_CONSTEXPR20 bool pow10(uint32_t exp)noexcept {
     FASTFLOAT_TRY(pow5(exp));
     return pow2(exp);
   }
@@ -4224,7 +4224,7 @@ constexpr static uint64_t powers_of_ten_uint64[] = {1UL,
 // effect on performance: in order to have a faster algorithm, we'd need
 // to slow down performance for faster algorithms, and this is still fast.
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 int32_t
-scientific_exponent(uint64_t mantissa, int32_t exponent) noexcept {
+scientific_exponent(uint64_t mantissa, int32_t exponent)noexcept {
   while (mantissa >= 10000) {
     mantissa /= 10000;
     exponent += 4;
@@ -4243,7 +4243,7 @@ scientific_exponent(uint64_t mantissa, int32_t exponent) noexcept {
 // this converts a native floating-point number to an extended-precision float.
 template <typename T>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa
-to_extended(T value) noexcept {
+to_extended(T value)noexcept {
   using equiv_uint = equiv_uint_t<T>;
   constexpr equiv_uint exponent_mask = binary_format<T>::exponent_mask();
   constexpr equiv_uint mantissa_mask = binary_format<T>::mantissa_mask();
@@ -4278,7 +4278,7 @@ to_extended(T value) noexcept {
 // halfway between b and b+u.
 template <typename T>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa
-to_extended_halfway(T value) noexcept {
+to_extended_halfway(T value)noexcept {
   adjusted_mantissa am = to_extended(value);
   am.mantissa <<= 1;
   am.mantissa += 1;
@@ -4289,7 +4289,7 @@ to_extended_halfway(T value) noexcept {
 // round an extended-precision float to the nearest machine float.
 template <typename T, typename callback>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 void round(adjusted_mantissa &am,
-                                                         callback cb) noexcept {
+                                                         callback cb)noexcept {
   int32_t mantissa_shift = 64 - binary_format<T>::mantissa_explicit_bits() - 1;
   if (-am.power2 >= mantissa_shift) {
     // have a denormal float
@@ -4324,7 +4324,7 @@ fastfloat_really_inline FASTFLOAT_CONSTEXPR14 void round(adjusted_mantissa &am,
 template <typename callback>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 void
 round_nearest_tie_even(adjusted_mantissa &am, int32_t shift,
-                       callback cb) noexcept {
+                       callback cb)noexcept {
   uint64_t const mask = (shift == 64) ? UINT64_MAX : (uint64_t(1) << shift) - 1;
   uint64_t const halfway = (shift == 0) ? 0 : uint64_t(1) << (shift - 1);
   uint64_t truncated_bits = am.mantissa & mask;
@@ -4344,7 +4344,7 @@ round_nearest_tie_even(adjusted_mantissa &am, int32_t shift,
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 void
-round_down(adjusted_mantissa &am, int32_t shift) noexcept {
+round_down(adjusted_mantissa &am, int32_t shift)noexcept {
   if (shift == 64) {
     am.mantissa = 0;
   } else {
@@ -4355,7 +4355,7 @@ round_down(adjusted_mantissa &am, int32_t shift) noexcept {
 
 template <typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 void
-skip_zeros(UC const *&first, UC const *last) noexcept {
+skip_zeros(UC const *&first, UC const *last)noexcept {
   uint64_t val;
   while (!cpp20_and_in_constexpr() &&
          std::distance(first, last) >= int_cmp_len<UC>()) {
@@ -4377,7 +4377,7 @@ skip_zeros(UC const *&first, UC const *last) noexcept {
 // all characters must be valid digits.
 template <typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 bool
-is_truncated(UC const *first, UC const *last) noexcept {
+is_truncated(UC const *first, UC const *last)noexcept {
   // do 8-bit optimizations, can just compare to 8 literal 0s.
   uint64_t val;
   while (!cpp20_and_in_constexpr() &&
@@ -4399,14 +4399,14 @@ is_truncated(UC const *first, UC const *last) noexcept {
 
 template <typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 bool
-is_truncated(span<UC const> s) noexcept {
+is_truncated(span<UC const> s)noexcept {
   return is_truncated(s.ptr, s.ptr + s.len());
 }
 
 template <typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 void
 parse_eight_digits(UC const *&p, limb &value, size_t &counter,
-                   size_t &count) noexcept {
+                   size_t &count)noexcept {
   value = value * 100000000 + parse_eight_digits_unrolled(p);
   p += 8;
   counter += 8;
@@ -4416,7 +4416,7 @@ parse_eight_digits(UC const *&p, limb &value, size_t &counter,
 template <typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR14 void
 parse_one_digit(UC const *&p, limb &value, size_t &counter,
-                size_t &count) noexcept {
+                size_t &count)noexcept {
   value = value * 10 + limb(*p - UC('0'));
   p++;
   counter++;
@@ -4424,13 +4424,13 @@ parse_one_digit(UC const *&p, limb &value, size_t &counter,
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 void
-add_native(bigint &big, limb power, limb value) noexcept {
+add_native(bigint &big, limb power, limb value)noexcept {
   big.mul(power);
   big.add(value);
 }
 
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 void
-round_up_bigint(bigint &big, size_t &count) noexcept {
+round_up_bigint(bigint &big, size_t &count)noexcept {
   // need to round-up the digits, but need to avoid rounding
   // ....9999 to ...10000, which could cause a false halfway point.
   add_native(big, 10, 1);
@@ -4441,7 +4441,7 @@ round_up_bigint(bigint &big, size_t &count) noexcept {
 template <typename UC>
 inline FASTFLOAT_CONSTEXPR20 void
 parse_mantissa(bigint &result, parsed_number_string_t<UC> &num,
-               size_t max_digits, size_t &digits) noexcept {
+               size_t max_digits, size_t &digits)noexcept {
   // try to minimize the number of big integer and scalar multiplication.
   // therefore, try to parse 8 digits at a time, and multiply by the largest
   // scalar value (9 or 19 digits) for each step.
@@ -4520,7 +4520,7 @@ parse_mantissa(bigint &result, parsed_number_string_t<UC> &num,
 
 template <typename T>
 inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa
-positive_digit_comp(bigint &bigmant, int32_t exponent) noexcept {
+positive_digit_comp(bigint &bigmant, int32_t exponent)noexcept {
   FASTFLOAT_ASSERT(bigmant.pow10(uint32_t(exponent)));
   adjusted_mantissa answer;
   bool truncated;
@@ -4548,7 +4548,7 @@ positive_digit_comp(bigint &bigmant, int32_t exponent) noexcept {
 // are of the same magnitude.
 template <typename T>
 inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa negative_digit_comp(
-    bigint &bigmant, adjusted_mantissa am, int32_t exponent) noexcept {
+    bigint &bigmant, adjusted_mantissa am, int32_t exponent)noexcept {
   bigint &real_digits = bigmant;
   int32_t real_exp = exponent;
 
@@ -4612,7 +4612,7 @@ inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa negative_digit_comp(
 // of both, and use that to direct rounding.
 template <typename T, typename UC>
 inline FASTFLOAT_CONSTEXPR20 adjusted_mantissa
-digit_comp(parsed_number_string_t<UC> &num, adjusted_mantissa am) noexcept {
+digit_comp(parsed_number_string_t<UC> &num, adjusted_mantissa am)noexcept {
   // remove the invalid exponent bias
   am.power2 -= invalid_am_bias;
 
@@ -4655,7 +4655,7 @@ namespace detail {
 template <typename T, typename UC>
 from_chars_result_t<UC>
     FASTFLOAT_CONSTEXPR14 parse_infnan(UC const *first, UC const *last,
-                                       T &value, chars_format fmt) noexcept {
+                                       T &value, chars_format fmt)noexcept {
   from_chars_result_t<UC> answer{};
   answer.ptr = first;
   answer.ec = std::errc(); // be optimistic
@@ -4711,7 +4711,7 @@ from_chars_result_t<UC>
  * If FASTFLOAT_ROUNDS_TO_NEAREST is defined, we trust the user that the
  * rounding mode is always 'nearest' and we skip the check (see README).
  */
-fastfloat_really_inline bool rounds_to_nearest() noexcept {
+fastfloat_really_inline bool rounds_to_nearest()noexcept {
   // https://lemire.me/blog/2020/06/26/gcc-not-nearest/
 #if (FLT_EVAL_METHOD != 1) && (FLT_EVAL_METHOD != 0)
   // The arithmetic may be carried out with excess precision (e.g., x87):
@@ -4784,7 +4784,7 @@ template <typename T> struct from_chars_caller {
   fastfloat_clang_really_inline
       FASTFLOAT_CONSTEXPR20 static from_chars_result_t<UC>
       call(UC const *first, UC const *last, T &value,
-           parse_options_t<UC> options) noexcept {
+           parse_options_t<UC> options)noexcept {
     return from_chars_advanced(first, last, value, options);
   }
 };
@@ -4794,7 +4794,7 @@ template <> struct from_chars_caller<std::float32_t> {
   template <typename UC>
   FASTFLOAT_CONSTEXPR20 static from_chars_result_t<UC>
   call(UC const *first, UC const *last, std::float32_t &value,
-       parse_options_t<UC> options) noexcept {
+       parse_options_t<UC> options)noexcept {
     // if std::float32_t is defined, and we are in C++23 mode; macro set for
     // float32; set value to float due to equivalence between float and
     // float32_t
@@ -4814,7 +4814,7 @@ template <> struct from_chars_caller<std::float64_t> {
   template <typename UC>
   FASTFLOAT_CONSTEXPR20 static from_chars_result_t<UC>
   call(UC const *first, UC const *last, std::float64_t &value,
-       parse_options_t<UC> options) noexcept {
+       parse_options_t<UC> options)noexcept {
     // if std::float64_t is defined, and we are in C++23 mode; macro set for
     // float64; set value as double due to equivalence between double and
     // float64_t
@@ -4836,7 +4836,7 @@ template <> struct from_chars_caller<std::float64_t> {
 // it out of line and would otherwise re-test each format flag per conversion.
 template <typename T, typename UC, chars_format Fmt>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
-from_chars_fixed_format(UC const *first, UC const *last, T &value) noexcept {
+from_chars_fixed_format(UC const *first, UC const *last, T &value)noexcept {
   return from_chars_caller<T>::call(first, last, value,
                                     parse_options_t<UC>(Fmt));
 }
@@ -4845,7 +4845,7 @@ from_chars_fixed_format(UC const *first, UC const *last, T &value) noexcept {
 template <typename T, typename UC, typename>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 from_chars(UC const *first, UC const *last, T &value,
-           chars_format fmt /*= chars_format::general*/) noexcept {
+           chars_format fmt /*= chars_format::general*/)noexcept {
 #ifdef __clang__
   if (fmt == chars_format::general) {
     return from_chars_fixed_format<T, UC, chars_format::general>(first, last,
@@ -4859,7 +4859,7 @@ from_chars(UC const *first, UC const *last, T &value,
 template <typename T>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 bool
 clinger_fast_path_impl(uint64_t mantissa, int64_t exponent, bool is_negative,
-                       T &value) noexcept {
+                       T &value)noexcept {
   // The implementation of the Clinger's fast path is convoluted because
   // we want round-to-nearest in all cases, irrespective of the rounding mode
   // selected on the thread.
@@ -4931,7 +4931,7 @@ clinger_fast_path_impl(uint64_t mantissa, int64_t exponent, bool is_negative,
  */
 template <typename T, typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
-from_chars_advanced(parsed_number_string_t<UC> &pns, T &value) noexcept {
+from_chars_advanced(parsed_number_string_t<UC> &pns, T &value)noexcept {
   static_assert(is_supported_float_type<T>::value,
                 "only some floating-point types are supported");
   static_assert(is_supported_char_type<UC>::value,
@@ -4978,7 +4978,7 @@ from_chars_advanced(parsed_number_string_t<UC> &pns, T &value) noexcept {
 template <typename T, typename UC>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 parse_number_slow_path(UC const *first, UC const *last, T &value,
-                       parse_options_t<UC> options, bool bjf) noexcept {
+                       parse_options_t<UC> options, bool bjf)noexcept {
   parsed_number_string_t<UC> pns =
       bjf ? parse_number_string_impl<true, false, UC>(first, last, options,
                                                       true)
@@ -4994,7 +4994,7 @@ parse_number_slow_path(UC const *first, UC const *last, T &value,
 template <typename T, typename UC>
 fastfloat_never_inline FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 from_chars_float_javascript(UC const *first, UC const *last, T &value,
-                            parse_options_t<UC> options) noexcept {
+                            parse_options_t<UC> options)noexcept {
   chars_format const fmt = detail::adjust_for_feature_macros(options.format);
   if (uint64_t(fmt & chars_format::skip_white_space)) {
     while ((first != last) && fast_float::is_space(*first)) {
@@ -5021,7 +5021,7 @@ from_chars_float_javascript(UC const *first, UC const *last, T &value,
 template <typename T, typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 from_chars_float_advanced(UC const *first, UC const *last, T &value,
-                          parse_options_t<UC> options) noexcept {
+                          parse_options_t<UC> options)noexcept {
 
   static_assert(is_supported_float_type<T>::value,
                 "only some floating-point types are supported");
@@ -5130,7 +5130,7 @@ from_chars_float_advanced(UC const *first, UC const *last, T &value,
 
 template <typename T, typename UC, typename>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
-from_chars(UC const *first, UC const *last, T &value, int base) noexcept {
+from_chars(UC const *first, UC const *last, T &value, int base)noexcept {
 
   static_assert(is_supported_integer_type<T>::value,
                 "only integer types are supported");
@@ -5145,7 +5145,7 @@ from_chars(UC const *first, UC const *last, T &value, int base) noexcept {
 template <typename T>
 FASTFLOAT_CONSTEXPR20
     typename std::enable_if<is_supported_float_type<T>::value, T>::type
-    integer_times_pow10(uint64_t mantissa, int decimal_exponent) noexcept {
+    integer_times_pow10(uint64_t mantissa, int decimal_exponent)noexcept {
   T value;
   if (clinger_fast_path_impl(mantissa, decimal_exponent, false, value))
     return value;
@@ -5159,7 +5159,7 @@ FASTFLOAT_CONSTEXPR20
 template <typename T>
 FASTFLOAT_CONSTEXPR20
     typename std::enable_if<is_supported_float_type<T>::value, T>::type
-    integer_times_pow10(int64_t mantissa, int decimal_exponent) noexcept {
+    integer_times_pow10(int64_t mantissa, int decimal_exponent)noexcept {
   const bool is_negative = mantissa < 0;
   // Negate as unsigned: -mantissa overflows for the most negative int64_t.
   const uint64_t m = is_negative ? uint64_t(0) - static_cast<uint64_t>(mantissa)
@@ -5175,12 +5175,12 @@ FASTFLOAT_CONSTEXPR20
 }
 
 FASTFLOAT_CONSTEXPR20 inline double
-integer_times_pow10(uint64_t mantissa, int decimal_exponent) noexcept {
+integer_times_pow10(uint64_t mantissa, int decimal_exponent)noexcept {
   return integer_times_pow10<double>(mantissa, decimal_exponent);
 }
 
 FASTFLOAT_CONSTEXPR20 inline double
-integer_times_pow10(int64_t mantissa, int decimal_exponent) noexcept {
+integer_times_pow10(int64_t mantissa, int decimal_exponent)noexcept {
   return integer_times_pow10<double>(mantissa, decimal_exponent);
 }
 
@@ -5191,7 +5191,7 @@ FASTFLOAT_CONSTEXPR20 typename std::enable_if<
     is_supported_float_type<T>::value && std::is_integral<Int>::value &&
         sizeof(Int) <= sizeof(uint64_t) && !std::is_signed<Int>::value,
     T>::type
-integer_times_pow10(Int mantissa, int decimal_exponent) noexcept {
+integer_times_pow10(Int mantissa, int decimal_exponent)noexcept {
   return integer_times_pow10<T>(static_cast<uint64_t>(mantissa),
                                 decimal_exponent);
 }
@@ -5201,7 +5201,7 @@ FASTFLOAT_CONSTEXPR20 typename std::enable_if<
     is_supported_float_type<T>::value && std::is_integral<Int>::value &&
         sizeof(Int) <= sizeof(int64_t) && std::is_signed<Int>::value,
     T>::type
-integer_times_pow10(Int mantissa, int decimal_exponent) noexcept {
+integer_times_pow10(Int mantissa, int decimal_exponent)noexcept {
   return integer_times_pow10<T>(static_cast<int64_t>(mantissa),
                                 decimal_exponent);
 }
@@ -5212,7 +5212,7 @@ FASTFLOAT_CONSTEXPR20
                                 sizeof(Int) <= sizeof(uint64_t) &&
                                 !std::is_signed<Int>::value,
                             double>::type
-    integer_times_pow10(Int mantissa, int decimal_exponent) noexcept {
+    integer_times_pow10(Int mantissa, int decimal_exponent)noexcept {
   return integer_times_pow10(static_cast<uint64_t>(mantissa), decimal_exponent);
 }
 
@@ -5222,14 +5222,14 @@ FASTFLOAT_CONSTEXPR20
                                 sizeof(Int) <= sizeof(int64_t) &&
                                 std::is_signed<Int>::value,
                             double>::type
-    integer_times_pow10(Int mantissa, int decimal_exponent) noexcept {
+    integer_times_pow10(Int mantissa, int decimal_exponent)noexcept {
   return integer_times_pow10(static_cast<int64_t>(mantissa), decimal_exponent);
 }
 
 template <typename T, typename UC>
 FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 from_chars_int_advanced(UC const *first, UC const *last, T &value,
-                        parse_options_t<UC> options) noexcept {
+                        parse_options_t<UC> options)noexcept {
 
   static_assert(is_supported_integer_type<T>::value,
                 "only integer types are supported");
@@ -5262,7 +5262,7 @@ template <> struct from_chars_advanced_caller<1> {
   template <typename T, typename UC>
   fastfloat_really_inline FASTFLOAT_CONSTEXPR20 static from_chars_result_t<UC>
   call(UC const *first, UC const *last, T &value,
-       parse_options_t<UC> options) noexcept {
+       parse_options_t<UC> options)noexcept {
     return from_chars_float_advanced(first, last, value, options);
   }
 };
@@ -5271,7 +5271,7 @@ template <> struct from_chars_advanced_caller<2> {
   template <typename T, typename UC>
   fastfloat_really_inline FASTFLOAT_CONSTEXPR20 static from_chars_result_t<UC>
   call(UC const *first, UC const *last, T &value,
-       parse_options_t<UC> options) noexcept {
+       parse_options_t<UC> options)noexcept {
     return from_chars_int_advanced(first, last, value, options);
   }
 };
@@ -5279,7 +5279,7 @@ template <> struct from_chars_advanced_caller<2> {
 template <typename T, typename UC>
 fastfloat_really_inline FASTFLOAT_CONSTEXPR20 from_chars_result_t<UC>
 from_chars_advanced(UC const *first, UC const *last, T &value,
-                    parse_options_t<UC> options) noexcept {
+                    parse_options_t<UC> options)noexcept {
   return from_chars_advanced_caller<
       size_t(is_supported_float_type<T>::value) +
       2 * size_t(is_supported_integer_type<T>::value)>::call(first, last, value,

@@ -49,7 +49,7 @@ private:
 public:
 	INLINE constexpr Float(F value)noexcept :m_value{ value } {}
 	INLINE constexpr F value()const noexcept { return m_value; }
-	INLINE static CONSTEVAL u8 precision()noexcept { return P; }
+	INLINE static consteval u8 precision()noexcept { return P; }
 };
 
 template<$Floating F, u8 P, u8 L>
@@ -60,8 +60,8 @@ private:
 public:
 	INLINE constexpr Float(F value)noexcept :m_value{ value } {}
 	INLINE constexpr F value()const noexcept { return m_value; }
-	INLINE static CONSTEVAL u8 precision()noexcept { return P; }
-	INLINE static CONSTEVAL u8 length()noexcept { return L; }
+	INLINE static consteval u8 precision()noexcept { return P; }
+	INLINE static consteval u8 length()noexcept { return L; }
 };
 
 template<$Floating F>Float(F) -> Float<F>;
@@ -106,8 +106,8 @@ requires(requires{f.precision(); } && requires{f.length(); })
 	else
 	{
 		typename Stream::char_type buf2[f.length()];//todo: dynamic f.length()
-		Algorithm::fill(Span{ &buf2[0], buf2 + f.length() - u8(fullSize) }, ' ');
-		Algorithm::copy_assign(Span{ buf, fullSize }, buf2 + f.length() - u8(fullSize));
+		Algo::fill(Span{ &buf2[0], buf2 + f.length() - u8(fullSize) }, ' ');
+		Algo::copy_assign(Span{ buf, fullSize }, buf2 + f.length() - u8(fullSize));
 		os.write(buf2, f.length());
 	}
 	return os;

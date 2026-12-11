@@ -31,8 +31,8 @@
 #include "lib/Util/VariadicSwitch.h"
 #include "lib/Windows/Exit.h"
 #include "lib/Windows/File/File.h"
-#include "lib/Windows/File/Filepath.h"
-#include "lib/Windows/File/SuperiorFileMonitor.h"
+#include "lib/Windows/File/Path.h"
+#include "lib/Windows/File/SuperiorMonitor.h"
 #include "lib/Windows/Input/Keycode.h"
 #include "lib/Windows/Input/RawInput.h"
 namespace AudioSpectrum
@@ -49,7 +49,7 @@ namespace AudioSpectrum
 	static_assert(is_compatible<parseOpts, printOpts>);
 
 	DEFINE_ENUM(WindowFunction, u8, rect, triangle, hann, kaiser, blackman_harris);
-	DEFINE_ENUM(DisplayMode, u8, 
+	DEFINE_ENUM(DisplayMode, u8,
 		complex,								//{real,imag}
 		abs,									//hypot(complex)
 		harmonic_product,						//f1 * f2 * f3 ... fn
@@ -165,7 +165,7 @@ namespace AudioSpectrum
 					&& Math::isFinite(boostDb);
 			}
 		};
-		struct Graph 
+		struct Graph
 		{
 			struct Maximum
 			{
@@ -243,7 +243,7 @@ namespace AudioSpectrum
 		};
 		DynamicArray<f32, Index> storage;//storage.data() is aligned to 64/32/16 on avx512/avx256/default, guaranteed by allocator
 		DynamicArray<Bin, Index> factors;
-		template<class Self>constexpr Like<Self, Bin> operator[](this Self&& self, Index index) noexcept { return FWD_LIKE(self, self.factors[index]); }
+		template<class Self>constexpr Like<Self, Bin> operator[](this Self&& self, Index index)noexcept { return FWD_LIKE(self, self.factors[index]); }
 	};
 	struct HarmonicIndex
 	{
@@ -251,7 +251,7 @@ namespace AudioSpectrum
 		u32 next;
 		f32 ratio;
 	};
-	struct Source 
+	struct Source
 	{
 		AudioCapture capture;
 		LinearRing<f32> signal;
@@ -418,13 +418,13 @@ namespace AudioSpectrum
 				for (const auto iBin : iota_up(pSource->binCountDisplay()))
 				{
 					const f32 h{ pSource->frequencyBins[iBin][0] };
-					maxHeight = Algorithm::max(maxHeight, Math::abs(h));
+					maxHeight = Algo::max(maxHeight, Math::abs(h));
 					*p++ = Math::float2{ Math::bezier(pSource->f2x(pSource->bin2f(iBin)), left, right), h };
 				}
 				for (const auto iBin : reversed(iota_up(pSource->binCountDisplay())))
 				{
 					const f32 h{ pSource->frequencyBins[iBin][1] };
-					maxHeight = Algorithm::max(maxHeight, Math::abs(h));
+					maxHeight = Algo::max(maxHeight, Math::abs(h));
 					*p++ = Math::float2{ Math::bezier(pSource->f2x(pSource->bin2f(iBin)), left, right), h };
 				}
 			}
@@ -544,7 +544,7 @@ namespace AudioSpectrum
 	GLOBAL Windows::Beeper beeper;
 	GLOBAL KeyStates
 	<
-		[](KeyId key)static{return Input::key(key).isPressed(); }, 
+		[](KeyId key)static{return Input::key(key).isPressed(); },
 		DynamicKeybind<"exit"			,[]static -> auto&{return cfg.keybinds.exit; }>,
 		DynamicKeybind<"boostDbInc"		,[]static -> auto&{return cfg.keybinds.boostDbInc; }>,
 		DynamicKeybind<"boostDbDec"		,[]static -> auto&{return cfg.keybinds.boostDbDec; }>,
@@ -598,7 +598,7 @@ namespace AudioSpectrum
 				u8 result{ 1 };
 				for (const Config::Graph& graph : cfg.graphs)
 					if (graph.enable && graph.sourceId == i && is_harmonic(graph.displayMode))
-						result = Algorithm::max(result, (u8)max_harmonic_multiple(graph.displayMode, graph.nHarmonic));
+						result = Algo::max(result, (u8)max_harmonic_multiple(graph.displayMode, graph.nHarmonic));
 				return result;
 			}() };
 			const bool reallocate
@@ -621,7 +621,7 @@ namespace AudioSpectrum
 				source.nOctavesPerBin = 1.f / newSourceCfg.nBinsPerOctave;
 				source.binRatio = Math::exp2(source.nOctavesPerBin);
 
-				const f32 displayLimit{ Algorithm::min(newSourceCfg.frequency.max.hz, source.nyquist()) };
+				const f32 displayLimit{ Algo::min(newSourceCfg.frequency.max.hz, source.nyquist()) };
 				if (displayLimit < source.fMin) [[unlikely]] return (rollback(), false);
 				const u32 lastDisplayBin{ (u32)Math::ceil(source.f2bin(displayLimit)) };
 				source.fMaxDisplay = source.bin2f(lastDisplayBin);
@@ -786,7 +786,7 @@ namespace AudioSpectrum
 			updateRate.update();
 			overlay.peek();
 			overlay.beginFrame();
-			bool cfgChanged{}; 
+			bool cfgChanged{};
 			loadCfg(cfgChanged);
 			if (!cfgState.initialized)
 				reset();
@@ -814,7 +814,7 @@ namespace AudioSpectrum
 							cfgState.initialized = false;
 							goto end_frame;
 						}
-					if (keystates.pressed<"showCursorNote">() || 
+					if (keystates.pressed<"showCursorNote">() ||
 						Duration{ TimePoint::now() - updateRate.now() } > cfg.wait ||
 						[&]LAMBDA_INLINE{ for (Source& source : sources)if (source.redraw)return true; return false; }())
 						break;

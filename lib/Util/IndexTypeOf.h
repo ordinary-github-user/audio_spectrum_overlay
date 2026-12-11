@@ -6,10 +6,10 @@ namespace details
 	struct IndexTypeOfImpl;
 
 	template<class T>
-	requires(requires(const T x) { x.size(); }) 
-	struct IndexTypeOfImpl<T> 
+	requires(requires(const T x) { x.size(); })
+	struct IndexTypeOfImpl<T>
 	{
-		using type = std::remove_cvref_t<decltype(std::declval<T>().size())>; 
+		using type = std::remove_cvref_t<decltype(std::declval<T>().size())>;
 	};
 }
 template<class T>

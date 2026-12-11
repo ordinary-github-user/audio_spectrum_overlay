@@ -37,7 +37,7 @@ namespace Windows
 
 		template<FixedString path>
 		requires(is_valid_absolute_nt_path<path>)
-		using NtPathAncestors = std::remove_cvref_t<decltype([] <auto...I> (std::index_sequence<I...>)static
+		using NtPathAncestors = std::remove_cvref_t<decltype([] <usize...I> (std::index_sequence<I...>)static
 		{
 			using Index = IndexOf<decltype(path)>;
 			static constexpr std::array<Index, nt_path_ancestor_count<path>> delimiter_indexes{ [] static
@@ -54,7 +54,7 @@ namespace Windows
 
 		template<FixedString path>
 		requires(is_valid_absolute_nt_path<path>)
-		using NtPathComponents = std::remove_cvref_t<decltype([] <auto...I> (std::index_sequence<I...>)static
+		using NtPathComponents = std::remove_cvref_t<decltype([] <usize...I> (std::index_sequence<I...>)static
 		{
 			using Index = IndexOf<decltype(path)>;
 			static constexpr std::array<Index, nt_path_ancestor_count<path>> delimiter_indexes{ [] static
@@ -99,7 +99,7 @@ namespace Windows
 					m_timeChange = __builtin_bit_cast(FileTime, basicInfo->ChangeTime);
 					return result;
 				}
-				else 
+				else
 				{
 					m_timeWrite  = __builtin_bit_cast(FileTime, basicInfo->LastWriteTime);
 					m_timeChange = __builtin_bit_cast(FileTime, basicInfo->ChangeTime);

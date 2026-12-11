@@ -33,13 +33,13 @@ template<class T>concept $TString = details::is_tstring<std::remove_cvref_t<T>>;
 template<class T, class Char>concept $TStringOf = details::is_tstring<std::remove_cvref_t<T>> && $Same<typename std::remove_cvref_t<T>::char_type, Char>;
 
 template<FixedString s>
-constexpr auto tstring{ [] <class T, T...I>(std::integer_sequence<T, I...>)static->TString<typename decltype(s)::char_type, s[I]...>
+constexpr auto tstring{ [] <class T, T...I>(std::integer_sequence<T, I...>)static
 {
-	return {};
+	return TString<typename decltype(s)::char_type, s[I]...>{};
 }(std::make_integer_sequence<Compact<s.size()>, s.size()>{})};
 
-template<bool b, FixedString t, FixedString f>constexpr auto tstring_if/*         */{ tstring<t> };
-template</*    */FixedString t, FixedString f>constexpr auto tstring_if<false, t, f>{ tstring<f> };
+template<bool b, FixedString t, FixedString f>constexpr auto tstring_if             { tstring<t> };
+template<        FixedString t, FixedString f>constexpr auto tstring_if<false, t, f>{ tstring<f> };
 
 #if 0
 	#define TS(s) tstring<s>

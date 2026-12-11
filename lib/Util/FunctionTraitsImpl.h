@@ -39,11 +39,11 @@ template<class R, class... Ts>struct FunctionTraits<R(Ts...)noexcept> :FunctionT
 #if (MSVC || CLANG_CL) && (BITNESS==32)
 	template<class R, class... Ts>struct FunctionTraits<R(__stdcall*)(Ts...)>: FunctionTraits<R(Ts...)>{};
 	template<class R, class... Ts>struct FunctionTraits<R(__cdecl*)(Ts...)>: FunctionTraits<R(Ts...)>{};
-	template<class R, class... Ts>struct FunctionTraits<R(__stdcall*)(Ts...) noexcept>: FunctionTraits<R(Ts...)noexcept>{};
-	template<class R, class... Ts>struct FunctionTraits<R(__cdecl*)(Ts...) noexcept>: FunctionTraits<R(Ts...)noexcept>{};
+	template<class R, class... Ts>struct FunctionTraits<R(__stdcall*)(Ts...)noexcept>: FunctionTraits<R(Ts...)noexcept>{};
+	template<class R, class... Ts>struct FunctionTraits<R(__cdecl*)(Ts...)noexcept>: FunctionTraits<R(Ts...)noexcept>{};
 #else
 	template<class R, class... Ts>struct FunctionTraits<R(*)(Ts...)>: FunctionTraits<R(Ts...)>{};
-	template<class R, class... Ts>struct FunctionTraits<R(*)(Ts...) noexcept>: FunctionTraits<R(Ts...)noexcept>{};
+	template<class R, class... Ts>struct FunctionTraits<R(*)(Ts...)noexcept>: FunctionTraits<R(Ts...)noexcept>{};
 #endif
 
 template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...)>:							FunctionTraitsImpl<FunctionFeatures{.is_noexcept=0},C                 , R(Ts...)>{};
@@ -58,7 +58,7 @@ template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...)volat
 template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...)const volatile>:				FunctionTraitsImpl<FunctionFeatures{.is_noexcept=0},const volatile C  , R(Ts...)>{};
 template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...)const volatile&>:			FunctionTraitsImpl<FunctionFeatures{.is_noexcept=0},const volatile C& , R(Ts...)>{};
 template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...)const volatile&&>:			FunctionTraitsImpl<FunctionFeatures{.is_noexcept=0},const volatile C&&, R(Ts...)>{};
-template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...) noexcept>:					FunctionTraitsImpl<FunctionFeatures{.is_noexcept=1},C                 , R(Ts...)>{};
+template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...)noexcept>:					FunctionTraitsImpl<FunctionFeatures{.is_noexcept=1},C                 , R(Ts...)>{};
 template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...) & noexcept>:				FunctionTraitsImpl<FunctionFeatures{.is_noexcept=1},C&                , R(Ts...)>{};
 template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...) && noexcept>:				FunctionTraitsImpl<FunctionFeatures{.is_noexcept=1},C&&               , R(Ts...)>{};
 template<class C, class R, class... Ts>struct FunctionTraits<R(C::*)(Ts...)const noexcept>:				FunctionTraitsImpl<FunctionFeatures{.is_noexcept=1},const C           , R(Ts...)>{};
@@ -88,6 +88,6 @@ namespace details::FunctionTraitsTest
 	STATIC_ASSERT($Same<FunctionTraits<void()noexcept>::Args, TypeList<>>);
 	struct Test0 { constexpr i32 operator()(i8, i16, i32) const noexcept { return{}; } };
 	STATIC_ASSERT($Same<FunctionTraits<Test0>::Args, TypeList<i8, i16, i32>>);
-	struct Test1 { static constexpr i32 operator()(i8, i16, i32) noexcept { return{}; } };
+	struct Test1 { static constexpr i32 operator()(i8, i16, i32)noexcept { return{}; } };
 	STATIC_ASSERT($Same<FunctionTraits<Test1>::Args, TypeList<i8, i16, i32>>);
 }

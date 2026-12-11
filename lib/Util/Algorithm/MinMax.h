@@ -2,7 +2,7 @@
 #include "../BasicTypes.h"
 #include "../Concepts/Same.h"
 #include "../Inline.h"
-namespace Algorithm
+namespace Algo
 {
 	template<class T>
 	requires(__is_trivially_copyable(T) && sizeof(T) <= sizeof(u64))

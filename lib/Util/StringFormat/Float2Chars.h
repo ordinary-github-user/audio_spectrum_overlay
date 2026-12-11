@@ -182,8 +182,8 @@ constexpr auto f2chars_precision($Floating auto f)noexcept
 #include <string_view>
 namespace details::num2charsTests
 {
-	template<FixedString s>CONSTEVAL bool verify_f2chars($Floating auto f)noexcept { return std::string_view{ s } == std::string_view{ f2chars(f) }; }
-	template<FixedString s, u8 precision>CONSTEVAL bool verify_f2chars_precision($Floating auto f)noexcept { return std::string_view{ s } == std::string_view{ f2chars_precision<precision>(f) }; }
+	template<FixedString s>consteval bool verify_f2chars($Floating auto f)noexcept { return std::string_view{ s } == std::string_view{ f2chars(f) }; }
+	template<FixedString s, u8 precision>consteval bool verify_f2chars_precision($Floating auto f)noexcept { return std::string_view{ s } == std::string_view{ f2chars_precision<precision>(f) }; }
 	STATIC_ASSERT(verify_f2chars<"inf">(IEEE754<f32>::infinity));
 	STATIC_ASSERT(verify_f2chars<"nan">(IEEE754<f32>::nan));
 	STATIC_ASSERT(verify_f2chars<"-inf">(-IEEE754<f32>::infinity));

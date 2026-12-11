@@ -3,7 +3,7 @@
 #include "../Concepts/Integral.h"
 #include "../Inline.h"
 template<$UInt T>
-constexpr T splitmix(T& x) noexcept
+constexpr T splitmix(T& x)noexcept
 {
 	if constexpr (sizeof(T) == 8)
 	{

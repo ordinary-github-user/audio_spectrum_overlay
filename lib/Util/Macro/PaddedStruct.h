@@ -21,7 +21,7 @@
 #if MSVC
 	template<usize N, auto>struct StructPadding { u8 _[N]; };
 	template<auto V>struct StructPadding<0, V> {};
-	#define DECL_PADDED_STRUCT_ENTRY(offset,name,...) private: NO_UNIQUE_ADDRESS [[maybe_unused]]StructPadding<_paddings<offset>,[]{}> _ ## name ## _padding;_Pragma("pack(push,1)")public:__VA_ARGS__ name;_Pragma("pack(pop)")
+	#define DECL_PADDED_STRUCT_ENTRY(offset,name,...) private: NO_UNIQUE_ADDRESS [[maybe_unused]]StructPadding<_paddings<offset>,[]static{}> _ ## name ## _padding;_Pragma("pack(push,1)")public:__VA_ARGS__ name;_Pragma("pack(pop)")
 #else
 	#define DECL_PADDED_STRUCT_ENTRY(offset,name,...) private: NO_UNIQUE_ADDRESS [[maybe_unused]]u8 _ ## name ## _padding[_paddings<offset>];public:__attribute__((packed)) __VA_ARGS__ name;
 #endif
@@ -50,15 +50,15 @@ constexpr usize index_of_offset{ []static
 #define PROPERTIES(...) __VA_OPT__(FOR_EACH_TUPLE(DECL_PADDED_STRUCT_ASSERT_ALIGN, __VA_ARGS__) private:template<usize offset> static constexpr usize _paddings{(::index_of_offset<offset,FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_OFFSET,__VA_ARGS__)> == 0) ? std::array<usize,ARG_COUNT(__VA_ARGS__)>{FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_OFFSET,__VA_ARGS__)}[0] : std::array<usize,ARG_COUNT(__VA_ARGS__)>{FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_OFFSET,__VA_ARGS__)}[::index_of_offset<offset,FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_OFFSET,__VA_ARGS__)>] - std::array<usize,ARG_COUNT(__VA_ARGS__)>{FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_OFFSET,__VA_ARGS__)}[::index_of_offset<offset,FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_OFFSET,__VA_ARGS__)> - u8{1}] - std::array<usize,ARG_COUNT(__VA_ARGS__)>{FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_SIZE,__VA_ARGS__)}[::index_of_offset<offset,FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_OFFSET,__VA_ARGS__)> - u8{1}]};public:DISABLE_WARNING_ATTRIBUTE FOR_EACH_TUPLE(DECL_PADDED_STRUCT_ENTRY,__VA_ARGS__) ENABLE_WARNING_ATTRIBUTE)
 
 #if MSVC
-	#define DECL_PADDED_STRUCT_FINAL_PADDING(size,...)private: NO_UNIQUE_ADDRESS [[maybe_unused]]StructPadding<size __VA_OPT__(-Algorithm::max(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_END_OFFSET,__VA_ARGS__))),[]{}> _final_padding;
+	#define DECL_PADDED_STRUCT_FINAL_PADDING(size,...)private: NO_UNIQUE_ADDRESS [[maybe_unused]]StructPadding<size __VA_OPT__(-Algo::max(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_END_OFFSET,__VA_ARGS__))),[]static{}> _final_padding;
 #else
-	#define DECL_PADDED_STRUCT_FINAL_PADDING(size,...)private: NO_UNIQUE_ADDRESS [[maybe_unused]]u8 _final_padding[size __VA_OPT__(-Algorithm::max(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_END_OFFSET,__VA_ARGS__)))];
+	#define DECL_PADDED_STRUCT_FINAL_PADDING(size,...)private: NO_UNIQUE_ADDRESS [[maybe_unused]]u8 _final_padding[size __VA_OPT__(-Algo::max(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_END_OFFSET,__VA_ARGS__)))];
 #endif
 
 #define PADDED_STRUCT_ASSERT_OFFSET(struct_name,offset,name,...) STATIC_ASSERT(offset == __builtin_offsetof(struct_name,name),#struct_name "." #name " offset mismatch");
 
 #define STRUCT_IMPL0(name,align,size,...) struct alignas(align) name{PROPERTIES(__VA_ARGS__)DECL_PADDED_STRUCT_FINAL_PADDING(size __VA_OPT__(,__VA_ARGS__))};STATIC_ASSERT(size==sizeof(name),"sizeof(" #name ") != " #size);DISABLE_WARNING_OFFSETOF FOR_EACH_TUPLE_EX(PADDED_STRUCT_ASSERT_OFFSET,name,__VA_ARGS__)ENABLE_WARNING_OFFSETOF
-#define STRUCT_IMPL1(name,align,...) struct alignas(align) name{PROPERTIES(__VA_ARGS__)};STATIC_ASSERT(sizeof(name)==next_aligned_greater_equal<align>(Algorithm::max(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_END_OFFSET,__VA_ARGS__))),"sizeof(" #name ") mismatch");DISABLE_WARNING_OFFSETOF FOR_EACH_TUPLE_EX(PADDED_STRUCT_ASSERT_OFFSET,name,__VA_ARGS__)ENABLE_WARNING_OFFSETOF
+#define STRUCT_IMPL1(name,align,...) struct alignas(align) name{PROPERTIES(__VA_ARGS__)};STATIC_ASSERT(sizeof(name)==next_aligned_greater_equal<align>(Algo::max(FOR_EACH_TUPLE_COMMA(DECL_PADDED_STRUCT_END_OFFSET,__VA_ARGS__))),"sizeof(" #name ") mismatch");DISABLE_WARNING_OFFSETOF FOR_EACH_TUPLE_EX(PADDED_STRUCT_ASSERT_OFFSET,name,__VA_ARGS__)ENABLE_WARNING_OFFSETOF
 #define STRUCT0(name,align,arg,...) CAT(STRUCT_IMPL,PARENTHESIZED(arg))(name,align,arg __VA_OPT__(,__VA_ARGS__))
 #define STRUCT1(name,align,...) struct alignas(align) name{__VA_OPT__(DECL_PADDED_STRUCT_FINAL_PADDING(__VA_ARGS__))};__VA_OPT__(STATIC_ASSERT(sizeof(name)==__VA_ARGS__);)
 #define STRUCT_UNALIGNED(name,...) CAT(STRUCT,EMPTY(__VA_ARGS__))(name,1 __VA_OPT__(,__VA_ARGS__))
@@ -96,7 +96,7 @@ consteval std::meta::info define_padded(std::initializer_list<PaddedMember> memb
 	for (const PaddedMember& member : members)
 	{
 		if (prevEnd > member.offset)__builtin_unreachable();//prev member overlaps current member
-		else if (const usize padSize{ member.offset - prevEnd }; padSize)
+		else if (const usize padSize{ member.offset - prevEnd })
 			specs.push_back(data_member_spec(substitute(^^std::array, { ^^u8,std::meta::reflect_constant(padSize) })));
 		specs.push_back(data_member_spec(member.type, { .name{member.name} }));
 		prevEnd = member.offset + size_of(member.type);

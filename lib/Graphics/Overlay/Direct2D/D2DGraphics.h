@@ -23,23 +23,23 @@ namespace Direct2D
 		Rgba<f32> m_backGroundColor{ 0,0,0,0 };
 		//Layer m_layer{m_hwndRenderTarget};
 	public:
-		Graphics(HWND hwnd, const Math::Vector2<u32>& size) noexcept:
+		Graphics(HWND hwnd, const Math::Vector2<u32>& size)noexcept:
 			m_hwndRenderTarget{ hwnd,size },
 			m_solidBrush{ m_hwndRenderTarget }
 		{}
 		const HwndRenderTarget& renderTarget()const noexcept { return m_hwndRenderTarget; }
 		void drawEllipse(const Math::float2& position, const Math::float2& radiuses, f32 strokeWidth, $Brush auto const& brush)const { m_hwndRenderTarget->DrawEllipse(D2D1_ELLIPSE{ reinterpret_cast<const D2D_POINT_2F&>(position), radiuses[0], radiuses[1] }, brush.ptr(), strokeWidth); }
 		void drawEllipse(const Math::float2& position, const Math::float2& radiuses, f32 strokeWidth = 1, const Rgba<f32>& color = { 1,1,1,1 }) const { m_solidBrush.setColor(color); drawEllipse(position, radiuses, strokeWidth, m_solidBrush); }
-		
+
 		void drawCircle(const Math::float2& position, f32 radius, f32 strokeWidth, $Brush auto const& brush) const { drawEllipse(position, { radius, radius }, strokeWidth, brush); }
 		void drawCircle(const Math::float2& position, f32 radius, f32 strokeWidth = 1, const Rgba<f32>& color = { 1,1,1,1 }) const { drawEllipse(position, { radius, radius }, strokeWidth, color); }
-		
+
 		void fillEllipse(const Math::float2& position, const Math::float2& radiuses, $Brush auto const& brush)const { m_hwndRenderTarget->FillEllipse(D2D1_ELLIPSE{ reinterpret_cast<const D2D_POINT_2F&>(position), radiuses[0], radiuses[1] }, brush.ptr()); }
 		void fillEllipse(const Math::float2& position, const Math::float2& radiuses, const Rgba<f32>& color = { 1,1,1,1 }) const { m_solidBrush.setColor(color); fillEllipse(position, radiuses, m_solidBrush); }
-		
+
 		void fillCircle(const Math::float2& position, f32 radius, $Brush auto const& brush) const { fillEllipse(position, { radius, radius }, brush); }
 		void fillCircle(const Math::float2& position, f32 radius, const Rgba<f32>& color = { 1,1,1,1 }) const { fillEllipse(position, { radius, radius }, color); }
-		
+
 		void drawSegment(const Math::Segment2<f32>& line, f32 strokeWidth, $Brush auto const& brush)const { m_hwndRenderTarget->DrawLine(reinterpret_cast<const D2D_POINT_2F&>(line.p0), reinterpret_cast<const D2D_POINT_2F&>(line.p1), brush.ptr(), strokeWidth); }
 		void drawSegment(const Math::Segment2<f32>& line, f32 strokeWidth = 1, const Rgba<f32>& color = { 1,1,1,1 })const { m_solidBrush.setColor(color); drawSegment(line, strokeWidth, m_solidBrush); }
 		//template<bool Solid>
@@ -53,7 +53,7 @@ namespace Direct2D
 		void drawSimplePathGeometry(const SimplePathGeometry<Solid>& pathGeometry, f32 strokeWidth, $Brush auto const& brush)const { m_hwndRenderTarget->DrawGeometry(pathGeometry.pPath(), brush.ptr(), strokeWidth); }
 		template<bool Solid>
 		void drawSimplePathGeometry(const SimplePathGeometry<Solid>& pathGeometry, f32 strokeWidth = 1, const Rgba<f32>& color = { 1,1,1,1 })const { m_solidBrush.setColor(color); drawSimplePathGeometry(pathGeometry, strokeWidth, m_solidBrush); }
-		
+
 		template<bool Solid>
 		void drawPathGeometry(const PathGeometry<Solid>& pathGeometry, f32 strokeWidth, $Brush auto const& brush)const { m_hwndRenderTarget->DrawGeometry(pathGeometry.pPath(), brush.ptr(), strokeWidth); }
 		template<bool Solid>
@@ -62,10 +62,10 @@ namespace Direct2D
 		//void drawPathGeometry(const PathGeometry<Solid>& pathGeometry, const D2D1::Matrix3x2F& transform, f32 strokeWidth, $Brush auto const& brush)const { drawTransformedGeometry<Solid, Brush>({ pathGeometry, transform }, strokeWidth, brush); }
 		//template<bool Solid>
 		//void drawPathGeometry(const PathGeometry<Solid>& pathGeometry, const D2D1::Matrix3x2F& transform, f32 strokeWidth = 1, const Rgba<f32>& color = { 1,1,1,1 })const { m_solidBrush.setColor(color); drawPathGeometry(pathGeometry, transform, strokeWidth, m_solidBrush); }
-		
+
 		void fillSimplePathGeometry(const SimplePathGeometrySolid& pathGeometry, $Brush auto const& brush)const { m_hwndRenderTarget->FillGeometry(pathGeometry.pPath(), brush.ptr()); }
 		void fillSimplePathGeometry(const SimplePathGeometrySolid& pathGeometry, const Rgba<f32>& color = { 1,1,1,1 })const { m_solidBrush.setColor(color); fillSimplePathGeometry(pathGeometry, m_solidBrush); }
-		
+
 		void fillPathGeometry(const PathGeometrySolid& pathGeometry, $Brush auto const& brush)const { m_hwndRenderTarget->FillGeometry(pathGeometry.pPath(), brush.ptr()); }
 		void fillPathGeometry(const PathGeometrySolid& pathGeometry, const Rgba<f32>& color = { 1,1,1,1 })const { m_solidBrush.setColor(color); fillPathGeometry(pathGeometry, m_solidBrush); }
 
@@ -95,7 +95,7 @@ namespace Direct2D
 
 		//void fillPathGeometry(const PathGeometrySolid& pathGeometry, const D2D1::Matrix3x2F& transform, $Brush auto const& brush)const { fillTransformedGeometry({ pathGeometry,transform }, brush); }
 		//void fillPathGeometry(const PathGeometrySolid& pathGeometry, const D2D1::Matrix3x2F& transform, const Rgba<f32>& color = { 1,1,1,1 })const { m_solidBrush.setColor(color); fillPathGeometry(pathGeometry, transform, m_solidBrush); }
-		
+
 		//void fillUnionedPolygons(const auto& polys, $Brush auto const& brush) const
 		//{
 		//	if (polys.empty())[[unlikely]] return;
@@ -190,26 +190,26 @@ namespace Direct2D
 		template<Alignment alignment = {}>
 		void drawTextLayout(const Math::float2& position, const TextLayout& textLayout, const Rgba<f32>& color = { 1,1,1,1 }, D2D1_DRAW_TEXT_OPTIONS options = D2D1_DRAW_TEXT_OPTIONS_NONE)const
 		{
-			m_solidBrush.setColor(color); 
+			m_solidBrush.setColor(color);
 			if constexpr (alignment == Alignment{ Alignment::Horizontal::left, Alignment::Vertical::top })
 				drawTextLayout(position, textLayout, m_solidBrush, options);
 			else
 				drawTextLayout(alignment.getTopLeftPosition(position, textLayout.metrics()), textLayout, m_solidBrush, options);
 		}
-		
+
 		template<Alignment alignment = {}>
-		void fillRect(const Math::float2& position, const Math::float2& size, $Brush auto const& brush)const noexcept 
+		void fillRect(const Math::float2& position, const Math::float2& size, $Brush auto const& brush)const noexcept
 		{
 			if constexpr (alignment == Alignment{ Alignment::Horizontal::left, Alignment::Vertical::top })
 				m_hwndRenderTarget->FillRectangle(D2D1::RectF(position[0], position[1], position[0] + size[0], position[1] + size[1]), brush.ptr());
 			else
 			{
 				const Math::float2 p{ alignment.getTopLeftPosition(position, size) };
-				m_hwndRenderTarget->FillRectangle(D2D1::RectF(p[0], p[1], p[0] + size[0], p[1] + size[1]), brush.ptr()); 
+				m_hwndRenderTarget->FillRectangle(D2D1::RectF(p[0], p[1], p[0] + size[0], p[1] + size[1]), brush.ptr());
 			}
 		}
 		template<Alignment alignment = {}>void fillRect(const Math::float2& position, const Math::float2& size, const Rgba<f32>& color = { 1,1,1,1 })const noexcept { m_solidBrush.setColor(color); fillRect<alignment>(position, size, m_solidBrush); }
-		
+
 		template<Alignment alignment = {}>
 		void drawRect(const Math::float2& position, const Math::float2& size, f32 strokeWidth, $Brush auto const& brush)const
 		{
@@ -218,11 +218,11 @@ namespace Direct2D
 			else
 			{
 				const Math::float2 p{ alignment.getTopLeftPosition(position, size) };
-				m_hwndRenderTarget->DrawRectangle(D2D1::RectF(p[0], p[1], p[0] + size[0], p[1] + size[1]), brush.ptr(), strokeWidth); 
+				m_hwndRenderTarget->DrawRectangle(D2D1::RectF(p[0], p[1], p[0] + size[0], p[1] + size[1]), brush.ptr(), strokeWidth);
 			}
 		}
 		template<Alignment alignment = {}>void drawRect(const Math::float2& position, const Math::float2& size, f32 strokeWidth = 1, const Rgba<f32>& color = { 1,1,1,1 })const noexcept{ m_solidBrush.setColor(color); drawRect<alignment>(position, size, strokeWidth, m_solidBrush); }
-		
+
 		//void drawText(const Math::float2& position, const Text& text, Alignment alignment = { Alignment::Horizontal::left, Alignment::Vertical::top })const noexcept
 		//{
 		//	const Math::float2 pos{ alignment.getTopLeftPosition(position, text.metrics()) };

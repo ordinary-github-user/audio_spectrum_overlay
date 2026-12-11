@@ -70,12 +70,12 @@ public:
 	}
 
 	static constexpr u8 size()noexcept{ return 3; };
-	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self) noexcept{ return &self.r; };
-	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self) noexcept{ return &self.r; };
-	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self) noexcept{ return self.begin() + size(); };//ub
+	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self)noexcept{ return &self.r; };
+	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self)noexcept{ return &self.r; };
+	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept{ return self.begin() + size(); };//ub
 
 	template<class Self>
-	constexpr Like<Self, T> operator[](this Self&& self, u8 index) noexcept
+	constexpr Like<Self, T> operator[](this Self&& self, u8 index)noexcept
 	{
 		switch (index)
 		{
@@ -125,7 +125,7 @@ struct Rgba
 	{
 		if (ratio <= 0)return *this;
 		if (ratio >= 1)return {color.r,color.g,color.b,a};
-		return 
+		return
 		{
 			r * (1 - ratio) + color.r * ratio,
 			g * (1 - ratio) + color.g * ratio,
@@ -135,12 +135,12 @@ struct Rgba
 	}
 
 	static constexpr u8 size()noexcept{ return 4; };
-	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self) noexcept{ return &self.r; };
-	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self) noexcept{ return &self.r; };
-	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self) noexcept{ return self.begin() + size(); };//ub
+	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self)noexcept{ return &self.r; };
+	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self)noexcept{ return &self.r; };
+	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept{ return self.begin() + size(); };//ub
 
 	template<class Self>
-	constexpr Like<Self, T> operator[](this Self&& self, u8 index) noexcept
+	constexpr Like<Self, T> operator[](this Self&& self, u8 index)noexcept
 	{
 		switch (index)
 		{
@@ -215,15 +215,14 @@ struct Hsl
 	constexpr Hsl()noexcept = default;
 	constexpr Hsl(T hue, T saturation, T lightness)noexcept : h{hue}, s{saturation}, l{lightness}
 	{
-		ASSERT(h >= T{ 0 } && h <= T{ 1 });
 		ASSERT(s >= T{ 0 } && s <= T{ 1 });
 		ASSERT(l >= T{ 0 } && l <= T{ 1 });
 	}
 	constexpr Hsl(const Hsla<T>& hsla)noexcept: h{hsla.h}, s{hsla.s}, l{hsla.l} {}
 	constexpr Hsl(const Rgb<T>& rgb)noexcept
 	{
-		const T maxComp{static_cast<T>(Algorithm::max(rgb.r,rgb.g,rgb.b))};
-		const T minComp{static_cast<T>(Algorithm::min(rgb.r,rgb.g,rgb.b))};
+		const T maxComp{static_cast<T>(Algo::max(rgb.r,rgb.g,rgb.b))};
+		const T minComp{static_cast<T>(Algo::min(rgb.r,rgb.g,rgb.b))};
 		l = (maxComp + minComp) / T{ 2 };
 		if (maxComp == minComp) { h = 0; s = 0; }
 		else
@@ -236,15 +235,16 @@ struct Hsl
 		}
 	}
 
-	constexpr Hsl& rotate(T value)noexcept { h += value; return *this; }
+	constexpr Hsl& rotate (T value)      noexcept { h += value; return *this; }
+	constexpr Hsl  rotated(T value)const noexcept { return { h + value, s, l }; }
 
 	static constexpr u8 size()noexcept { return 3; }
-	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return &self.h; };
-	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return &self.h; };
-	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + size(); };//ub
+	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return &self.h; };
+	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return &self.h; };
+	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + size(); };//ub
 
 	template<class Self>
-	constexpr Like<Self, T> operator[](this Self&& self, u8 index) noexcept
+	constexpr Like<Self, T> operator[](this Self&& self, u8 index)noexcept
 	{
 		switch (index)
 		{
@@ -266,7 +266,6 @@ struct Hsla
 	constexpr Hsla()noexcept = default;
 	constexpr Hsla(T hue, T saturation, T lightness, T alpha)noexcept : h{hue}, s{saturation}, l{lightness}, a{alpha}
 	{
-		ASSERT(h >= T{ 0 } && h <= T{ 1 });
 		ASSERT(s >= T{ 0 } && s <= T{ 1 });
 		ASSERT(l >= T{ 0 } && l <= T{ 1 });
 		ASSERT(a >= T{ 0 } && a <= T{ 1 });
@@ -274,8 +273,8 @@ struct Hsla
 
 	constexpr Hsla(const Rgba<T>& rgba)noexcept : a{static_cast<T>(rgba.a)}
 	{
-		const T maxComp{static_cast<T>(Algorithm::max(rgba.r,rgba.g,rgba.b))};
-		const T minComp{static_cast<T>(Algorithm::min(rgba.r,rgba.g,rgba.b))};
+		const T maxComp{static_cast<T>(Algo::max(rgba.r,rgba.g,rgba.b))};
+		const T minComp{static_cast<T>(Algo::min(rgba.r,rgba.g,rgba.b))};
 		l = (maxComp + minComp) / T{ 2 };
 		if (maxComp == minComp) { h = 0; s = 0; }
 		else
@@ -288,14 +287,15 @@ struct Hsla
 		}
 	}
 
-	constexpr Hsla& rotate(T value)noexcept { h += value; return *this; }
+	constexpr Hsla& rotate (T value)      noexcept { h += value; return *this; }
+	constexpr Hsla  rotated(T value)const noexcept { return { h + value, s, l, a }; }
 
 	static constexpr u8 size()noexcept { return 4; }
-	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return &self.h; };
-	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return &self.h; };
-	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + size(); };//ub
+	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return &self.h; };
+	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return &self.h; };
+	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + size(); };//ub
 	template<class Self>
-	constexpr Like<Self, T> operator[](this Self&& self, u8 index) noexcept
+	constexpr Like<Self, T> operator[](this Self&& self, u8 index)noexcept
 	{
 		switch (index)
 		{

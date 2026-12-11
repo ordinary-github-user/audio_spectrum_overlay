@@ -53,10 +53,10 @@ public:
 	INLINE constexpr bool empty()const noexcept { return m_data.empty(); }
 	template<class Self>INLINE constexpr Like<Self, Container> container(this Self&& self)noexcept { return FWD_LIKE(self, self.m_data); }
 	template<class Self>INLINE constexpr Like<Self, T> root(this Self&& self)noexcept { return *self.m_data.data(); }
-	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index) noexcept { return FWD(self).m_data[index]; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_data.data(); }
-	template<class Self>INLINE constexpr auto begin(this Self&& self) noexcept { return self.m_data.begin(); }
-	template<class Self>INLINE constexpr auto end(this Self&& self) noexcept { return self.m_data.end(); }
+	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index)noexcept { return FWD(self).m_data[index]; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_data.data(); }
+	template<class Self>INLINE constexpr auto begin(this Self&& self)noexcept { return self.m_data.begin(); }
+	template<class Self>INLINE constexpr auto end(this Self&& self)noexcept { return self.m_data.end(); }
 
 	constexpr Heap()noexcept {}
 	constexpr Heap($LinearContainerOf<T> auto&& container)noexcept : m_data{ FWD(container) }

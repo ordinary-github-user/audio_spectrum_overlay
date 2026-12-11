@@ -14,7 +14,7 @@
 #include "../Macro/MovForward.h"
 #include "../StaticAssert.h"
 #include "../StaticError.h"
-namespace Algorithm
+namespace Algo
 {
 	template<$HasBeginEnd Container>
 	INLINE constexpr bool is_sorted(Container&& container, $Sig<bool(const ElementOf<Container>, const ElementOf<Container>)> auto&& compare)noexcept
@@ -36,7 +36,7 @@ namespace Algorithm
 		{
 			bool swapped{};
 			Index newIEnd;											// furthest index where a swap occurred this pass
-			for (Index i{ 1 }; i != iEnd; ++i) 
+			for (Index i{ 1 }; i != iEnd; ++i)
 				if (FWD(compare)(container[i], container[i - 1]))	// right < left?
 				{
 					std::swap(container[i - 1], container[i]);
@@ -150,9 +150,9 @@ namespace Algorithm
 		}
 	}
 
-	//after sortAByB, both a and b are sorted 
+	//after sortAByB, both a and b are sorted
 	template<$LinearContainer ContainerA, $LinearContainer ContainerB>
-	INLINE constexpr void sortAByB(ContainerA&& a, ContainerB&& b, $Sig<bool(const ElementOf<ContainerB>, const ElementOf<ContainerB>)> auto&& compare) noexcept
+	INLINE constexpr void sortAByB(ContainerA&& a, ContainerB&& b, $Sig<bool(const ElementOf<ContainerB>, const ElementOf<ContainerB>)> auto&& compare)noexcept
 	{
 		//using A = ElementOf<ContainerA>;
 		//using B = ElementOf<ContainerB>;
@@ -200,7 +200,7 @@ namespace details::SortTests
 	STATIC_ASSERT([]static
 	{
 		std::array arr{ S{2,"a"},S{2,"b"},S{1,"c"},S{4,"d"},S{1,"e"},S{4,"f"},S{5,"g"},S{2,"h"},S{3,"j"},S{4,"k"} };
-		Algorithm::bubble_sort(arr, [](const S& l, const S& r)static{return l.i < r.i; });
+		Algo::bubble_sort(arr, [](const S& l, const S& r)static{return l.i < r.i; });
 		return arr[0].i == 1 && arr[0].s == "c"
 			&& arr[1].i == 1 && arr[1].s == "e"
 			&& arr[2].i == 2 && arr[2].s == "a"

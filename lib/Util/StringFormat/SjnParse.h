@@ -37,7 +37,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		bool AllowUnknowns{};
 		bool AllowMissing{true};
 		bool WtfVerify{};//might crash if (!WtfVerify && !Wtf8::valid(input))
-		CONSTEVAL bool valid()const noexcept { return !AllowUnknowns || KeyVerify; }
+		consteval bool valid()const noexcept { return !AllowUnknowns || KeyVerify; }
 	};
 	template<bool AllowMissing, class T>
 	constexpr bool need_init{ []static
@@ -52,7 +52,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 			return (... || need_init<AllowMissing, typename std::tuple_element<I, std::remove_cvref_t<U>>::type>);
 		}(std::make_index_sequence<std::tuple_size<std::remove_cvref_t<U>>::value>{});
 		else if constexpr ($Reflection<U>) return Reflection::size<U> != 0;
-		else return true;	
+		else return true;
 	}() };
 	template<FixedString string, bool advance = true>
 	INLINE constexpr bool consume_iequal_unsafe(std::conditional_t<advance, c8 const*&, c8 const*> pBegin)noexcept
@@ -161,7 +161,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		else/*                  */return c == '\r' || c == '\n' || c == ':' || c == '{' || c == '[' || c == ' ' || c == '\t' || c == '"' || c == '\'' || c == '`';
 #endif
 	}
-	
+
 	#define SJN_PARSE_GARBAGE_CASE(c) case c:
 	#define SJN_PARSE_SKIP_GARBAGE_IMPL(Comment,...)							\
 		do																		\
@@ -379,7 +379,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		using E = Enum<T>;
 		if (input[0] == '"') [[likely]]
 		{
-			static constexpr auto minEnumLen{ [] <usize...I>(std::index_sequence<I...>)static{ return compact<Algorithm::min(enum_name<E::entries[I]>.size...)>; }(std::make_index_sequence<E::count>{}) };
+			static constexpr auto minEnumLen{ [] <usize...I>(std::index_sequence<I...>)static{ return compact<Algo::min(enum_name<E::entries[I]>.size...)>; }(std::make_index_sequence<E::count>{}) };
 			if (input.size() < compact<minEnumLen + 3>) [[unlikely]] SJN_PARSE_RETURN_FAIL();
 			const c8* const pBegin{ input.begin() + 1 };
 			input += compact<minEnumLen + 1>;
@@ -451,7 +451,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		}
 		else SJN_PARSE_RETURN_FAIL();
 	}
-	
+
 	template<ParsingOptions opts, auto...LogError>
 	constexpr bool parse_impl($Char auto& result, Span<const c8>& input)noexcept
 	{
@@ -674,7 +674,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 	SJN_PARSE_REFLECTION;		//forward decls
 	SJN_PARSE_TUPLE;			//forward decls
 
-	template<ParsingOptions opts, auto...LogError, auto...I>
+	template<ParsingOptions opts, auto...LogError, usize...I>
 	constexpr bool parse_tuple($TupleLike auto& result, Span<const c8>& input, std::index_sequence<I...>)noexcept
 	{
 		if (input[0] != '[') [[unlikely]]
@@ -730,7 +730,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 			++index;
 		}
 	}
-	
+
 	SJN_PARSE_DYNAMIC_ARRAY
 	{
 		if (input[0] != '[') [[unlikely]]
@@ -760,8 +760,8 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		input += 1;
 		return true;
 	}
-	
-	template<ParsingOptions opts, auto...LogError, auto...I>
+
+	template<ParsingOptions opts, auto...LogError, usize...I>
 	constexpr bool parse_reflection($Reflection auto& result, Span<const c8>& input, std::index_sequence<I...>)noexcept
 	requires(!$ForEach<decltype(result)> && !$String<decltype(result)>)
 	{
@@ -789,7 +789,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 				else return true;
 			}
 		}
-		else 
+		else
 		{
 			Bitset<N> not_seen{ [] static consteval
 			{
@@ -837,8 +837,8 @@ namespace Sjn//(S)uperior (J)son (N)otation
 				}
 				else
 				{
-					static constexpr auto minKeyLen{ compact<Algorithm::min(usize{Reflection::name<T, I>.size}..., usize(-1))> };
-					static constexpr auto maxKeyLen{ compact<Algorithm::max(usize{Reflection::name<T, I>.size}..., usize{})> };
+					static constexpr auto minKeyLen{ compact<Algo::min(usize{Reflection::name<T, I>.size}..., usize(-1))> };
+					static constexpr auto maxKeyLen{ compact<Algo::max(usize{Reflection::name<T, I>.size}..., usize{})> };
 					const c8* const pKeyBegin{ input.begin() };
 					if constexpr (!opts.AllowUnknowns)//skip minKeyLen of known keys
 					{
@@ -1002,7 +1002,7 @@ namespace details
 
 	STATIC_ASSERT([] static
 	{
-		const FixedString inputComment{ R"(
+		const FixedString inputComment{ R"sjn(
 		{
 			empty:{/**/}
 			single_member{/*/*/x:tRuE/*/*/}
@@ -1041,8 +1041,8 @@ namespace details
 			c16"\uffff"//garbage in, garbage out
 			c32"😀"
 			wc"あ"
-		})" };
-		const FixedString inputNoComment{ R"(
+		})sjn" };
+		const FixedString inputNoComment{ R"sjn(
 		{
 			empty{}
 			single_member:{x:TrUe}
@@ -1081,8 +1081,8 @@ namespace details
 			c16"\uffff"
 			c32"😀"
 			wc"あ"
-		})" };
-		const FixedString inputUnknownKeys{ R"(
+		})sjn" };
+		const FixedString inputUnknownKeys{ R"sjn(
 		{
 			empty{empty:1}
 			single_member:{x:TrUe y 2}
@@ -1121,7 +1121,7 @@ namespace details
 			c16"\uffff"
 			c32"😀"
 			wc"あ"
-		})" };
+		})sjn" };
 		SjnTestStruct s0{};
 		SjnTestStruct s1{};
 		SjnTestStruct s2{};

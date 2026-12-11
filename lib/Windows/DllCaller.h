@@ -1,5 +1,4 @@
 #pragma once
-#include "../Util/Compiler.h"
 #include "../Util/Crash.h"
 #include "../Util/DataStructures/TStringImpl.h"
 #include "../Util/Macro/Global.h"
@@ -12,7 +11,7 @@ namespace details
 		for (const Windows::LdrDataTableEntry& entry : Windows::LocalModules{})
 		{
 			const Windows::MappedPeView pe{ entry.DllBase };
-			void* const pFunc{ pe.getFunctionLocalAddressByName<void*>(StringView8{functionName}) };
+			void* const pFunc{ pe.getFunctionLocalAddressByName<void*>(functionName) };
 			if (pFunc && !pe.isFunctionAddressForwarded(pFunc))
 				return pFunc;
 		}
@@ -42,6 +41,6 @@ public:																																																\
 struct function_name ## Caller																																																			\
 {																																																										\
 	INLINE static ret(convention*address()noexcept)(FOR_EACH_TUPLE_COMMA(DLLCALL_TYPE, __VA_ARGS__)){return __builtin_bit_cast(ret(convention*)(FOR_EACH_TUPLE_COMMA(DLLCALL_TYPE, __VA_ARGS__)),DLLCALL_GET_ADDRESS(function_name));}	\
-	INLINE static ret operator()(FOR_EACH_TUPLE_COMMA(DLLCALL_TYPE_ARG, __VA_ARGS__)) noexcept { return address()(FOR_EACH_TUPLE_COMMA(DLLCALL_ARG,__VA_ARGS__)); }																		\
-	template<class R = ret, class...Ts>INLINE static R overload(Ts...args) noexcept { return __builtin_bit_cast(R(convention*)(Ts...),address())(args...); }																			\
+	INLINE static ret operator()(FOR_EACH_TUPLE_COMMA(DLLCALL_TYPE_ARG, __VA_ARGS__))noexcept { return address()(FOR_EACH_TUPLE_COMMA(DLLCALL_ARG,__VA_ARGS__)); }																		\
+	template<class R = ret, class...Ts>INLINE static R overload(Ts...args)noexcept { return __builtin_bit_cast(R(convention*)(Ts...),address())(args...); }																			\
 }GLOBAL function_name

@@ -85,7 +85,7 @@ public:
 
 	INLINE ~Overlay()noexcept { Input::detach(); m_window.destroy(); m_class.unreg(); }
 
-	INLINE void peek()noexcept 
+	INLINE void peek()noexcept
 	{
 		while (Windows::peekMessage(m_msg, m_window.handle()))
 			switch (m_msg.message)
@@ -120,7 +120,7 @@ public:
 		m_pos = position;
 	}
 	INLINE const Math::Vector2<u32>& size()const noexcept { return m_size; }
-	INLINE void prepareFrame()noexcept 
+	INLINE void prepareFrame()noexcept
 	{
 		//maintainStyle();
 		maintainShow();
@@ -133,17 +133,37 @@ public:
 		m_graphics.beginFrame();
 		m_input.beginFrame();
 	}
-	INLINE void endFrame() noexcept
+	INLINE void endFrame()noexcept
 	{
 		m_graphics.endFrame();
 		m_input.endFrame();
 	}
 	INLINE const Math::Vector2<i32>& cursorPosition()const noexcept { return reinterpret_cast<const Math::Vector2<i32>&>(m_msg.pt); }
-	
+
 	INLINE void setVisible(bool visible)noexcept { m_show = visible; }
 
-	INLINE bool setStyle(Windows::WindowStyle style) noexcept { return style == m_windowStyle || ((m_windowStyle = style), resetStyle()); }
-	INLINE bool setStyleEx(Windows::WindowStyleEx styleEx) noexcept { return styleEx == m_windowStyleEx || ((m_windowStyleEx = styleEx), resetStyleEx()); }
+	//void setTargetWindow(const Windows::Window& targetWindow)noexcept { m_targetWindow = targetWindow; }
+	//void removeTargetWindow()noexcept { setTargetWindow({}); }
+	//const Windows::Window& targetWindow()const noexcept { return m_targetWindow; }
+	//bool placeAtTop()const noexcept
+	//{
+	//	if constexpr (TrueTopMost)
+	//		return true;
+	//	else
+	//	{
+	//		if (m_targetWindow)
+	//			return m_window.insertAbove(m_targetWindow);
+	//		else
+	//			//return m_window.insertAbove(Windows::Window::foregroundWindow());
+	//			return forcePlaceAtTop();
+	//	}
+	//}
+	//bool forcePlaceAtTop()const noexcept
+	//{
+	//	return 0!=Win32u::NtUserSetWindowPos(m_window.handle(), HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+	//}
+	INLINE bool setStyle(Windows::WindowStyle style)noexcept { return style == m_windowStyle || ((m_windowStyle = style), resetStyle()); }
+	INLINE bool setStyleEx(Windows::WindowStyleEx styleEx)noexcept { return styleEx == m_windowStyleEx || ((m_windowStyleEx = styleEx), resetStyleEx()); }
 	INLINE bool resetStyle()const noexcept { return m_window.setStyle(m_windowStyle); }
 	INLINE bool resetStyleEx()const noexcept { return m_window.setStyleEx(m_windowStyleEx); }
 	INLINE const Math::Vector2<i32>& position()const noexcept { return m_pos; }

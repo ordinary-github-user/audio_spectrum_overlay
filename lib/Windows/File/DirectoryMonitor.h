@@ -2,7 +2,6 @@
 #include "../../Util/Concepts/Sig.h"
 #include "../../Util/EnumDefinition.h"
 #include "../../Util/IterationControl.h"
-#include "../../Util/Macro/MovForward.h"
 #include "../../Util/Macro/NoCopyMove.h"
 #include "../../Util/Macro/UnsignedCast.h"
 #include "../../Util/Unreachable.h"
@@ -32,11 +31,11 @@ namespace Windows
 				buffer_size,
 				FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_ATTRIBUTES | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_CREATION,
 				subtree,
-				[]static CONSTEVAL
+				[]static consteval
 				{
-					/* */if constexpr ($Same<Record, FileNotifyInformation/*    */>)return DirectoryNotifyInformationClass::DirectoryNotifyInformation;
+					/* */if constexpr ($Same<Record, FileNotifyInformation        >)return DirectoryNotifyInformationClass::DirectoryNotifyInformation;
 					else if constexpr ($Same<Record, FileNotifyExtendedInformation>)return DirectoryNotifyInformationClass::DirectoryNotifyExtendedInformation;
-					else if constexpr ($Same<Record, FileNotifyFullInformation/**/>)return DirectoryNotifyInformationClass::DirectoryNotifyFullInformation;
+					else if constexpr ($Same<Record, FileNotifyFullInformation    >)return DirectoryNotifyInformationClass::DirectoryNotifyFullInformation;
 				}()) };
 			return NT_SUCCESS(status) ? Status::pending : Status::error;
 		}
@@ -48,11 +47,7 @@ namespace Windows
 			{
 				case Status::no_access: [[fallthrough]];
 				case Status::error: [[unlikely]]
-				{
-					if (!m_directory.openImpl(path, FILE_LIST_DIRECTORY | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_DIRECTORY_FILE))
-						return (m_status = Status::no_access);
-					return (m_status = rearm());
-				}
+					return (m_status = m_directory.openImpl(path, FILE_LIST_DIRECTORY | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_DIRECTORY_FILE) ? rearm() : Status::no_access);
 				case Status::pending: [[likely]]
 				{
 					i64 zeroTimeout{};
@@ -66,7 +61,7 @@ namespace Windows
 					if constexpr (sizeof...(action) == 1)
 						if (m_ioStatus.Information > __builtin_offsetof(Record, FileName))
 						{
-							const u8* const pEnd{ &m_pBuffer[0] + Algorithm::min<usize>(buffer_size, UNSIGNED(m_ioStatus.Information)) - __builtin_offsetof(Record, FileName) };
+							const u8* const pEnd{ &m_pBuffer[0] + Algo::min<usize>(buffer_size, UNSIGNED(m_ioStatus.Information)) - __builtin_offsetof(Record, FileName) };
 							for (const u8* p{ &m_pBuffer[0] }; p < pEnd;)
 							{
 								const Record& record{ *(const Record*)p };

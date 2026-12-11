@@ -10,4 +10,4 @@ constexpr auto compact{ [] static
 	else if constexpr (x <= u32(-1))return u32(x);
 	else/*                        */return u64(x);
 }()};
-template<u64...x>requires(sizeof...(x) != 0)using Compact = std::remove_const_t<decltype(compact<Algorithm::max(x...)>)>;
+template<u64...x>requires(sizeof...(x) != 0)using Compact = std::remove_const_t<decltype(compact<Algo::max(x...)>)>;

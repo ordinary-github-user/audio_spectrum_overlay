@@ -23,10 +23,10 @@ struct UnicodeString: StringImpl
 
 	INLINE constexpr u16 size()const noexcept { return Length / sizeof(c16); }
 
-	template<class Self>INLINE constexpr LikePtr<Self, c16> data(this Self&& self) noexcept { return self.Buffer; };
-	template<class Self>INLINE constexpr LikePtr<Self, c16> begin(this Self&& self) noexcept { return self.Buffer; };
-	template<class Self>INLINE constexpr LikePtr<Self, c16> end(this Self&& self) noexcept { return self.begin() + self.size(); };
-	template<class Self>INLINE constexpr Like<Self, c16> operator[](this Self&& self, u8 index) noexcept { return self.Buffer[index]; }
+	template<class Self>INLINE constexpr LikePtr<Self, c16> data(this Self&& self)noexcept { return self.Buffer; };
+	template<class Self>INLINE constexpr LikePtr<Self, c16> begin(this Self&& self)noexcept { return self.Buffer; };
+	template<class Self>INLINE constexpr LikePtr<Self, c16> end(this Self&& self)noexcept { return self.begin() + self.size(); };
+	template<class Self>INLINE constexpr Like<Self, c16> operator[](this Self&& self, u8 index)noexcept { return self.Buffer[index]; }
 
 	template<class Stream>
 	INLINE constexpr friend Stream& operator<<(Stream& os, const UnicodeString& s)noexcept
@@ -199,7 +199,7 @@ namespace Windows
 		u32 ReservedBits0 : 24;
 	}; STATIC_ASSERT(sizeof(CrossProcessFlags) == 4);
 
-	DEFINE_ENUM(HardErrorResponse, u32, 
+	DEFINE_ENUM(HardErrorResponse, u32,
 		ReturnToCaller,
 		NotHandled,
 		Abort,
@@ -403,18 +403,18 @@ namespace Windows
 	};
 	FLAG(MemAllocationFlag, u32)
 	{
-		commit                     = 0x00001000,  
-		reserve                    = 0x00002000,  
-		replace_placeholder        = 0x00004000,  
-		reserve_placeholder        = 0x00040000,  
-		reset                      = 0x00080000,  
-		top_down                   = 0x00100000,  
-		write_watch                = 0x00200000,  
-		physical                   = 0x00400000,  
-		rotate                     = 0x00800000,  
-		different_image_base_ok    = 0x00800000,  
-		reset_undo                 = 0x01000000,  
-		large_pages                = 0x20000000,  
+		commit                     = 0x00001000,
+		reserve                    = 0x00002000,
+		replace_placeholder        = 0x00004000,
+		reserve_placeholder        = 0x00040000,
+		reset                      = 0x00080000,
+		top_down                   = 0x00100000,
+		write_watch                = 0x00200000,
+		physical                   = 0x00400000,
+		rotate                     = 0x00800000,
+		different_image_base_ok    = 0x00800000,
+		reset_undo                 = 0x01000000,
+		large_pages                = 0x20000000,
 		pages_4mb                  = 0x80000000
 	};
 	FLAG(MemFreeFlag, u32)
@@ -427,9 +427,9 @@ namespace Windows
 	};
 	FLAG(PageStateFlag, u32)
 	{
-		commit                     = 0x00001000,  
-		reserve                    = 0x00002000, 
-		free                       = 0x00010000 
+		commit                     = 0x00001000,
+		reserve                    = 0x00002000,
+		free                       = 0x00010000
 	};
 	FLAG(PageTypeFlag, u32)
 	{
@@ -458,7 +458,7 @@ namespace Windows
 		graphics_execute_readwrite	= 0x10000   ,
 		graphics_coherent			= 0x20000   ,
 		graphics_nocache			= 0x40000   ,
-		enclave_mask				= 0x10000000,  
+		enclave_mask				= 0x10000000,
 		enclave_unvalidated			= 0x20000000,
 		targets_invalid				= 0x40000000,
 		targets_no_update			= 0x40000000,
@@ -562,15 +562,15 @@ namespace Windows
 	{
 		usize Size;
 		PS_CREATE_STATE State;
-		union 
+		union
 		{
 			// PsCreateInitialState
-			struct 
+			struct
 			{
-				union 
+				union
 				{
 					u32 InitFlags;
-					struct 
+					struct
 					{
 						u8 WriteOutputOnExit : 1;
 						u8 DetectManifest : 1;
@@ -585,30 +585,30 @@ namespace Windows
 			} InitState;
 
 			// PsCreateFailOnSectionCreate
-			struct 
+			struct
 			{
 				HANDLE FileHandle;
 			} FailSection;
 
 			// PsCreateFailExeFormat
-			struct 
+			struct
 			{
 				u16 DllCharacteristics;
 			} ExeFormat;
 
 			// PsCreateFailExeName
-			struct 
+			struct
 			{
 				HANDLE IFEOKey;
 			} ExeName;
 
 			// PsCreateSuccess
-			struct 
+			struct
 			{
-				union 
+				union
 				{
 					u32 OutputFlags;
-					struct 
+					struct
 					{
 						u8 ProtectedProcess : 1;
 						u8 AddressSpaceOverride : 1;
@@ -1629,7 +1629,7 @@ namespace Windows
 		PsAttributeDesktopAppPolicy, // in u32
 		PsAttributeChpe // since REDSTONE3
 	};
-	
+
 	constexpr u32 PS_ATTRIBUTE_NUMBER_MASK{ 0x0000ffff };
 	constexpr u32 PS_ATTRIBUTE_THREAD{ 0x00010000 }; // may be used with thread creation
 	constexpr u32 PS_ATTRIBUTE_INPUT{ 0x00020000 }; // input only
@@ -1702,7 +1702,7 @@ namespace Windows
 			UnicodeString<Bits> DosPath;
 			Pointer<Bits> Handle;
 		};
-		
+
 		template<u8 Bits>
 		struct STRING
 		{
@@ -1784,7 +1784,7 @@ namespace Windows
 		large_pages = 8
 		//all_flags = request_breakaway | no_debug_inherit | inherit_handles | large_pages
 	};
-	
+
 	FLAG(RegOption, u32)
 	{
 		non_volatile    = 0x00000000, // Key is preserved when system is rebooted
@@ -1884,7 +1884,7 @@ namespace Windows
 		RegType Type;
 		u32     DataLength;
 	};
-	
+
 	template<class Stream, usize Size>
 	requires($Same<c16, typename Stream::char_type>)
 	Stream& operator<<(Stream& os, const KeyValuePartialInformation<Size>& info)noexcept

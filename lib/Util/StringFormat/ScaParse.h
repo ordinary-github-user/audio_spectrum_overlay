@@ -1,6 +1,6 @@
 #pragma once
 #include "../../Windows/ExePath.h"
-#include "../../Windows/File/Filepath.h"
+#include "../../Windows/File/Path.h"
 #include "../Algorithm/Iequal.h"
 #include "../Concepts/Char.h"
 #include "../Concepts/ForEach.h"
@@ -27,7 +27,7 @@
 namespace Sca//(S)uperior (C)ommandLine (A)rguments
 {
 	template<class T>
-	concept $VarArgHandler = 	$Function<std::remove_cvref_t<T>> && 
+	concept $VarArgHandler = 	$Function<std::remove_cvref_t<T>> &&
 								$RetAnyOf<std::remove_cvref_t<T>, void, IterationControl> &&
 								1 == FunctionTraits<std::remove_cvref_t<T>>::arity &&
 								(
@@ -98,9 +98,9 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 	INLINE constexpr bool is_space(c16 c)noexcept { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
 	INLINE constexpr bool is_quote(c16 c)noexcept { return c == '\'' || c == '"' || c == '`'; }
 	INLINE constexpr bool is_letter(c16 c)noexcept { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
-	INLINE constexpr bool at_boundary(Span<const c16> input) noexcept { return input.empty() || is_space(input[0]); }
+	INLINE constexpr bool at_boundary(Span<const c16> input)noexcept { return input.empty() || is_space(input[0]); }
 	INLINE constexpr void skip_garbage(Span<const c16>& input)noexcept { while (!input.empty() && is_space(input[0])) input += 1; }
-	INLINE constexpr bool skip_equal(Span<const c16>& input) noexcept
+	INLINE constexpr bool skip_equal(Span<const c16>& input)noexcept
 	{
 		if (input.empty()) [[unlikely]] return false;
 		else if (input[0] == '=') { input += 1; skip_garbage(input); return !input.empty();}
@@ -238,7 +238,7 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 		else if(input.empty())[[unlikely]]return false;
 		if (!is_digit(input[0]) && !(opts.NumberEnums && $SInt<Underlying> && input[0] == '-')) [[likely]]
 		{
-			static constexpr auto minEnumLen{ [] <usize...I>(std::index_sequence<I...>)static{ return compact<Algorithm::min(enum_name<E::entries[I], c16>.size...)>; }(std::make_index_sequence<E::count>{}) };
+			static constexpr auto minEnumLen{ [] <usize...I>(std::index_sequence<I...>)static{ return compact<Algo::min(enum_name<E::entries[I], c16>.size...)>; }(std::make_index_sequence<E::count>{}) };
 			if (input.size() < compact<minEnumLen>) [[unlikely]] return false;
 			const c16* const pBegin{ input.begin() };
 			input += compact<minEnumLen>;
@@ -306,7 +306,7 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 		}
 		else return false;
 	}
-	
+
 	template<bool is_field = false, ParsingOptions = {}>
 	constexpr bool parse_impl($Char auto& result, Span<const c16>& input)noexcept
 	{
@@ -409,7 +409,7 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 			return(parse_impl<false, opts>(*result, input));
 		}
 	}
-	template<ParsingOptions opts, auto...I>
+	template<ParsingOptions opts, usize...I>
 	constexpr bool parse_reflection($Reflection auto& result, Span<const c16>& input, $VarArgHandler auto&&...action)noexcept
 	requires(Reflection::size<std::remove_cvref_t<decltype(result)>> != 0 && !$ForEach<decltype(result)> && !$String<decltype(result)> && sizeof...(action) <= 1)
 	{
@@ -435,8 +435,8 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 			}
 			else
 			{
-				static constexpr auto minKeyLen{ compact<usize{1} + Algorithm::min(usize{encode<Reflection::name<T, I>.chars, c16>.size()}..., usize(-1))> };
-				static constexpr auto maxKeyLen{ compact<usize{1} + Algorithm::max(usize{encode<Reflection::name<T, I>.chars, c16>.size()}..., usize{})> };
+				static constexpr auto minKeyLen{ compact<usize{1} + Algo::min(usize{encode<Reflection::name<T, I>.chars, c16>.size()}..., usize(-1))> };
+				static constexpr auto maxKeyLen{ compact<usize{1} + Algo::max(usize{encode<Reflection::name<T, I>.chars, c16>.size()}..., usize{})> };
 				const c16* const pKeyBegin{ input.begin() };
 				if constexpr (!allow_unknowns)//skip minKeyLen of known keys
 				{
@@ -529,7 +529,7 @@ namespace Sca//(S)uperior (C)ommandLine (A)rguments
 		return (skip_garbage(input), input.empty());
 	}
 	template<ParsingOptions opts = {}>
-	constexpr bool parse(Span<const c16> input, $VarArgHandler auto&& action) noexcept
+	constexpr bool parse(Span<const c16> input, $VarArgHandler auto&& action)noexcept
 	{
 		skip_garbage(input);
 		if (!skip_arg0(input)) [[unlikely]] return false;

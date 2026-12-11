@@ -56,7 +56,7 @@ namespace musl
 	{
 		return (sign ? -1.0 : 1.0) / 0.0;
 	}
-	NO_SIDE_EFFECTS INLINE constexpr f64 __math_xflow(u32 sign, f64 y) noexcept { return (sign ? -y : y) * y; }
+	NO_SIDE_EFFECTS INLINE constexpr f64 __math_xflow(u32 sign, f64 y)noexcept { return (sign ? -y : y) * y; }
 	NO_SIDE_EFFECTS INLINE constexpr f64 __math_uflow(u32 sign)noexcept { return __math_xflow(sign, 0x1p-767); }
 	NO_SIDE_EFFECTS INLINE constexpr f64 __math_oflow(u32 sign)noexcept { return __math_xflow(sign, 0x1p769); }
 	NO_SIDE_EFFECTS INLINE constexpr f32 __math_xflowf(u32 sign, f32 y)noexcept { return (sign ? -y : y) * y; }
@@ -2018,9 +2018,9 @@ namespace musl
 		constexpr i32 POWF_SCALE_BITS = 0;
 		constexpr f64 POWF_SCALE = ((f64)(1 << POWF_SCALE_BITS));
 
-		struct powf_log2_data 
+		struct powf_log2_data
 		{
-			struct 
+			struct
 			{
 				f64 invc, logc;
 			} tab[1 << POWF_LOG2_TABLE_BITS];
@@ -2029,7 +2029,7 @@ namespace musl
 
 		constexpr powf_log2_data __powf_log2_data
 		{
-			.tab 
+			.tab
 			{
 				{ 0x1.661ec79f8f3bep+0, -0x1.efec65b963019p-2 * POWF_SCALE },
 				{ 0x1.571ed4aaf883dp+0, -0x1.b0b6832d4fca4p-2 * POWF_SCALE },
@@ -2048,7 +2048,7 @@ namespace musl
 				{ 0x1.886e6037841edp-1, 0x1.88e9c2c1b9ff8p-2 * POWF_SCALE },
 				{ 0x1.767dcf5534862p-1, 0x1.ce0a44eb17bccp-2 * POWF_SCALE },
 			},
-			.poly 
+			.poly
 			{
 				0x1.27616c9496e0bp-2 * POWF_SCALE, -0x1.71969a075c67ap-2 * POWF_SCALE,
 				0x1.ec70a6ca7baddp-2 * POWF_SCALE, -0x1.7154748bef6c8p-1 * POWF_SCALE,
@@ -2392,13 +2392,13 @@ namespace musl
 	{
 		constexpr i32 POW_LOG_TABLE_BITS = 7;
 		constexpr i32 POW_LOG_POLY_ORDER = 8;
-		struct pow_log_data 
+		struct pow_log_data
 		{
 			f64 ln2hi;
 			f64 ln2lo;
 			f64 poly[POW_LOG_POLY_ORDER - 1]; /* First coefficient is 1.  */
 			/* Note: the pad field is unused, but allows slightly faster indexing.  */
-			struct 
+			struct
 			{
 				f64 invc, pad, logc, logctail;
 			} tab[1 << POW_LOG_TABLE_BITS];
@@ -2419,7 +2419,7 @@ namespace musl
 				0x1.2495b9b4845e9p-3 * -8,
 				-0x1.0002b8b263fc3p-3 * -8,
 			},
-			.tab 
+			.tab
 			{
 				{0x1.6a00000000000p+0,0, -0x1.62c82f2b9c800p-2, 0x1.ab42428375680p-48},
 				{0x1.6800000000000p+0,0, -0x1.5d1bdbf580800p-2, -0x1.ca508d8e0f720p-46},
@@ -2634,7 +2634,7 @@ namespace musl
 		{
 			f64 scale, y;
 
-			if ((ki & 0x80000000) == 0) 
+			if ((ki & 0x80000000) == 0)
 			{
 				/* k > 0, the exponent of scale might have overflowed by <= 460.  */
 				sbits -= 1009ull << 52;
@@ -2647,7 +2647,7 @@ namespace musl
 			/* Note: sbits is signed scale.  */
 			scale = __builtin_bit_cast(f64,sbits);
 			y = scale + scale * tmp;
-			if (fabs(y) < 1.0) 
+			if (fabs(y) < 1.0)
 			{
 				/* Round y to the right precision before scaling it into the subnormal
 				   range to avoid f64 rounding that can cause 0.5+E/2 ulp error where
@@ -2776,13 +2776,13 @@ namespace musl
 		iy = BITCAST(u64,y);
 		topx = top12(x);
 		topy = top12(y);
-		if (predict_false(topx - 0x001 >= 0x7ff - 0x001 || (topy & 0x7ff) - 0x3be >= 0x43e - 0x3be)) 
+		if (predict_false(topx - 0x001 >= 0x7ff - 0x001 || (topy & 0x7ff) - 0x3be >= 0x43e - 0x3be))
 		{
 			/* Note: if |y| > 1075 * ln2 * 2^53 ~= 0x1.749p62 then pow(x,y) = inf/0
 			   and if |y| < 2^-54 / 1075 ~= 0x1.e7b6p-65 then pow(x,y) = +-1.  */
 			   /* Special cases: (x < 0x1p-126 or inf or nan) or
 				  (|y| < 0x1p-65 or |y| >= 0x1p63 or nan).  */
-			if (predict_false(zeroinfnan(iy))) 
+			if (predict_false(zeroinfnan(iy)))
 			{
 				if (2 * iy == 0)
 					return 1.0;
@@ -2797,7 +2797,7 @@ namespace musl
 					return 0.0; /* |x|<1 && y==inf or |x|>1 && y==-inf.  */
 				return y * y;
 			}
-			if (predict_false(zeroinfnan(ix))) 
+			if (predict_false(zeroinfnan(ix)))
 			{
 				f64 x2 = x * x;
 				if (ix >> 63 && checkint(iy) == 1)
@@ -2807,7 +2807,7 @@ namespace musl
 				return iy >> 63 ? (1 / x2) : x2;
 			}
 			/* Here x and y are non-zero finite.  */
-			if (ix >> 63) 
+			if (ix >> 63)
 			{
 				/* Finite x < 0.  */
 				i32 yint = checkint(iy);
@@ -2818,7 +2818,7 @@ namespace musl
 				ix &= 0x7fffffffffffffff;
 				topx &= 0x7ff;
 			}
-			if ((topy & 0x7ff) - 0x3be >= 0x43e - 0x3be) 
+			if ((topy & 0x7ff) - 0x3be >= 0x43e - 0x3be)
 			{
 				/* Note: sign_bias == 0 here because y is not odd.  */
 				if (ix == BITCAST(u64,1.0))
@@ -2835,7 +2835,7 @@ namespace musl
 					__math_oflow(0) :
 					__math_uflow(0);
 			}
-			if (topx == 0) 
+			if (topx == 0)
 			{
 				/* Normalize subnormal x so exponent becomes negative.  */
 				ix = BITCAST(u64,x * 0x1p52);
@@ -2872,7 +2872,7 @@ namespace musl
 
 		if (uyi << 1 == 0 || Math::isNaN(y) || ex == 0xff)
 			return (x * y) / (x * y);
-		if (uxi << 1 <= uyi << 1) 
+		if (uxi << 1 <= uyi << 1)
 		{
 			if (uxi << 1 == uyi << 1)
 				return 0 * x;
@@ -2880,32 +2880,32 @@ namespace musl
 		}
 
 		/* normalize x and y */
-		if (!ex) 
+		if (!ex)
 		{
 			for (i = uxi << 9; i >> 31 == 0; ex--, i <<= 1);
 			uxi <<= -ex + 1;
 		}
-		else 
+		else
 		{
 			uxi &= -1U >> 9;
 			uxi |= 1U << 23;
 		}
-		if (!ey) 
+		if (!ey)
 		{
 			for (i = uyi << 9; i >> 31 == 0; ey--, i <<= 1);
 			uyi <<= -ey + 1;
 		}
-		else 
+		else
 		{
 			uyi &= -1U >> 9;
 			uyi |= 1U << 23;
 		}
 
 		/* x mod y */
-		for (; ex > ey; ex--) 
+		for (; ex > ey; ex--)
 		{
 			i = uxi - uyi;
-			if (i >> 31 == 0) 
+			if (i >> 31 == 0)
 			{
 				if (i == 0)
 					return 0 * x;
@@ -2914,7 +2914,7 @@ namespace musl
 			uxi <<= 1;
 		}
 		i = uxi - uyi;
-		if (i >> 31 == 0) 
+		if (i >> 31 == 0)
 		{
 			if (i == 0)
 				return 0 * x;
@@ -2923,12 +2923,12 @@ namespace musl
 		for (; uxi >> 23 == 0; uxi <<= 1, ex--);
 
 		/* scale result up */
-		if (ex > 0) 
+		if (ex > 0)
 		{
 			uxi -= 1U << 23;
 			uxi |= (u32)ex << 23;
 		}
-		else 
+		else
 			uxi >>= -ex + 1;
 		uxi |= sx;
 		return __builtin_bit_cast(f32,uxi);
@@ -2945,7 +2945,7 @@ namespace musl
 
 		if (uyi << 1 == 0 || Math::isNaN(y) || ex == 0x7ff)
 			return (x * y) / (x * y);
-		if (uxi << 1 <= uyi << 1) 
+		if (uxi << 1 <= uyi << 1)
 		{
 			if (uxi << 1 == uyi << 1)
 				return 0 * x;
@@ -2953,32 +2953,32 @@ namespace musl
 		}
 
 		/* normalize x and y */
-		if (!ex) 
+		if (!ex)
 		{
 			for (i = uxi << 12; i >> 63 == 0; ex--, i <<= 1);
 			uxi <<= -ex + 1;
 		}
-		else 
+		else
 		{
 			uxi &= -1ULL >> 12;
 			uxi |= 1ULL << 52;
 		}
-		if (!ey) 
+		if (!ey)
 		{
 			for (i = uyi << 12; i >> 63 == 0; ey--, i <<= 1);
 			uyi <<= -ey + 1;
 		}
-		else 
+		else
 		{
 			uyi &= -1ULL >> 12;
 			uyi |= 1ULL << 52;
 		}
 
 		/* x mod y */
-		for (; ex > ey; ex--) 
+		for (; ex > ey; ex--)
 		{
 			i = uxi - uyi;
-			if (i >> 63 == 0) 
+			if (i >> 63 == 0)
 			{
 				if (i == 0)
 					return 0 * x;
@@ -2987,7 +2987,7 @@ namespace musl
 			uxi <<= 1;
 		}
 		i = uxi - uyi;
-		if (i >> 63 == 0) 
+		if (i >> 63 == 0)
 		{
 			if (i == 0)
 				return 0 * x;
@@ -2996,12 +2996,12 @@ namespace musl
 		for (; uxi >> 52 == 0; uxi <<= 1, ex--);
 
 		/* scale result */
-		if (ex > 0) 
+		if (ex > 0)
 		{
 			uxi -= 1ULL << 52;
 			uxi |= (u64)ex << 52;
 		}
-		else 
+		else
 			uxi >>= -ex + 1;
 		uxi |= (u64)sx << 63;
 		return __builtin_bit_cast(f64,uxi);
@@ -3009,9 +3009,9 @@ namespace musl
 
 	constexpr u8 LOG2F_TABLE_BITS{4};
 	constexpr u8 LOG2F_POLY_ORDER{4};
-	struct log2f_data 
+	struct log2f_data
 	{
-		struct 
+		struct
 		{
 			f64 invc, logc;
 		} tab[1 << LOG2F_TABLE_BITS];
@@ -3100,7 +3100,7 @@ namespace musl
 	constexpr i32 LOG2_TABLE_BITS{ 6 };
 	constexpr i32 LOG2_POLY_ORDER{ 7 };
 	constexpr i32 LOG2_POLY1_ORDER{ 11 };
-	struct log2_data 
+	struct log2_data
 	{
 		f64 invln2hi;
 		f64 invln2lo;
@@ -3110,7 +3110,7 @@ namespace musl
 			f64 invc, logc;
 		} tab[1 << LOG2_TABLE_BITS];
 #if !__FP_FAST_FMA
-		struct 
+		struct
 		{
 			f64 chi, clo;
 		} tab2[1 << LOG2_TABLE_BITS];
@@ -3373,7 +3373,7 @@ namespace musl
 
 	constexpr u8 LOGF_TABLE_BITS{4};
 	constexpr u8 LOGF_POLY_ORDER{4};
-	struct logf_data 
+	struct logf_data
 	{
 		struct {
 			f64 invc, logc;
@@ -3457,7 +3457,7 @@ namespace musl
 	constexpr u8 LOG_TABLE_BITS{ 7 };
 	constexpr u8 LOG_POLY_ORDER{ 6 };
 	constexpr u8 LOG_POLY1_ORDER{ 12 };
-	struct log_data 
+	struct log_data
 	{
 		f64 ln2hi;
 		f64 ln2lo;
@@ -3487,7 +3487,7 @@ namespace musl
 			0x1.999b324f10111p-3,
 			-0x1.55575e506c89fp-3,
 		},
-		.poly1 = 
+		.poly1 =
 		{
 			-0x1p-1,
 			0x1.5555555555577p-2,
@@ -4141,8 +4141,8 @@ namespace musl
 #undef SET_LOW_WORD
 #undef GET_FLOAT_WORD
 #undef SET_FLOAT_WORD
-#undef TOINT_INTRINSICS 
-#undef EXP_USE_TOINT_NARROW 
+#undef TOINT_INTRINSICS
+#undef EXP_USE_TOINT_NARROW
 #undef WANT_ROUNDING
 
 PRAGMA_MSVC(warning(pop));

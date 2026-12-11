@@ -4,60 +4,17 @@
 #include "EnumImpl.h"
 #include "StringFormat/HexToStream.h"
 #include "StringFormat/ToTString.h"
-#if STRING_OBFUSCATION
-	template<class Stream, $Enum T, usize...I>
-	INLINE constexpr void print_enum_impl(Stream& os, T e, std::index_sequence<I...>)noexcept
-	{
-		using Char = typename Stream::char_type;
-		if consteval
-		{
-			Switch<Enum<T>::entries>
-			(
-				e,
-				[&](auto E)LAMBDA_INLINE{ os << enum_name<E()>; },
-				[&]LAMBDA_INLINE{ os << UNDERLYING(e); }
-			);
-		}
-		else
-		{
-			static constexpr usize max_length{ Algorithm::max(decltype(OString{ enum_name<Enum<T>::entries[I],Char> })::size()...) };
-			static constexpr usize buffer_size{ Algorithm::max(sizeof(decltype(OString{ enum_name<Enum<T>::entries[I],Char> }))...) };
-			static constexpr usize buffer_align{ Math::lcm(alignof(decltype(OString{ enum_name<Enum<T>::entries[I],Char> }))...) };
-			alignas(buffer_align) u8 buffer[buffer_size];
-			Compact<max_length> size;
-			if (Switch<Enum<T>::entries>(
-					e,
-					[&](auto E)LAMBDA_INLINE
-					{
-						size = decltype(OString{ enum_name<E(),Char>})::size();
-						new(&buffer[0])OString{ enum_name<E(),Char> };
-						return true;
-					},
-					[&]LAMBDA_INLINE{ os << UNDERLYING(e); return false; }
-				))
-				os.write(reinterpret_cast<Char const*>(&buffer[0]), size);
-		}
-	}
-
-	template<class Stream, $Enum T>
-	INLINE constexpr Stream& operator<<(Stream& os, T e)noexcept
-	{
-		print_enum_impl(os, e, std::make_index_sequence<Enum<T>::count>{});
-		return os;
-	}
-#else
-	template<class Stream, $Enum T>
-	INLINE constexpr Stream& operator<<(Stream& os, T e)noexcept
-	{
-		Switch<Enum<T>::entries>
-		(
-			e,
-			[&](auto E)LAMBDA_INLINE{ os << enum_name<E()>; },
-			[&]LAMBDA_INLINE{ os << UNDERLYING(e); }
-		);
-		return os;
-	}
-#endif
+template<class Stream, $Enum T>
+INLINE constexpr Stream& operator<<(Stream& os, T e)noexcept
+{
+	Switch<Enum<T>::entries>
+	(
+		e,
+		[&](auto E)LAMBDA_INLINE{ os << enum_name<E()>; },
+		[&]LAMBDA_INLINE{ os << UNDERLYING(e); }
+	);
+	return os;
+}
 
 template<class Stream, $Flag T>
 INLINE constexpr Stream& operator<<(Stream& os, T e)noexcept

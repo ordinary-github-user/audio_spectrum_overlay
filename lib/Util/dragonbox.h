@@ -381,7 +381,7 @@ namespace JKJ_NAMESPACE {
 
 			// Available since C++11, but including <utility> just for this is an overkill.
 			template <class T>
-			typename stdr::add_rvalue_reference<T>::type declval() noexcept;
+			typename stdr::add_rvalue_reference<T>::type declval()noexcept;
 		}
 
 
@@ -395,14 +395,14 @@ namespace JKJ_NAMESPACE {
 				T data_[N];
 				constexpr T const* data() const noexcept { return data_; }
 				constexpr T operator[](stdr::size_t idx) const noexcept { return data_[idx]; }
-				JKJ_CONSTEXPR14 T& operator[](stdr::size_t idx) noexcept { return data_[idx]; }
+				JKJ_CONSTEXPR14 T& operator[](stdr::size_t idx)noexcept { return data_[idx]; }
 			};
 
 			// Platforms may require special instructions for reading static data declared with
 			// JKJ_STATIC_DATA_SECTION. Users can specify such instructions by defining the macro
 			// JKJ_READ_STATIC_DATA.
 			template <class T>
-			JKJ_CONSTEXPR20 T read_static_data(T const* ptr) noexcept {
+			JKJ_CONSTEXPR20 T read_static_data(T const* ptr)noexcept {
 				JKJ_IF_CONSTEVAL{ return *ptr; }
 else {
 #ifdef JKJ_READ_STATIC_DATA
@@ -498,7 +498,7 @@ else {
 			// Extract exponent bits from a bit pattern.
 			// The result must be aligned to the LSB so that there is no additional zero paddings
 			// on the right. This function does not do bias adjustment.
-			static constexpr exponent_int extract_exponent_bits(carrier_uint u) noexcept {
+			static constexpr exponent_int extract_exponent_bits(carrier_uint u)noexcept {
 				return exponent_int((u >> format::significand_bits) &
 					((exponent_int(1) << format::exponent_bits) - 1));
 			}
@@ -506,24 +506,24 @@ else {
 			// Extract significand bits from a bit pattern.
 			// The result must be aligned to the LSB so that there is no additional zero paddings
 			// on the right. The result does not contain the implicit bit.
-			static constexpr carrier_uint extract_significand_bits(carrier_uint u) noexcept {
+			static constexpr carrier_uint extract_significand_bits(carrier_uint u)noexcept {
 				return carrier_uint(u & ((carrier_uint(1) << format::significand_bits) - 1u));
 			}
 
 			// Remove the exponent bits and extract significand bits together with the sign bit.
-			static constexpr carrier_uint remove_exponent_bits(carrier_uint u) noexcept {
+			static constexpr carrier_uint remove_exponent_bits(carrier_uint u)noexcept {
 				return carrier_uint(u & ~(((carrier_uint(1) << format::exponent_bits) - 1u)
 					<< format::significand_bits));
 			}
 
 			// Shift the obtained signed significand bits to the left by 1 to remove the sign bit.
-			static constexpr carrier_uint remove_sign_bit_and_shift(carrier_uint u) noexcept {
+			static constexpr carrier_uint remove_sign_bit_and_shift(carrier_uint u)noexcept {
 				return carrier_uint((carrier_uint(u) << 1) &
 					((((carrier_uint(1) << (Format::total_bits - 1)) - 1u) << 1) | 1u));
 			}
 
 			// Obtain the actual value of the binary exponent from the extracted exponent bits.
-			static constexpr exponent_int binary_exponent(exponent_int exponent_bits) noexcept {
+			static constexpr exponent_int binary_exponent(exponent_int exponent_bits)noexcept {
 				return exponent_int(exponent_bits == 0 ? format::min_exponent
 					: exponent_bits + format::exponent_bias);
 			}
@@ -531,7 +531,7 @@ else {
 			// Obtain the actual value of the binary significand from the extracted significand bits
 			// and exponent bits.
 			static constexpr carrier_uint binary_significand(carrier_uint significand_bits,
-				exponent_int exponent_bits) noexcept {
+				exponent_int exponent_bits)noexcept {
 				return carrier_uint(
 					exponent_bits == 0
 					? significand_bits
@@ -540,22 +540,22 @@ else {
 
 			/* Various boolean observer functions */
 
-			static constexpr bool is_nonzero(carrier_uint u) noexcept {
+			static constexpr bool is_nonzero(carrier_uint u)noexcept {
 				return (u & ((carrier_uint(1) << (format::significand_bits + format::exponent_bits)) -
 					1u)) != 0;
 			}
-			static constexpr bool is_positive(carrier_uint u) noexcept {
+			static constexpr bool is_positive(carrier_uint u)noexcept {
 				return u < (carrier_uint(1) << (format::significand_bits + format::exponent_bits));
 			}
-			static constexpr bool is_negative(carrier_uint u) noexcept { return !is_positive(u); }
-			static constexpr bool is_finite(exponent_int exponent_bits) noexcept {
+			static constexpr bool is_negative(carrier_uint u)noexcept { return !is_positive(u); }
+			static constexpr bool is_finite(exponent_int exponent_bits)noexcept {
 				return exponent_bits != ((exponent_int(1) << format::exponent_bits) - 1);
 			}
-			static constexpr bool has_all_zero_significand_bits(carrier_uint u) noexcept {
+			static constexpr bool has_all_zero_significand_bits(carrier_uint u)noexcept {
 				return ((u << 1) &
 					((((carrier_uint(1) << (Format::total_bits - 1)) - 1u) << 1) | 1u)) == 0;
 			}
-			static constexpr bool has_even_significand_bits(carrier_uint u) noexcept {
+			static constexpr bool has_even_significand_bits(carrier_uint u)noexcept {
 				return u % 2 == 0;
 			}
 		};
@@ -592,12 +592,12 @@ else {
 				ieee754_binary32, ieee754_binary64>::type;
 
 			// Converts the floating-point type into the bit-carrier unsigned integer type.
-			static JKJ_CONSTEXPR20 carrier_uint float_to_carrier(Float x) noexcept {
+			static JKJ_CONSTEXPR20 carrier_uint float_to_carrier(Float x)noexcept {
 				return detail::bit_cast<carrier_uint>(x);
 			}
 
 			// Converts the bit-carrier unsigned integer type into the floating-point type.
-			static JKJ_CONSTEXPR20 Float carrier_to_float(carrier_uint x) noexcept {
+			static JKJ_CONSTEXPR20 Float carrier_to_float(carrier_uint x)noexcept {
 				return detail::bit_cast<Float>(x);
 			}
 		};
@@ -615,7 +615,7 @@ else {
 			carrier_uint u;
 
 			signed_significand_bits() = default;
-			constexpr explicit signed_significand_bits(carrier_uint bit_pattern) noexcept
+			constexpr explicit signed_significand_bits(carrier_uint bit_pattern)noexcept
 				: u{ bit_pattern } {
 			}
 
@@ -643,7 +643,7 @@ else {
 			carrier_uint u;
 
 			float_bits() = default;
-			constexpr explicit float_bits(carrier_uint bit_pattern) noexcept : u{ bit_pattern } {}
+			constexpr explicit float_bits(carrier_uint bit_pattern)noexcept : u{ bit_pattern } {}
 
 			// Extract exponent bits from a bit pattern.
 			// The result must be aligned to the LSB so that there is no additional zero paddings
@@ -665,7 +665,7 @@ else {
 			}
 
 			// Obtain the actual value of the binary exponent from the extracted exponent bits.
-			static constexpr exponent_int binary_exponent(exponent_int exponent_bits) noexcept {
+			static constexpr exponent_int binary_exponent(exponent_int exponent_bits)noexcept {
 				return format_traits::binary_exponent(exponent_bits);
 			}
 			constexpr exponent_int binary_exponent() const noexcept {
@@ -675,7 +675,7 @@ else {
 			// Obtain the actual value of the binary exponent from the extracted significand bits
 			// and exponent bits.
 			static constexpr carrier_uint binary_significand(carrier_uint significand_bits,
-				exponent_int exponent_bits) noexcept {
+				exponent_int exponent_bits)noexcept {
 				return format_traits::binary_significand(significand_bits, exponent_bits);
 			}
 			constexpr carrier_uint binary_significand() const noexcept {
@@ -700,7 +700,7 @@ else {
 			class ConversionTraits = default_float_bit_carrier_conversion_traits<Float>,
 			class FormatTraits = ieee754_binary_traits<typename ConversionTraits::format,
 			typename ConversionTraits::carrier_uint>>
-			JKJ_CONSTEXPR20 float_bits<FormatTraits> make_float_bits(Float x) noexcept {
+			JKJ_CONSTEXPR20 float_bits<FormatTraits> make_float_bits(Float x)noexcept {
 			return float_bits<FormatTraits>(ConversionTraits::float_to_carrier(x));
 		}
 
@@ -713,7 +713,7 @@ else {
 				// Most compilers should be able to optimize this into the ROR instruction.
 				// n is assumed to be at most of bit_width bits.
 				template <stdr::size_t bit_width, class UInt>
-				JKJ_CONSTEXPR14 UInt rotr(UInt n, unsigned int r) noexcept {
+				JKJ_CONSTEXPR14 UInt rotr(UInt n, unsigned int r)noexcept {
 					static_assert(bit_width > 0, "jkj::dragonbox: rotation bit-width must be positive");
 					static_assert(bit_width <= value_bits<UInt>::value,
 						"jkj::dragonbox: rotation bit-width is too large");
@@ -749,7 +749,7 @@ else {
 					stdr::uint_least64_t high_;
 					stdr::uint_least64_t low_;
 
-					constexpr uint128(stdr::uint_least64_t high, stdr::uint_least64_t low) noexcept
+					constexpr uint128(stdr::uint_least64_t high, stdr::uint_least64_t low)noexcept
 						: high_{ high }, low_{ low } {
 					}
 
@@ -842,7 +842,7 @@ else {
 					stdr::uint_least32_t high32_;
 
 					constexpr uint32_64(stdr::uint_least32_t high32,
-						stdr::uint_least64_t low64) noexcept
+						stdr::uint_least64_t low64)noexcept
 						: low64_{ low64 }, high32_{ high32 } {
 					}
 
@@ -855,7 +855,7 @@ else {
 					stdr::uint_least32_t low32_;
 
 					constexpr uint64_32(stdr::uint_least64_t high64,
-						stdr::uint_least32_t low32) noexcept
+						stdr::uint_least32_t low32)noexcept
 						: high64_{ high64 }, low32_{ low32 } {
 					}
 
@@ -864,7 +864,7 @@ else {
 				};
 
 				inline JKJ_CONSTEXPR20 stdr::uint_least64_t umul64(stdr::uint_least32_t x,
-					stdr::uint_least32_t y) noexcept {
+					stdr::uint_least32_t y)noexcept {
 #if defined(_MSC_VER) && defined(_M_IX86)
 					JKJ_IF_NOT_CONSTEVAL{ return __emulu(x, y); }
 #endif
@@ -873,7 +873,7 @@ else {
 
 				// Get 128-bit result of multiplication of two 64-bit unsigned integers.
 				JKJ_SAFEBUFFERS inline JKJ_CONSTEXPR20 uint128
-					umul128(stdr::uint_least64_t x, stdr::uint_least64_t y) noexcept {
+					umul128(stdr::uint_least64_t x, stdr::uint_least64_t y)noexcept {
 					auto const generic_impl = [=]() -> uint128 {
 						auto const a = stdr::uint_least32_t(x >> 32);
 						auto const b = stdr::uint_least32_t(x);
@@ -919,7 +919,7 @@ else {
 				// Get high half of the 128-bit result of multiplication of two 64-bit unsigned
 				// integers.
 				JKJ_SAFEBUFFERS inline JKJ_CONSTEXPR20 stdr::uint_least64_t
-					umul128_upper64(stdr::uint_least64_t x, stdr::uint_least64_t y) noexcept {
+					umul128_upper64(stdr::uint_least64_t x, stdr::uint_least64_t y)noexcept {
 					auto const generic_impl = [=]() -> stdr::uint_least64_t {
 						auto const a = stdr::uint_least32_t(x >> 32);
 						auto const b = stdr::uint_least32_t(x);
@@ -964,7 +964,7 @@ else {
 				// Get upper 128-bits of multiplication of a 64-bit unsigned integer and a 128-bit
 				// unsigned integer.
 				JKJ_SAFEBUFFERS inline JKJ_CONSTEXPR20 uint128 umul192_upper128(stdr::uint_least64_t x,
-					uint128 y) noexcept {
+					uint128 y)noexcept {
 					auto r = umul128(x, y.high());
 					r += umul128_upper64(x, y.low());
 					return r;
@@ -978,7 +978,7 @@ else {
 #else
 					uint64_32
 #endif
-					umul96(stdr::uint_fast32_t x, stdr::uint_least64_t y) noexcept {
+					umul96(stdr::uint_fast32_t x, stdr::uint_least64_t y)noexcept {
 #if defined(__SIZEOF_INT128__) || (defined(_MSC_VER) && defined(_M_X64))
 					auto const r128 = umul128(stdr::uint_least64_t(x), y);
 
@@ -1010,7 +1010,7 @@ else {
 				// Get upper 64-bits of multiplication of a 32-bit unsigned integer and a 64-bit
 				// unsigned integer.
 				inline JKJ_CONSTEXPR20 stdr::uint_least64_t
-					umul96_upper64(stdr::uint_least32_t x, stdr::uint_least64_t y) noexcept {
+					umul96_upper64(stdr::uint_least32_t x, stdr::uint_least64_t y)noexcept {
 #if defined(__SIZEOF_INT128__) || (defined(_MSC_VER) && defined(_M_X64))
 					return umul128_upper64(stdr::uint_least64_t(x) << 32, y);
 #else
@@ -1027,7 +1027,7 @@ else {
 				// Get lower 128-bits of multiplication of a 64-bit unsigned integer and a 128-bit
 				// unsigned integer.
 				JKJ_SAFEBUFFERS inline JKJ_CONSTEXPR20 uint128 umul192_lower128(stdr::uint_least64_t x,
-					uint128 y) noexcept {
+					uint128 y)noexcept {
 					auto const high = x * y.high();
 					auto const high_low = umul128(x, y.low());
 					return { (high + high_low.high()) & UINT64_C(0xffffffffffffffff), high_low.low() };
@@ -1036,7 +1036,7 @@ else {
 				// Get lower 64-bits of multiplication of a 32-bit unsigned integer and a 64-bit
 				// unsigned integer.
 				constexpr stdr::uint_least64_t umul96_lower64(stdr::uint_least32_t x,
-					stdr::uint_least64_t y) noexcept {
+					stdr::uint_least64_t y)noexcept {
 					return (x * y) & UINT64_C(0xffffffffffffffff);
 				}
 			}
@@ -1046,7 +1046,7 @@ else {
 			////////////////////////////////////////////////////////////////////////////////////////
 
 			template <int k, class Int>
-			constexpr Int compute_power(Int a) noexcept {
+			constexpr Int compute_power(Int a)noexcept {
 				static_assert(k >= 0, "");
 #if JKJ_HAS_CONSTEXPR14
 				Int p = 1;
@@ -1062,7 +1062,7 @@ else {
 			}
 
 			template <int a, class UInt>
-			constexpr int count_factors(UInt n) noexcept {
+			constexpr int count_factors(UInt n)noexcept {
 				static_assert(a > 1, "");
 #if JKJ_HAS_CONSTEXPR14
 				int c = 0;
@@ -1088,7 +1088,7 @@ else {
 				// Only for constexpr computation.
 				// Returns -1 when n = 0.
 				template <class UInt>
-				constexpr int floor_log2(UInt n) noexcept {
+				constexpr int floor_log2(UInt n)noexcept {
 #if JKJ_HAS_CONSTEXPR14
 					int count = -1;
 					while (n != 0) {
@@ -1117,7 +1117,7 @@ else {
 					stdr::int_least32_t max_exponent, stdr::size_t current_tier,
 					stdr::int_least32_t supported_min_exponent = Info<current_tier>::min_exponent,
 					stdr::int_least32_t supported_max_exponent = Info<current_tier>::max_exponent>
-				constexpr bool is_in_range(int) noexcept {
+				constexpr bool is_in_range(int)noexcept {
 					return min_exponent >= supported_min_exponent &&
 						max_exponent <= supported_max_exponent;
 				}
@@ -1126,7 +1126,7 @@ else {
 				// the requested range.
 				template <template <stdr::size_t> class Info, stdr::int_least32_t min_exponent,
 					stdr::int_least32_t max_exponent, stdr::size_t current_tier>
-				constexpr bool is_in_range(...) noexcept {
+				constexpr bool is_in_range(...)noexcept {
 					// Supposed to be always false, but formally dependent on the template parameters.
 					static_assert(min_exponent > max_exponent,
 						"jkj::dragonbox: exponent range is too wide");
@@ -1147,7 +1147,7 @@ else {
 					using info = Info<current_tier>;
 					using default_return_type = typename info::default_return_type;
 					template <class ReturnType, class Int>
-					static constexpr ReturnType compute(Int e) noexcept {
+					static constexpr ReturnType compute(Int e)noexcept {
 #if JKJ_HAS_CONSTEXPR14
 						ASSERT(min_exponent <= e && e <= max_exponent);
 #endif
@@ -1168,7 +1168,7 @@ else {
 					using next_tier = compute_impl<Info, min_exponent, max_exponent, current_tier + 1>;
 					using default_return_type = typename next_tier::default_return_type;
 					template <class ReturnType, class Int>
-					static constexpr ReturnType compute(Int e) noexcept {
+					static constexpr ReturnType compute(Int e)noexcept {
 						return next_tier::template compute<ReturnType>(e);
 					}
 				};
@@ -1210,7 +1210,7 @@ else {
 					class ReturnType = typename compute_impl<floor_log10_pow2_info, min_exponent,
 					max_exponent>::default_return_type,
 					class Int>
-				constexpr ReturnType floor_log10_pow2(Int e) noexcept {
+				constexpr ReturnType floor_log10_pow2(Int e)noexcept {
 					return compute_impl<floor_log10_pow2_info, min_exponent,
 						max_exponent>::template compute<ReturnType>(e);
 				}
@@ -1251,7 +1251,7 @@ else {
 					class ReturnType = typename compute_impl<floor_log2_pow10_info, min_exponent,
 					max_exponent>::default_return_type,
 					class Int>
-				constexpr ReturnType floor_log2_pow10(Int e) noexcept {
+				constexpr ReturnType floor_log2_pow10(Int e)noexcept {
 					return compute_impl<floor_log2_pow10_info, min_exponent,
 						max_exponent>::template compute<ReturnType>(e);
 				}
@@ -1294,7 +1294,7 @@ else {
 					typename compute_impl<floor_log10_pow2_minus_log10_4_over_3_info,
 					min_exponent, max_exponent>::default_return_type,
 					class Int>
-				constexpr ReturnType floor_log10_pow2_minus_log10_4_over_3(Int e) noexcept {
+				constexpr ReturnType floor_log10_pow2_minus_log10_4_over_3(Int e)noexcept {
 					return compute_impl<floor_log10_pow2_minus_log10_4_over_3_info, min_exponent,
 						max_exponent>::template compute<ReturnType>(e);
 				}
@@ -1326,7 +1326,7 @@ else {
 					class ReturnType = typename compute_impl<floor_log2_pow5_info, min_exponent,
 					max_exponent>::default_return_type,
 					class Int>
-				constexpr ReturnType floor_log2_pow5(Int e) noexcept {
+				constexpr ReturnType floor_log2_pow5(Int e)noexcept {
 					return compute_impl<floor_log2_pow5_info, min_exponent,
 						max_exponent>::template compute<ReturnType>(e);
 				}
@@ -1347,7 +1347,7 @@ else {
 					class ReturnType = typename compute_impl<floor_log5_pow2_info, min_exponent,
 					max_exponent>::default_return_type,
 					class Int>
-				constexpr ReturnType floor_log5_pow2(Int e) noexcept {
+				constexpr ReturnType floor_log5_pow2(Int e)noexcept {
 					return compute_impl<floor_log5_pow2_info, min_exponent,
 						max_exponent>::template compute<ReturnType>(e);
 				}
@@ -1369,7 +1369,7 @@ else {
 					typename compute_impl<floor_log5_pow2_minus_log5_3_info, min_exponent,
 					max_exponent>::default_return_type,
 					class Int>
-				constexpr ReturnType floor_log5_pow2_minus_log5_3(Int e) noexcept {
+				constexpr ReturnType floor_log5_pow2_minus_log5_3(Int e)noexcept {
 					return compute_impl<floor_log5_pow2_minus_log5_3_info, min_exponent,
 						max_exponent>::template compute<ReturnType>(e);
 				}
@@ -1418,7 +1418,7 @@ else {
 				};
 
 				template <int N, class UInt>
-				JKJ_CONSTEXPR14 bool check_divisibility_and_divide_by_pow10(UInt& n) noexcept {
+				JKJ_CONSTEXPR14 bool check_divisibility_and_divide_by_pow10(UInt& n)noexcept {
 					// Make sure the computation for max_n does not overflow.
 					static_assert(N + 1 <= log::floor_log10_pow2(int(value_bits<UInt>::value)), "");
 					ASSERT(n <= compute_power<N + 1>(UInt(10)));
@@ -1438,7 +1438,7 @@ else {
 				// Compute floor(n / 10^N) for small n and N.
 				// Precondition: n <= 10^(N+1)
 				template <int N, class UInt>
-				JKJ_CONSTEXPR14 UInt small_division_by_pow10(UInt n) noexcept {
+				JKJ_CONSTEXPR14 UInt small_division_by_pow10(UInt n)noexcept {
 					// Make sure the computation for max_n does not overflow.
 					static_assert(N + 1 <= log::floor_log10_pow2(int(value_bits<UInt>::value)), "");
 					ASSERT(n <= compute_power<N + 1>(UInt(10)));
@@ -1450,7 +1450,7 @@ else {
 				// Compute floor(n / 10^N) for small N.
 				// Precondition: n <= n_max
 				template <int N, class UInt, UInt n_max>
-				JKJ_CONSTEXPR20 UInt divide_by_pow10(UInt n) noexcept {
+				JKJ_CONSTEXPR20 UInt divide_by_pow10(UInt n)noexcept {
 					static_assert(N >= 0, "");
 
 					// Specialize for 32-bit division by 10.
@@ -1536,14 +1536,14 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 		template <class SignificandType, class ExponentType>
 		constexpr signed_decimal_fp<SignificandType, ExponentType, false>
 			add_sign_to_unsigned_decimal_fp(
-				bool is_negative, unsigned_decimal_fp<SignificandType, ExponentType, false> r) noexcept {
+				bool is_negative, unsigned_decimal_fp<SignificandType, ExponentType, false> r)noexcept {
 			return { r.significand, r.exponent, is_negative };
 		}
 
 		template <class SignificandType, class ExponentType>
 		constexpr signed_decimal_fp<SignificandType, ExponentType, true>
 			add_sign_to_unsigned_decimal_fp(
-				bool is_negative, unsigned_decimal_fp<SignificandType, ExponentType, true> r) noexcept {
+				bool is_negative, unsigned_decimal_fp<SignificandType, ExponentType, true> r)noexcept {
 			return { r.significand, r.exponent, r.may_have_trailing_zeros, is_negative };
 		}
 
@@ -2271,7 +2271,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			static constexpr int max_k = cache_holder<FloatFormat>::max_k;
 
 			template <class ShiftAmountType, class DecimalExponentType>
-			static JKJ_CONSTEXPR20 cache_entry_type get_cache(DecimalExponentType k) noexcept {
+			static JKJ_CONSTEXPR20 cache_entry_type get_cache(DecimalExponentType k)noexcept {
 				return detail::read_static_data(cache_holder<FloatFormat>::cache.data() + k - min_k);
 			}
 		};
@@ -2325,7 +2325,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 #endif
 
 			template <class ShiftAmountType, class DecimalExponentType>
-			static JKJ_CONSTEXPR20 cache_entry_type get_cache(DecimalExponentType k) noexcept {
+			static JKJ_CONSTEXPR20 cache_entry_type get_cache(DecimalExponentType k)noexcept {
 				// Compute the base index.
 				// Supposed to compute (k - min_k) / compression_ratio.
 				// Parentheses around min/max are to prevent macro expansions (e.g. in Windows.h).
@@ -2440,7 +2440,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 #endif
 
 			template <class ShiftAmountType, class DecimalExponentType>
-			static JKJ_CONSTEXPR20 cache_entry_type get_cache(DecimalExponentType k) noexcept {
+			static JKJ_CONSTEXPR20 cache_entry_type get_cache(DecimalExponentType k)noexcept {
 				// Compute the base index.
 				// Supposed to compute (k - min_k) / compression_ratio.
 				// Parentheses around min/max are to prevent macro expansions (e.g. in Windows.h).
@@ -2562,7 +2562,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					static constexpr decimal_fp<DecimalSignificand, DecimalExponentType, false, false>
 						handle_sign(
 							SignedSignificandBits,
-							decimal_fp<DecimalSignificand, DecimalExponentType, false, false> r) noexcept {
+							decimal_fp<DecimalSignificand, DecimalExponentType, false, false> r)noexcept {
 						return { r.significand, r.exponent };
 					}
 					template <class SignedSignificandBits, class DecimalSignificand,
@@ -2570,13 +2570,13 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					static constexpr decimal_fp<DecimalSignificand, DecimalExponentType, false, true>
 						handle_sign(
 							SignedSignificandBits,
-							decimal_fp<DecimalSignificand, DecimalExponentType, false, true> r) noexcept {
+							decimal_fp<DecimalSignificand, DecimalExponentType, false, true> r)noexcept {
 						return { r.significand, r.exponent, r.may_have_trailing_zeros };
 					}
 #else
 					template <class SignedSignificandBits, class UnsignedDecimalFp>
 					static constexpr UnsignedDecimalFp handle_sign(SignedSignificandBits,
-						UnsignedDecimalFp r) noexcept {
+						UnsignedDecimalFp r)noexcept {
 						return r;
 					}
 #endif
@@ -2588,7 +2588,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 
 					template <class SignedSignificandBits, class UnsignedDecimalFp>
 					static constexpr detail::unsigned_decimal_fp_to_signed_t<UnsignedDecimalFp>
-						handle_sign(SignedSignificandBits s, UnsignedDecimalFp r) noexcept {
+						handle_sign(SignedSignificandBits s, UnsignedDecimalFp r)noexcept {
 						return add_sign_to_unsigned_decimal_fp(s.is_negative(), r);
 					}
 				} return_sign = {};
@@ -2602,14 +2602,14 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class Format, class DecimalSignificand, class DecimalExponentType>
 					static constexpr unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, false>
 						on_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						return { significand, exponent };
 					}
 
 					template <class Format, class DecimalSignificand, class DecimalExponentType>
 					static constexpr unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, false>
 						no_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						return { significand, exponent };
 					}
 				} ignore = {};
@@ -2622,7 +2622,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					JKJ_FORCEINLINE static JKJ_CONSTEXPR14
 						unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, false>
 						on_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						remove_trailing_zeros_traits<
 							remove_t, Format, DecimalSignificand,
 							DecimalExponentType>::remove_trailing_zeros(significand, exponent);
@@ -2632,7 +2632,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class Format, class DecimalSignificand, class DecimalExponentType>
 					static constexpr unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, false>
 						no_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						return { significand, exponent };
 					}
 				} remove = {};
@@ -2645,7 +2645,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					JKJ_FORCEINLINE static JKJ_CONSTEXPR14
 						unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, false>
 						on_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						remove_trailing_zeros_traits<
 							remove_compact_t, Format, DecimalSignificand,
 							DecimalExponentType>::remove_trailing_zeros(significand, exponent);
@@ -2655,7 +2655,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class Format, class DecimalSignificand, class DecimalExponentType>
 					static constexpr unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, false>
 						no_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						return { significand, exponent };
 					}
 				} remove_compact = {};
@@ -2667,14 +2667,14 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class Format, class DecimalSignificand, class DecimalExponentType>
 					static constexpr unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, true>
 						on_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						return { significand, exponent, true };
 					}
 
 					template <class Format, class DecimalSignificand, class DecimalExponentType>
 					static constexpr unsigned_decimal_fp<DecimalSignificand, DecimalExponentType, true>
 						no_trailing_zeros(DecimalSignificand significand,
-							DecimalExponentType exponent) noexcept {
+							DecimalExponentType exponent)noexcept {
 						return { significand, exponent, false };
 					}
 				} report = {};
@@ -2700,23 +2700,23 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					};
 					struct closed {
 						static constexpr bool is_symmetric = true;
-						static constexpr bool include_left_endpoint() noexcept { return true; }
-						static constexpr bool include_right_endpoint() noexcept { return true; }
+						static constexpr bool include_left_endpoint()noexcept { return true; }
+						static constexpr bool include_right_endpoint()noexcept { return true; }
 					};
 					struct open {
 						static constexpr bool is_symmetric = true;
-						static constexpr bool include_left_endpoint() noexcept { return false; }
-						static constexpr bool include_right_endpoint() noexcept { return false; }
+						static constexpr bool include_left_endpoint()noexcept { return false; }
+						static constexpr bool include_right_endpoint()noexcept { return false; }
 					};
 					struct left_closed_right_open {
 						static constexpr bool is_symmetric = false;
-						static constexpr bool include_left_endpoint() noexcept { return true; }
-						static constexpr bool include_right_endpoint() noexcept { return false; }
+						static constexpr bool include_left_endpoint()noexcept { return true; }
+						static constexpr bool include_right_endpoint()noexcept { return false; }
 					};
 					struct right_closed_left_open {
 						static constexpr bool is_symmetric = false;
-						static constexpr bool include_left_endpoint() noexcept { return false; }
-						static constexpr bool include_right_endpoint() noexcept { return true; }
+						static constexpr bool include_left_endpoint()noexcept { return false; }
+						static constexpr bool include_right_endpoint()noexcept { return true; }
 					};
 				}
 
@@ -2728,19 +2728,19 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						dragonbox::detail::declval<nearest_to_even_t>(), Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(nearest_to_even_t{}, args...);
 					}
 
 					template <class SignedSignificandBits>
 					static constexpr interval_type::symmetric_boundary
-						normal_interval(SignedSignificandBits s) noexcept {
+						normal_interval(SignedSignificandBits s)noexcept {
 						return { s.has_even_significand_bits() };
 					}
 
 					template <class SignedSignificandBits>
 					static constexpr interval_type::closed
-						shorter_interval(SignedSignificandBits) noexcept {
+						shorter_interval(SignedSignificandBits)noexcept {
 						return {};
 					}
 				} nearest_to_even = {};
@@ -2753,18 +2753,18 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						dragonbox::detail::declval<nearest_to_odd_t>(), Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(nearest_to_odd_t{}, args...);
 					}
 
 					template <class SignedSignificandBits>
 					static constexpr interval_type::symmetric_boundary
-						normal_interval(SignedSignificandBits s) noexcept {
+						normal_interval(SignedSignificandBits s)noexcept {
 						return { !s.has_even_significand_bits() };
 					}
 					template <class SignedSignificandBits>
 					static constexpr interval_type::open
-						shorter_interval(SignedSignificandBits) noexcept {
+						shorter_interval(SignedSignificandBits)noexcept {
 						return {};
 					}
 				} nearest_to_odd = {};
@@ -2777,18 +2777,18 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						dragonbox::detail::declval<nearest_toward_plus_infinity_t>(), Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(nearest_toward_plus_infinity_t{}, args...);
 					}
 
 					template <class SignedSignificandBits>
 					static constexpr interval_type::asymmetric_boundary
-						normal_interval(SignedSignificandBits s) noexcept {
+						normal_interval(SignedSignificandBits s)noexcept {
 						return { !s.is_negative() };
 					}
 					template <class SignedSignificandBits>
 					static constexpr interval_type::asymmetric_boundary
-						shorter_interval(SignedSignificandBits s) noexcept {
+						shorter_interval(SignedSignificandBits s)noexcept {
 						return { !s.is_negative() };
 					}
 				} nearest_toward_plus_infinity = {};
@@ -2801,18 +2801,18 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						dragonbox::detail::declval<nearest_toward_minus_infinity_t>(), Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(nearest_toward_minus_infinity_t{}, args...);
 					}
 
 					template <class SignedSignificandBits>
 					static constexpr interval_type::asymmetric_boundary
-						normal_interval(SignedSignificandBits s) noexcept {
+						normal_interval(SignedSignificandBits s)noexcept {
 						return { s.is_negative() };
 					}
 					template <class SignedSignificandBits>
 					static constexpr interval_type::asymmetric_boundary
-						shorter_interval(SignedSignificandBits s) noexcept {
+						shorter_interval(SignedSignificandBits s)noexcept {
 						return { s.is_negative() };
 					}
 				} nearest_toward_minus_infinity = {};
@@ -2825,18 +2825,18 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						dragonbox::detail::declval<nearest_toward_zero_t>(), Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(nearest_toward_zero_t{}, args...);
 					}
 
 					template <class SignedSignificandBits>
 					static constexpr interval_type::right_closed_left_open
-						normal_interval(SignedSignificandBits) noexcept {
+						normal_interval(SignedSignificandBits)noexcept {
 						return {};
 					}
 					template <class SignedSignificandBits>
 					static constexpr interval_type::right_closed_left_open
-						shorter_interval(SignedSignificandBits) noexcept {
+						shorter_interval(SignedSignificandBits)noexcept {
 						return {};
 					}
 				} nearest_toward_zero = {};
@@ -2849,18 +2849,18 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						dragonbox::detail::declval<nearest_away_from_zero_t>(), Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(nearest_away_from_zero_t{}, args...);
 					}
 
 					template <class SignedSignificandBits>
 					static constexpr interval_type::left_closed_right_open
-						normal_interval(SignedSignificandBits) noexcept {
+						normal_interval(SignedSignificandBits)noexcept {
 						return {};
 					}
 					template <class SignedSignificandBits>
 					static constexpr interval_type::left_closed_right_open
-						shorter_interval(SignedSignificandBits) noexcept {
+						shorter_interval(SignedSignificandBits)noexcept {
 						return {};
 					}
 				} nearest_away_from_zero = {};
@@ -2872,12 +2872,12 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 
 						template <class SignedSignificandBits>
 						static constexpr interval_type::closed
-							normal_interval(SignedSignificandBits) noexcept {
+							normal_interval(SignedSignificandBits)noexcept {
 							return {};
 						}
 						template <class SignedSignificandBits>
 						static constexpr interval_type::closed
-							shorter_interval(SignedSignificandBits) noexcept {
+							shorter_interval(SignedSignificandBits)noexcept {
 							return {};
 						}
 					};
@@ -2887,12 +2887,12 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 
 						template <class SignedSignificandBits>
 						static constexpr interval_type::open
-							normal_interval(SignedSignificandBits) noexcept {
+							normal_interval(SignedSignificandBits)noexcept {
 							return {};
 						}
 						template <class SignedSignificandBits>
 						static constexpr interval_type::open
-							shorter_interval(SignedSignificandBits) noexcept {
+							shorter_interval(SignedSignificandBits)noexcept {
 							return {};
 						}
 					};
@@ -2904,7 +2904,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						detail::nearest_always_closed_t{}, Args{}...))
-						delegate(SignedSignificandBits s, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits s, Func f, Args... args)noexcept {
 						return s.has_even_significand_bits()
 							? f(detail::nearest_always_closed_t{}, args...)
 							: f(detail::nearest_always_open_t{}, args...);
@@ -2917,7 +2917,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						detail::nearest_always_closed_t{}, Args{}...))
-						delegate(SignedSignificandBits s, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits s, Func f, Args... args)noexcept {
 						return s.has_even_significand_bits()
 							? f(detail::nearest_always_open_t{}, args...)
 							: f(detail::nearest_always_closed_t{}, args...);
@@ -2932,7 +2932,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					JKJ_FORCEINLINE
 						JKJ_SAFEBUFFERS static constexpr decltype(Func{}(nearest_toward_zero,
 							Args{}...))
-						delegate(SignedSignificandBits s, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits s, Func f, Args... args)noexcept {
 						return s.is_negative() ? f(nearest_toward_zero, args...)
 							: f(nearest_away_from_zero, args...);
 					}
@@ -2946,7 +2946,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					JKJ_FORCEINLINE
 						JKJ_SAFEBUFFERS static constexpr decltype(Func{}(nearest_toward_zero,
 							Args{}...))
-						delegate(SignedSignificandBits s, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits s, Func f, Args... args)noexcept {
 						return s.is_negative() ? f(nearest_away_from_zero, args...)
 							: f(nearest_toward_zero, args...);
 					}
@@ -2967,7 +2967,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						detail::left_closed_directed_t{}, Args{}...))
-						delegate(SignedSignificandBits s, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits s, Func f, Args... args)noexcept {
 						return s.is_negative() ? f(detail::left_closed_directed_t{}, args...)
 							: f(detail::right_closed_directed_t{}, args...);
 					}
@@ -2979,7 +2979,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						detail::left_closed_directed_t{}, Args{}...))
-						delegate(SignedSignificandBits s, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits s, Func f, Args... args)noexcept {
 						return s.is_negative() ? f(detail::right_closed_directed_t{}, args...)
 							: f(detail::left_closed_directed_t{}, args...);
 					}
@@ -2991,7 +2991,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						detail::left_closed_directed_t{}, Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(detail::left_closed_directed_t{}, args...);
 					}
 				} toward_zero = {};
@@ -3002,7 +3002,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					template <class SignedSignificandBits, class Func, class... Args>
 					JKJ_FORCEINLINE JKJ_SAFEBUFFERS static constexpr decltype(Func{}(
 						detail::right_closed_directed_t{}, Args{}...))
-						delegate(SignedSignificandBits, Func f, Args... args) noexcept {
+						delegate(SignedSignificandBits, Func f, Args... args)noexcept {
 						return f(detail::right_closed_directed_t{}, args...);
 					}
 				} away_from_zero = {};
@@ -3020,7 +3020,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					static constexpr auto tag = tag_t::do_not_care;
 
 					template <class CarrierUInt>
-					static constexpr bool prefer_round_down(CarrierUInt) noexcept {
+					static constexpr bool prefer_round_down(CarrierUInt)noexcept {
 						return false;
 					}
 				} do_not_care = {};
@@ -3030,7 +3030,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					static constexpr auto tag = tag_t::to_even;
 
 					template <class CarrierUInt>
-					static constexpr bool prefer_round_down(CarrierUInt significand) noexcept {
+					static constexpr bool prefer_round_down(CarrierUInt significand)noexcept {
 						return significand % 2 != 0;
 					}
 				} to_even = {};
@@ -3040,7 +3040,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					static constexpr auto tag = tag_t::to_odd;
 
 					template <class CarrierUInt>
-					static constexpr bool prefer_round_down(CarrierUInt significand) noexcept {
+					static constexpr bool prefer_round_down(CarrierUInt significand)noexcept {
 						return significand % 2 == 0;
 					}
 				} to_odd = {};
@@ -3050,7 +3050,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					static constexpr auto tag = tag_t::away_from_zero;
 
 					template <class CarrierUInt>
-					static constexpr bool prefer_round_down(CarrierUInt) noexcept {
+					static constexpr bool prefer_round_down(CarrierUInt)noexcept {
 						return false;
 					}
 				} away_from_zero = {};
@@ -3060,7 +3060,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					static constexpr auto tag = tag_t::toward_zero;
 
 					template <class CarrierUInt>
-					static constexpr bool prefer_round_down(CarrierUInt) noexcept {
+					static constexpr bool prefer_round_down(CarrierUInt)noexcept {
 						return true;
 					}
 				} toward_zero = {};
@@ -3074,7 +3074,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 
 					template <class FloatFormat, class ShiftAmountType, class DecimalExponentType>
 					static JKJ_CONSTEXPR20 typename cache_holder_type<FloatFormat>::cache_entry_type
-						get_cache(DecimalExponentType k) noexcept {
+						get_cache(DecimalExponentType k)noexcept {
 						ASSERT(k >= cache_holder_type<FloatFormat>::min_k &&
 							k <= cache_holder_type<FloatFormat>::max_k);
 
@@ -3091,7 +3091,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 
 					template <class FloatFormat, class ShiftAmountType, class DecimalExponentType>
 					static JKJ_CONSTEXPR20 typename cache_holder<FloatFormat>::cache_entry_type
-						get_cache(DecimalExponentType k) noexcept {
+						get_cache(DecimalExponentType k)noexcept {
 						ASSERT(k >= cache_holder<FloatFormat>::min_k &&
 							k <= cache_holder<FloatFormat>::max_k);
 
@@ -3197,7 +3197,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			detail::stdr::uint_least32_t, DecimalExponentType> {
 			JKJ_FORCEINLINE static JKJ_CONSTEXPR14 void
 				remove_trailing_zeros(detail::stdr::uint_least32_t& significand,
-					DecimalExponentType& exponent) noexcept {
+					DecimalExponentType& exponent)noexcept {
 				// See https://github.com/jk-jeon/rtz_benchmark.
 				// The idea of branchless search below is by reddit users r/pigeon768 and
 				// r/TheoreticalDumbass.
@@ -3230,7 +3230,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			detail::stdr::uint_least64_t, DecimalExponentType> {
 			JKJ_FORCEINLINE static JKJ_CONSTEXPR14 void
 				remove_trailing_zeros(detail::stdr::uint_least64_t& significand,
-					DecimalExponentType& exponent) noexcept {
+					DecimalExponentType& exponent)noexcept {
 				// See https://github.com/jk-jeon/rtz_benchmark.
 				// The idea of branchless search below is by reddit users r/pigeon768 and
 				// r/TheoreticalDumbass.
@@ -3269,7 +3269,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			detail::stdr::uint_least32_t, DecimalExponentType> {
 			JKJ_FORCEINLINE static JKJ_CONSTEXPR14 void
 				remove_trailing_zeros(detail::stdr::uint_least32_t& significand,
-					DecimalExponentType& exponent) noexcept {
+					DecimalExponentType& exponent)noexcept {
 				// See https://github.com/jk-jeon/rtz_benchmark.
 				while (true) {
 					auto const r = detail::stdr::uint_least32_t(significand * UINT32_C(1288490189));
@@ -3289,7 +3289,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			detail::stdr::uint_least64_t, DecimalExponentType> {
 			JKJ_FORCEINLINE static JKJ_CONSTEXPR14 void
 				remove_trailing_zeros(detail::stdr::uint_least64_t& significand,
-					DecimalExponentType& exponent) noexcept {
+					DecimalExponentType& exponent)noexcept {
 				// See https://github.com/jk-jeon/rtz_benchmark.
 				while (true) {
 					auto const r =
@@ -3313,20 +3313,20 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			ieee754_binary_traits<ieee754_binary32, detail::stdr::uint_least32_t>,
 			detail::stdr::uint_least64_t, 64> {
 			static JKJ_CONSTEXPR20 compute_mul_result
-				compute_mul(carrier_uint u, cache_entry_type const& cache) noexcept {
+				compute_mul(carrier_uint u, cache_entry_type const& cache)noexcept {
 				auto const r = detail::wuint::umul96_upper64(u, cache);
 				return { carrier_uint(r >> 32), carrier_uint(r) == 0 };
 			}
 
 			template <class ShiftAmountType>
 			static constexpr detail::stdr::uint_least64_t compute_delta(cache_entry_type const& cache,
-				ShiftAmountType beta) noexcept {
+				ShiftAmountType beta)noexcept {
 				return detail::stdr::uint_least64_t(cache >> ShiftAmountType(cache_bits - 1 - beta));
 			}
 
 			template <class ShiftAmountType>
 			static JKJ_CONSTEXPR20 compute_mul_parity_result compute_mul_parity(
-				carrier_uint two_f, cache_entry_type const& cache, ShiftAmountType beta) noexcept {
+				carrier_uint two_f, cache_entry_type const& cache, ShiftAmountType beta)noexcept {
 				ASSERT(beta >= 1);
 				ASSERT(beta <= 32);
 
@@ -3338,7 +3338,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			template <class ShiftAmountType>
 			static constexpr carrier_uint
 				compute_left_endpoint_for_shorter_interval_case(cache_entry_type const& cache,
-					ShiftAmountType beta) noexcept {
+					ShiftAmountType beta)noexcept {
 				return carrier_uint((cache - (cache >> (significand_bits + 2))) >>
 					ShiftAmountType(cache_bits - significand_bits - 1 - beta));
 			}
@@ -3346,7 +3346,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			template <class ShiftAmountType>
 			static constexpr carrier_uint
 				compute_right_endpoint_for_shorter_interval_case(cache_entry_type const& cache,
-					ShiftAmountType beta) noexcept {
+					ShiftAmountType beta)noexcept {
 				return carrier_uint((cache + (cache >> (significand_bits + 1))) >>
 					ShiftAmountType(cache_bits - significand_bits - 1 - beta));
 			}
@@ -3354,7 +3354,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			template <class ShiftAmountType>
 			static constexpr carrier_uint
 				compute_round_up_for_shorter_interval_case(cache_entry_type const& cache,
-					ShiftAmountType beta) noexcept {
+					ShiftAmountType beta)noexcept {
 				return (carrier_uint(cache >>
 					ShiftAmountType(cache_bits - significand_bits - 2 - beta)) +
 					1) /
@@ -3370,21 +3370,21 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			ieee754_binary_traits<ieee754_binary64, detail::stdr::uint_least64_t>,
 			detail::wuint::uint128, 128> {
 			static JKJ_CONSTEXPR20 compute_mul_result
-				compute_mul(carrier_uint u, cache_entry_type const& cache) noexcept {
+				compute_mul(carrier_uint u, cache_entry_type const& cache)noexcept {
 				auto const r = detail::wuint::umul192_upper128(u, cache);
 				return { r.high(), r.low() == 0 };
 			}
 
 			template <class ShiftAmountType>
 			static constexpr detail::stdr::uint_least64_t compute_delta(cache_entry_type const& cache,
-				ShiftAmountType beta) noexcept {
+				ShiftAmountType beta)noexcept {
 				return detail::stdr::uint_least64_t(cache.high() >>
 					ShiftAmountType(total_bits - 1 - beta));
 			}
 
 			template <class ShiftAmountType>
 			static JKJ_CONSTEXPR20 compute_mul_parity_result compute_mul_parity(
-				carrier_uint two_f, cache_entry_type const& cache, ShiftAmountType beta) noexcept {
+				carrier_uint two_f, cache_entry_type const& cache, ShiftAmountType beta)noexcept {
 				ASSERT(beta >= 1);
 				ASSERT(beta < 64);
 
@@ -3397,7 +3397,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			template <class ShiftAmountType>
 			static constexpr carrier_uint
 				compute_left_endpoint_for_shorter_interval_case(cache_entry_type const& cache,
-					ShiftAmountType beta) noexcept {
+					ShiftAmountType beta)noexcept {
 				return (cache.high() - (cache.high() >> (significand_bits + 2))) >>
 					ShiftAmountType(total_bits - significand_bits - 1 - beta);
 			}
@@ -3405,7 +3405,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			template <class ShiftAmountType>
 			static constexpr carrier_uint
 				compute_right_endpoint_for_shorter_interval_case(cache_entry_type const& cache,
-					ShiftAmountType beta) noexcept {
+					ShiftAmountType beta)noexcept {
 				return (cache.high() + (cache.high() >> (significand_bits + 1))) >>
 					ShiftAmountType(total_bits - significand_bits - 1 - beta);
 			}
@@ -3413,7 +3413,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 			template <class ShiftAmountType>
 			static constexpr carrier_uint
 				compute_round_up_for_shorter_interval_case(cache_entry_type const& cache,
-					ShiftAmountType beta) noexcept {
+					ShiftAmountType beta)noexcept {
 				return ((cache.high() >> ShiftAmountType(total_bits - significand_bits - 2 - beta)) +
 					1) /
 					2;
@@ -3444,8 +3444,8 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 					"");
 
 				// Trailing underscores are to avoid name clash with macros (e.g. Windows.h).
-				static constexpr int min_(int x, int y) noexcept { return x < y ? x : y; }
-				static constexpr int max_(int x, int y) noexcept { return x > y ? x : y; }
+				static constexpr int min_(int x, int y)noexcept { return x < y ? x : y; }
+				static constexpr int max_(int x, int y)noexcept { return x > y ? x : y; }
 
 				static constexpr int min_k =
 					min_(-log::floor_log10_pow2_minus_log10_4_over_3(max_exponent - significand_bits),
@@ -3502,7 +3502,7 @@ else JKJ_IF_CONSTEXPR(stdr::is_same<UInt, stdr::uint_least64_t>::value && N == 3
 				JKJ_SAFEBUFFERS static JKJ_CONSTEXPR20
 					return_type<SignPolicy, TrailingZeroPolicy, PreferredIntegerTypesPolicy>
 					compute_nearest(signed_significand_bits<FormatTraits> s,
-						exponent_int exponent_bits) noexcept {
+						exponent_int exponent_bits)noexcept {
 					using cache_holder_type = typename CachePolicy::template cache_holder_type<format>;
 					static_assert(
 						min_k >= cache_holder_type::min_k && max_k <= cache_holder_type::max_k, "");
@@ -3807,7 +3807,7 @@ else {
 				JKJ_FORCEINLINE JKJ_SAFEBUFFERS static JKJ_CONSTEXPR20
 					return_type<SignPolicy, TrailingZeroPolicy, PreferredIntegerTypesPolicy>
 					compute_left_closed_directed(signed_significand_bits<FormatTraits> s,
-						exponent_int exponent_bits) noexcept {
+						exponent_int exponent_bits)noexcept {
 					using cache_holder_type = typename CachePolicy::template cache_holder_type<format>;
 					static_assert(
 						min_k >= cache_holder_type::min_k && max_k <= cache_holder_type::max_k, "");
@@ -3947,7 +3947,7 @@ else {
 				JKJ_FORCEINLINE JKJ_SAFEBUFFERS static JKJ_CONSTEXPR20
 					return_type<SignPolicy, TrailingZeroPolicy, PreferredIntegerTypesPolicy>
 					compute_right_closed_directed(signed_significand_bits<FormatTraits> s,
-						exponent_int exponent_bits) noexcept {
+						exponent_int exponent_bits)noexcept {
 					using cache_holder_type = typename CachePolicy::template cache_holder_type<format>;
 					static_assert(
 						min_k >= cache_holder_type::min_k && max_k <= cache_holder_type::max_k, "");
@@ -4051,13 +4051,13 @@ else {
 				}
 
 				static constexpr bool
-					is_right_endpoint_integer_shorter_interval(exponent_int binary_exponent) noexcept {
+					is_right_endpoint_integer_shorter_interval(exponent_int binary_exponent)noexcept {
 					return binary_exponent >= case_shorter_interval_right_endpoint_lower_threshold &&
 						binary_exponent <= case_shorter_interval_right_endpoint_upper_threshold;
 				}
 
 				static constexpr bool
-					is_left_endpoint_integer_shorter_interval(exponent_int binary_exponent) noexcept {
+					is_left_endpoint_integer_shorter_interval(exponent_int binary_exponent)noexcept {
 					return binary_exponent >= case_shorter_interval_left_endpoint_lower_threshold &&
 						binary_exponent <= case_shorter_interval_left_endpoint_upper_threshold;
 				}
@@ -4150,14 +4150,14 @@ else {
 
 			// Check if a given policy belongs to one of the kinds specified by the library.
 			template <class Policy>
-			constexpr bool check_policy_validity(dummy<Policy>, detector_default_pair_list<>) noexcept {
+			constexpr bool check_policy_validity(dummy<Policy>, detector_default_pair_list<>)noexcept {
 				return false;
 			}
 			template <class Policy, class FirstDetectorDefaultPair,
 				class... RemainingDetectorDefaultPairs>
 			constexpr bool check_policy_validity(
 				dummy<Policy>, detector_default_pair_list<FirstDetectorDefaultPair,
-				RemainingDetectorDefaultPairs...>) noexcept {
+				RemainingDetectorDefaultPairs...>)noexcept {
 				return typename FirstDetectorDefaultPair::kind_detector{}(dummy<Policy>{}) ||
 					check_policy_validity(
 						dummy<Policy>{},
@@ -4166,7 +4166,7 @@ else {
 
 			// Check if all of policies belong to some of the kinds specified by the library.
 			template <class DetectorDefaultPairList>
-			constexpr bool check_policy_list_validity(DetectorDefaultPairList) noexcept {
+			constexpr bool check_policy_list_validity(DetectorDefaultPairList)noexcept {
 				return true;
 			}
 			template <class DetectorDefaultPairList, class FirstPolicy, class... RemainingPolicies>
@@ -4278,44 +4278,44 @@ else {
 
 			// Policy kind detectors.
 			struct is_sign_policy {
-				constexpr bool operator()(...) noexcept { return false; }
+				constexpr bool operator()(...)noexcept { return false; }
 				template <class Policy, class = typename Policy::sign_policy>
-				constexpr bool operator()(dummy<Policy>) noexcept {
+				constexpr bool operator()(dummy<Policy>)noexcept {
 					return true;
 				}
 			};
 			struct is_trailing_zero_policy {
-				constexpr bool operator()(...) noexcept { return false; }
+				constexpr bool operator()(...)noexcept { return false; }
 				template <class Policy, class = typename Policy::trailing_zero_policy>
-				constexpr bool operator()(dummy<Policy>) noexcept {
+				constexpr bool operator()(dummy<Policy>)noexcept {
 					return true;
 				}
 			};
 			struct is_decimal_to_binary_rounding_policy {
-				constexpr bool operator()(...) noexcept { return false; }
+				constexpr bool operator()(...)noexcept { return false; }
 				template <class Policy, class = typename Policy::decimal_to_binary_rounding_policy>
-				constexpr bool operator()(dummy<Policy>) noexcept {
+				constexpr bool operator()(dummy<Policy>)noexcept {
 					return true;
 				}
 			};
 			struct is_binary_to_decimal_rounding_policy {
-				constexpr bool operator()(...) noexcept { return false; }
+				constexpr bool operator()(...)noexcept { return false; }
 				template <class Policy, class = typename Policy::binary_to_decimal_rounding_policy>
-				constexpr bool operator()(dummy<Policy>) noexcept {
+				constexpr bool operator()(dummy<Policy>)noexcept {
 					return true;
 				}
 			};
 			struct is_cache_policy {
-				constexpr bool operator()(...) noexcept { return false; }
+				constexpr bool operator()(...)noexcept { return false; }
 				template <class Policy, class = typename Policy::cache_policy>
-				constexpr bool operator()(dummy<Policy>) noexcept {
+				constexpr bool operator()(dummy<Policy>)noexcept {
 					return true;
 				}
 			};
 			struct is_preferred_integer_types_policy {
-				constexpr bool operator()(...) noexcept { return false; }
+				constexpr bool operator()(...)noexcept { return false; }
 				template <class Policy, class = typename Policy::preferred_integer_types_policy>
-				constexpr bool operator()(dummy<Policy>) noexcept {
+				constexpr bool operator()(dummy<Policy>)noexcept {
 					return true;
 				}
 			};
@@ -4356,7 +4356,7 @@ else {
 				template <class IntervalTypeProvider>
 				JKJ_FORCEINLINE JKJ_SAFEBUFFERS JKJ_CONSTEXPR20 return_type
 					operator()(IntervalTypeProvider, signed_significand_bits<FormatTraits> s,
-						typename FormatTraits::exponent_int exponent_bits) noexcept {
+						typename FormatTraits::exponent_int exponent_bits)noexcept {
 					constexpr auto tag = IntervalTypeProvider::tag;
 
 					JKJ_IF_CONSTEXPR(tag == policy::decimal_to_binary_rounding::tag_t::to_nearest) {
@@ -4394,7 +4394,7 @@ else {
 		JKJ_FORCEINLINE
 			JKJ_SAFEBUFFERS JKJ_CONSTEXPR20 detail::to_decimal_return_type<FormatTraits, Policies...>
 			to_decimal_ex(signed_significand_bits<FormatTraits> s, ExponentBits exponent_bits,
-				Policies...) noexcept {
+				Policies...)noexcept {
 			// Build policy holder type.
 			using policy_holder = detail::to_decimal_policy_holder<Policies...>;
 
@@ -4409,7 +4409,7 @@ else {
 			class... Policies>
 		JKJ_FORCEINLINE
 			JKJ_SAFEBUFFERS JKJ_CONSTEXPR20 detail::to_decimal_return_type<FormatTraits, Policies...>
-			to_decimal(Float x, Policies... policies) noexcept {
+			to_decimal(Float x, Policies... policies)noexcept {
 			auto const br = make_float_bits<Float, ConversionTraits, FormatTraits>(x);
 			auto const exponent_bits = br.extract_exponent_bits();
 			auto const s = br.remove_exponent_bits();

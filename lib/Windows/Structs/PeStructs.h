@@ -59,7 +59,7 @@ namespace Windows
 			}
 			else
 			{
-				const FixedString<c8, 8> nameBuffer{[&] <usize...I>(std::index_sequence<I...>) 
+				const FixedString<c8, 8> nameBuffer{[&] <usize...I>(std::index_sequence<I...>)
 				{
 					return FixedString<c8, 8>{(N.ShortName[I] ? N.ShortName[I] : ' ')...};
 				}(std::make_index_sequence<8>{})};
@@ -82,7 +82,7 @@ namespace Windows
 	};//STATIC_ASSERT(sizeof(IMAGE_SYMBOL) == sizeof(ImageSymbol<>));
 #pragma pack (pop)
 
-	struct ImageImportByName 
+	struct ImageImportByName
 	{
 		u16 Hint;
 		c8  Name[1];
@@ -138,16 +138,16 @@ namespace Windows
 		(wcemipsv2   , 0x0169),	// MIPS little-endian WCE v2
 		(alpha       , 0x0184),	// Alpha_AXP
 		(sh3         , 0x01a2),	// SH3 little-endian
-		(sh3dsp      , 0x01a3),	
+		(sh3dsp      , 0x01a3),
 		(sh3e        , 0x01a4),	// SH3E little-endian
 		(sh4         , 0x01a6),	// SH4 little-endian
 		(sh5         , 0x01a8),	// SH5
 		(arm         , 0x01c0),	// ARM Little-Endian
 		(thumb       , 0x01c2),	// ARM Thumb/Thumb-2 Little-Endian
 		(armnt       , 0x01c4),	// ARM Thumb-2 Little-Endian
-		(am33        , 0x01d3),	
+		(am33        , 0x01d3),
 		(powerpc     , 0x01F0),	// IBM PowerPC Little-Endian
-		(powerpcfp   , 0x01f1),	
+		(powerpcfp   , 0x01f1),
 		(ia64        , 0x0200),	// Intel 64
 		(mips16      , 0x0266),	// MIPS
 		(alpha64     , 0x0284),	// ALPHA64
@@ -155,7 +155,7 @@ namespace Windows
 		(mipsfpu16   , 0x0466),	// MIPS
 								// axp64       = alpha64,
 		(tricore     , 0x0520),	// Infineon
-		(cef         , 0x0CEF),	
+		(cef         , 0x0CEF),
 		(ebc         , 0x0EBC),	// EFI Byte Code
 		(amd64       , 0x8664),	// AMD64 (K8)
 		(m32r        , 0x9041),	// M32R little-endian
@@ -431,7 +431,7 @@ namespace Windows
 	template<>
 	union ImageThunkData<64>
 	{
-		u64 ForwarderString;  // PBYTE 
+		u64 ForwarderString;  // PBYTE
 		u64 Function;         // PDWORD
 		u64 Ordinal;
 		u64 AddressOfData;    // PIMAGE_IMPORT_BY_NAME
@@ -440,7 +440,7 @@ namespace Windows
 	template<>
 	union ImageThunkData<32>
 	{
-		u32 ForwarderString;      // PBYTE 
+		u32 ForwarderString;      // PBYTE
 		u32 Function;             // PDWORD
 		u32 Ordinal;
 		u32 AddressOfData;        // PIMAGE_IMPORT_BY_NAME
@@ -565,7 +565,7 @@ namespace Windows
 		u32								CastGuardOsDeterminedFailureMode; // VA
 		u32								GuardMemcpyFunctionPointer; // VA
 		u32								UmaFunctionPointers;
-	}; 
+	};
 	//STATIC_ASSERT(sizeof(ImageLoadConfigDirectory<32>) == sizeof(IMAGE_LOAD_CONFIG_DIRECTORY32));
 
 	template<u8 Bits>struct ImageOptionalHeader;//template<u8 Bits>using ImageOptionalHeader = std::conditional_t<Bits == 64, IMAGE_OPTIONAL_HEADER64, IMAGE_OPTIONAL_HEADER32>;
@@ -674,9 +674,9 @@ namespace Windows
 	//#define IMAGE_ORDINAL_FLAG64 0x8000000000000000
 	//#define IMAGE_ORDINAL_FLAG32 0x80000000
 	template<u8 Bits>
-	constexpr UnsignedBits<Bits> imageOridinalFlag{[]
+	constexpr UnsignedBits<Bits> imageOridinalFlag{[]static
 	{
-		if constexpr (Bits == 64)return 0x8000000000000000;
+		/* */if constexpr (Bits == 64)return 0x8000000000000000;
 		else if constexpr (Bits == 32)return 0x80000000;
 	}() };
 }

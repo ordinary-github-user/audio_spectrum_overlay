@@ -2,7 +2,6 @@
 #include "BasicTypes.h"
 #include "Concepts/Integral.h"
 #include "Inline.h"
-#include "Macro/Consteval.h"
 template<auto V, $UInt Index>
 struct RepeatingImpl
 {
@@ -11,20 +10,20 @@ struct RepeatingImpl
 	struct Iterator
 	{
 		Index i;
-		INLINE constexpr bool operator!=(EndIterator) noexcept { return i; }
-		INLINE constexpr Iterator& operator+=(auto r) noexcept requires requires{i -= r; } { i -= r; return *this; }
-		INLINE constexpr Iterator& operator++() noexcept { --i; return *this; }
+		INLINE constexpr bool operator!=(EndIterator)noexcept { return i; }
+		INLINE constexpr Iterator& operator+=(auto r)noexcept requires requires{i -= r; } { i -= r; return *this; }
+		INLINE constexpr Iterator& operator++()noexcept { --i; return *this; }
 		INLINE constexpr auto operator*() const noexcept { return V; }
 	};
 	struct EndIterator
 	{
-		INLINE friend constexpr Index operator-(EndIterator, Iterator r) noexcept { return r.i; }
+		INLINE friend constexpr Index operator-(EndIterator, Iterator r)noexcept { return r.i; }
 	};
 	INLINE constexpr Index size() const noexcept { return m_count; }
 	INLINE constexpr Iterator begin() const noexcept { return Iterator{ m_count }; }
 	INLINE constexpr Iterator rbegin() const noexcept { return Iterator{ m_count }; }
-	INLINE static CONSTEVAL EndIterator end() noexcept { return {}; }
-	INLINE static CONSTEVAL EndIterator rend() noexcept { return {}; }
+	INLINE static consteval EndIterator end()noexcept { return {}; }
+	INLINE static consteval EndIterator rend()noexcept { return {}; }
 };
 template<auto V, $UInt Index>
 INLINE constexpr RepeatingImpl<V, Index> repeating(Index count)noexcept { return { count }; }

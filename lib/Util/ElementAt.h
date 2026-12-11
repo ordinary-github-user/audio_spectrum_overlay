@@ -40,49 +40,49 @@
 	}
 #endif
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	int a [[maybe_unused]] {};
 	return std::is_same_v<int&, decltype(element_at<0>(a))>;
 }(), "&");
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	const int a [[maybe_unused]] {};
 	return std::is_same_v<const int&, decltype(element_at<0>(a))>;
 }(), "const &");
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	volatile int a [[maybe_unused]] {};
 	return std::is_same_v<volatile int&, decltype(element_at<0>(a))>;
 }(), "volatile &");
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	const volatile int a [[maybe_unused]] {};
 	return std::is_same_v<const volatile int&, decltype(element_at<0>(a))>;
 }(), "const volatile &");
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	int a [[maybe_unused]] {};
 	return std::is_same_v<int&&, decltype(element_at<0>(MOV(a)))>;
 }(), "&&");
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	const int a [[maybe_unused]] {};
 	return std::is_same_v<const int&&, decltype(element_at<0>(MOV(a)))>;
 }(), "const &&");
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	volatile int a [[maybe_unused]] {};
 	return std::is_same_v<volatile int&&, decltype(element_at<0>(MOV(a)))>;
 }(), "volatile &&");
 
-STATIC_ASSERT([]
+STATIC_ASSERT([]static
 {
 	const volatile int a [[maybe_unused]] {};
 	return std::is_same_v<const volatile int&&, decltype(element_at<0>(MOV(a)))>;

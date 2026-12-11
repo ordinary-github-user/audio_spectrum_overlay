@@ -1,7 +1,7 @@
 #pragma once
+#include "../Util/Algorithm/InBetween.h"
 #include "../Util/BasicTypes.h"
 #include "../Util/Compiler.h"
-#include "../Util/Concepts/Empty.h"
 #include "../Util/DataStructures/Optional.h"
 #include "../Util/DataStructures/Span.h"
 #include "../Util/DataStructures/StringView.h"
@@ -16,11 +16,9 @@ namespace Windows
 {
 	struct MappedPeView
 	{
-		static constexpr u8 Bits = BITNESS;
 	private:
 		const u8* m_base;
 	public:
-
 		template<class T>INLINE const T& get(usize offset)const noexcept { return *reinterpret_cast<const T*>(m_base + offset); }
 		template<class T>INLINE const T* getPointer(usize offset)const noexcept { return reinterpret_cast<const T*>(m_base + offset); }
 
@@ -29,9 +27,9 @@ namespace Windows
 		INLINE const u8* pBase()const noexcept { return m_base; }
 
 		INLINE const ImageDosHeader& dosHeader()const noexcept { return get<ImageDosHeader>(0); }
-		INLINE const ImageNtHeader<Bits>& ntHeader()const noexcept { return get<ImageNtHeader<Bits>>(dosHeader().e_lfanew); }
+		INLINE const ImageNtHeader<BITNESS>& ntHeader()const noexcept { return get<ImageNtHeader<BITNESS>>(dosHeader().e_lfanew); }
 		INLINE const ImageFileHeader& fileHeader()const noexcept { return ntHeader().FileHeader; }
-		INLINE const ImageOptionalHeader<Bits>& optHeader()const noexcept { return ntHeader().OptionalHeader; }
+		INLINE const ImageOptionalHeader<BITNESS>& optHeader()const noexcept { return ntHeader().OptionalHeader; }
 
 		INLINE u32 size()const noexcept { return optHeader().SizeOfImage; }
 		INLINE Span<const u8> bytes()const noexcept { return { m_base, size() }; }
@@ -111,7 +109,7 @@ namespace Windows
 				{
 					const u8* pBegin{ secHeader.VirtualAddress + m_base };
 					const u8* pEnd{ pBegin + secHeader.VirtualSize };
-					if (const u8* pResult{ scanner.search(pBegin, pEnd) }; pResult)
+					if (const u8* pResult{ scanner.search(pBegin, pEnd) })
 						return pResult;
 				}
 			return nullptr;
@@ -126,22 +124,20 @@ namespace Windows
 		{
 			StringView8 dllName;
 			StringView8 funcName;
-
-			FunctionForwardInfo(const c8* names)noexcept :dllName{}, funcName{}
+			constexpr FunctionForwardInfo(const c8* names)noexcept :dllName{}, funcName{}
 			{
 				const StringView8 dllNameAndFunctionName{ names };
 				const c8* pDot{ dllNameAndFunctionName.find('.') };//todo
 				dllName = { dllNameAndFunctionName.begin(), pDot };
 				funcName = { pDot + 1,dllNameAndFunctionName.end() };
 			}
-
-			bool valid()const noexcept { return !dllName.empty() && !funcName.empty(); }
+			constexpr bool valid()const noexcept { return !dllName.empty() && !funcName.empty(); }
+			constexpr explicit operator bool()const noexcept{ return valid(); }
 		};
 
 		INLINE bool isFunctionAddressForwarded(const void* addr)const noexcept
 		{
-			constexpr auto is_between{ [](auto min, auto max, auto v)STATIC_LAMBDA_INLINE{return (min <= v && max > v); } };
-			return is_between((usize)&exportDir(), (usize)&exportDir() + dataDirectoryExport().Size, (usize)addr);//TODO
+			return Algo::in_between((usize)addr, (usize)&exportDir(), (usize)&exportDir() + dataDirectoryExport().Size);
 		}
 
 		template<class Function>
@@ -152,14 +148,11 @@ namespace Windows
 			else
 			{
 				const FunctionForwardInfo forwardInfo{ reinterpret_cast<const c8*>(localAddr) };
-
 				if (!forwardInfo.valid())
 					return nullptr;
-
 				const void* forwardModuleBase{ LocalModules{}.getModuleBase(forwardInfo.dllName) };
 				if (!forwardModuleBase || forwardModuleBase == reinterpret_cast<const void*>(m_base))
 					return nullptr;
-
 				return MappedPeView{ forwardModuleBase }.getFunctionTrueAddressByName<Function>(forwardInfo.funcName);
 			}
 		}
@@ -201,9 +194,6 @@ namespace Windows
 			const u8* forwardedAddress;
 			Opt<FunctionForwardInfo> forwardInfo;
 			StringView8 name;
-			ExportFunction(u32 ord, const u8* localAddr, const u8* forwardAddr, const Opt<FunctionForwardInfo>& forwInfo, const c8* text)noexcept :
-				ordinal{ ord }, localAddress{ localAddr }, forwardedAddress{ forwardAddr }, forwardInfo{ forwInfo }, name{ text }{}
-
 			template<class Stream>
 			friend Stream& operator<<(Stream& os, const ExportFunction& func)noexcept
 			{
@@ -235,7 +225,7 @@ namespace Windows
 			}
 		}
 
-		INLINE void exports($Sig<void(const ExportFunction)> auto&& action)const noexcept
+		INLINE void exports($Sig<void(ExportFunction)> auto&& action)const noexcept
 		{
 			const u32 count{ functionNamesCount() };
 			for (u32 i{}; i != count; ++i)
@@ -243,10 +233,9 @@ namespace Windows
 				const u32 ordinal{ functionOrdinal(i) };
 				const u8* localAddr{ reinterpret_cast<const u8*>(functionAddress(i)) };
 				const u8* forwardAddr{ getFunctionTrueAddressFromLocalAddress(localAddr) };
-				Opt<FunctionForwardInfo> forwardInfo{ localAddr == forwardAddr ? Opt<FunctionForwardInfo>{} : Opt<FunctionForwardInfo>{ reinterpret_cast<const c8*>(localAddr)} };
+				const Opt<FunctionForwardInfo> forwardInfo{ localAddr == forwardAddr ? Opt<FunctionForwardInfo>{} : Opt<FunctionForwardInfo>{ reinterpret_cast<const c8*>(localAddr)} };
 				const c8* name{ functionName(i) };
-				const ExportFunction exportFunction{ ordinal, localAddr, forwardAddr, forwardInfo, name };
-				action(exportFunction);
+				action(ExportFunction{ ordinal, localAddr, forwardAddr, forwardInfo, name });
 			}
 		}
 
@@ -257,7 +246,6 @@ namespace Windows
 			Opt<usize> ordinal;
 			Opt<u16> hint;
 			Opt<StringView8> name;
-			//constexpr ImportFunction(StringView8 m, usize a, Opt<usize> o, Opt<u16> h, Opt<StringView8> n)noexcept :moduleName{ m }, address{ a }, ordinal{ o }, hint{ h }, name{ n }{}
 			template<class Stream>
 			friend Stream& operator<<(Stream& os, const ImportFunction& func)noexcept
 			{
@@ -270,14 +258,14 @@ namespace Windows
 			}
 		};
 
-		INLINE void imports($Sig<void(const ImportFunction)> auto&& action)const noexcept
+		INLINE void imports($Sig<void(ImportFunction)> auto&& action)const noexcept
 		{
 			for (const ImageImportDescriptor& descriptor : importDescriptors())
 			{
 				const StringView8 moduleName{ reinterpret_cast<const c8*>(descriptor.Name + pBase()) };
 				const usize* pThunkRef;
-				if (descriptor.OriginalFirstThunk)pThunkRef = reinterpret_cast<const usize*>(pBase() + descriptor.OriginalFirstThunk);
-				else if (descriptor.FirstThunk)pThunkRef = reinterpret_cast<const usize*>(pBase() + descriptor.FirstThunk);
+				/* */if (descriptor.OriginalFirstThunk)pThunkRef = reinterpret_cast<const usize*>(pBase() + descriptor.OriginalFirstThunk);
+				else if (descriptor.FirstThunk)        pThunkRef = reinterpret_cast<const usize*>(pBase() + descriptor.FirstThunk);
 				else continue;
 				u32 index{};
 				for (; *pThunkRef; ++pThunkRef)
@@ -286,75 +274,18 @@ namespace Windows
 					if ((*pThunkRef & imageOridinalFlag<BITNESS>) != 0)
 					{
 						const usize ordinal{ *pThunkRef & 0xFFFF };
-						const ImportFunction importFunction{ moduleName, addr, ordinal, {}, {} };
-						action(importFunction);
+						action(ImportFunction{ moduleName, addr, ordinal, {}, {} });
 					}
 					else
 					{
 						const IMAGE_IMPORT_BY_NAME& import{ *reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(pBase() + *pThunkRef) };
-						const ImportFunction importFunction{ moduleName, addr, {}, import.Hint, StringView8{ &import.Name[0] } };
-						action(importFunction);
+						action(ImportFunction{ moduleName, addr, {}, import.Hint, StringView8{ &import.Name[0] } });
 					}
 					++index;
 				}
 			}
 		}
-
-		//struct Section
-		//{
-		//	Span<const u8> span;
-		//	StringView8 name;
-		//	ImageSectionFlag characteristics;
-		//	Section(const u8* pBegin, const ImageSectionHeader& header)noexcept :span{ pBegin,pBegin + header.SizeOfRawData }, name{ reinterpret_cast<const c8*>(header.Name.data()) }, characteristics{ header.Characteristics }{}
-		//	template<class Stream>
-		//	friend Stream& operator<<(Stream& os, const Section& section)noexcept
-		//	{
-		//		using char_t = typename Stream::char_type;
-		//		{
-		//			std::array<char_t, 8> buffer{ ' ' ,' ' ,' ' ,' ' ,' ' ,' ' ,' ' ,' ' };
-		//			u8 i{};
-		//			for (c8 c : section.name)
-		//				buffer[i++] = c;
-		//			os << TS("Name = ") << Span{ buffer };
-		//		}
-		//		os << TS(", Begin = ") << section.span.begin() << TS(", End = ") << section.span.end() << TS(", Size = ") << hex(section.span.size()) << TS(", Flags = ") << section.characteristics;
-		//		return os;
-		//	}
-		//};
-
 		static INLINE MappedPeView exe()noexcept { return LocalModules::exeBase(); }
 		static INLINE MappedPeView ntdll()noexcept { return LocalModules::ntdllBase(); }
-
-		//GrowableArray<Section> sections()const noexcept
-		//{
-		//	GrowableArray<Section> result;
-		//	result.reserve(sectionCount());
-		//	for (usize i{}; i != sectionCount(); ++i)
-		//	{
-		//		const ImageSectionHeader& header{ sectionHeaders()[i] };
-		//		result.emplace_back(header.VirtualAddress + pBase(), header);
-		//	}
-		//	return result;
-		//}
-
-		//template<class Stream>
-		//friend Stream& operator<<(Stream& os, const MappedPeView& mod)noexcept//TODO
-		//{
-		//	if (mod.isDLL())
-		//	{
-		//		os << TS("Base = ") << mod.pBase() << '\n';
-		//		os << TS("DLL Name = ") << mod.dllName() << '\n';
-		//		os << TS("Export Functions:\n");
-		//		for (const ExportFunction& f : mod.exports<1>())
-		//			os << f << '\n';
-		//		os << TS("Import Functions:\n");
-		//		for (const ImportFunction& f : mod.imports())
-		//			os << f << '\n';
-		//	}
-		//	os << TS("Sections:\n");
-		//	for (const Section& sec : mod.sections())
-		//		os << sec << '\n';
-		//	return os;
-		//}
 	};
 }

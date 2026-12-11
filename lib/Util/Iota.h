@@ -3,7 +3,6 @@
 #include "Concepts/Integral.h"
 #include "Concepts/Same.h"
 #include "Inline.h"
-#include "Macro/Consteval.h"
 #include "StaticAssert.h"
 template<$UInt T, bool Up, $UInt Result = T>
 struct IotaIterator
@@ -12,7 +11,7 @@ struct IotaIterator
 	INLINE constexpr Result operator*()const noexcept { return static_cast<Result>(value); }
 	INLINE constexpr IotaIterator& operator++()noexcept { if constexpr (Up)++value; else --value; return *this; }
 	INLINE constexpr bool operator!=(IotaIterator r)const noexcept { return value != r.value; }
-	INLINE friend constexpr T operator-(IotaIterator l, IotaIterator r) noexcept{if constexpr (Up)return static_cast<T>(l.value - r.value);else return static_cast<T>(r.value - l.value);}
+	INLINE friend constexpr T operator-(IotaIterator l, IotaIterator r)noexcept{if constexpr (Up)return static_cast<T>(l.value - r.value);else return static_cast<T>(r.value - l.value);}
 	INLINE friend constexpr IotaIterator operator-(IotaIterator l, $Int auto r)noexcept { if constexpr (Up) return { static_cast<T>(l.value - r) }; else return { static_cast<T>(l.value + r) }; }
 	INLINE friend constexpr IotaIterator operator+(IotaIterator l, $Int auto r)noexcept { if constexpr (Up) return { static_cast<T>(l.value + r) }; else return { static_cast<T>(l.value - r) }; }
 	INLINE friend constexpr IotaIterator operator+($Int auto l, IotaIterator r)noexcept { if constexpr (Up) return { static_cast<T>(r.value + l) }; else return { static_cast<T>(r.value - l) }; }
@@ -34,10 +33,10 @@ struct TIota
 		return max;
 	}()>;
 #endif
-	static CONSTEVAL IotaIterator<T, Up, Result> begin()noexcept { return { Begin }; }
-	static CONSTEVAL IotaIterator<T, Up, Result> end()noexcept { return { End }; }
-	static CONSTEVAL auto size()noexcept { return compact<Up ? T(End - Begin) : T(Begin - End)>; }
-	template<usize Index>requires(Index < size())CONSTEVAL friend auto get(TIota)noexcept { return compact<Up ? (Begin + Index) : (Begin - Index)>; }
+	static consteval IotaIterator<T, Up, Result> begin()noexcept { return { Begin }; }
+	static consteval IotaIterator<T, Up, Result> end()noexcept { return { End }; }
+	static consteval auto size()noexcept { return compact<Up ? T(End - Begin) : T(Begin - End)>; }
+	template<usize Index>requires(Index < size())consteval friend auto get(TIota)noexcept { return compact<Up ? (Begin + Index) : (Begin - Index)>; }
 };
 namespace std
 {
@@ -53,8 +52,8 @@ namespace std
 	};
 }
 
-template<$UInt T, T Begin, T End>CONSTEVAL TIota<Compact<T(End - 1), T(Begin - 1)>, compact<T(End - 1)>, compact<T(Begin - 1)>, 0> reversed(TIota<T, Begin, End, 1>)noexcept { return {}; }
-template<$UInt T, T Begin, T End>CONSTEVAL TIota<Compact<T(End + 1), T(Begin + 1)>, compact<T(End + 1)>, compact<T(Begin + 1)>, 1> reversed(TIota<T, Begin, End, 0>)noexcept { return {}; }
+template<$UInt T, T Begin, T End>consteval TIota<Compact<T(End - 1), T(Begin - 1)>, compact<T(End - 1)>, compact<T(Begin - 1)>, 0> reversed(TIota<T, Begin, End, 1>)noexcept { return {}; }
+template<$UInt T, T Begin, T End>consteval TIota<Compact<T(End + 1), T(Begin + 1)>, compact<T(End + 1)>, compact<T(Begin + 1)>, 1> reversed(TIota<T, Begin, End, 0>)noexcept { return {}; }
 
 template<u64...args>
 requires((sizeof...(args) == 1 || sizeof...(args) == 2))
@@ -216,8 +215,8 @@ struct IotaDown//[start, finish)
 
 template<$UInt T>INLINE constexpr Iota    <T, 1> iota_up  (T min, T max)noexcept { return { .start{min}, .finish{max} }; }
 template<$UInt T>INLINE constexpr Iota    <T, 0> iota_down(T max, T min)noexcept { return { .start{max}, .finish{min} }; }
-template<$UInt T>INLINE constexpr IotaUp  <T, 0> iota_up  (T max)       noexcept { return {              .finish{max} }; }
-template<$UInt T>INLINE constexpr IotaDown<T, 0> iota_down(T max)       noexcept { return { .start{max} }; }
+template<$UInt T>INLINE constexpr IotaUp  <T, 0> iota_up  (T max)noexcept { return {              .finish{max} }; }
+template<$UInt T>INLINE constexpr IotaDown<T, 0> iota_down(T max)noexcept { return { .start{max} }; }
 
 STATIC_ASSERT(iota_up<u8>(0)     == reversed(reversed(iota_up<u8>(0))));
 STATIC_ASSERT(iota_up<u8>(100)   == reversed(reversed(iota_up<u8>(100))));

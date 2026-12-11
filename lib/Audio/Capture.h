@@ -395,7 +395,7 @@ public:
 	INLINE bool start()const noexcept { return SUCCEEDED(m_pAudioClient->Start()); }
 	INLINE bool stop()const noexcept { return SUCCEEDED(m_pAudioClient->Stop()); }
 
-	INLINE bool read($Sig<void(const u8*, const u32, const AudioCaptureResult)> auto&& action) noexcept
+	INLINE bool read($Sig<void(const u8*, const u32, const AudioCaptureResult)> auto&& action)noexcept
 	{
 		u8* pData;
 		DWORD flags;

@@ -73,7 +73,7 @@ public:
 
 template<bool>struct RawInputFakeInputImpl;
 template<>struct RawInputFakeInputImpl<1> {};
-template<>struct RawInputFakeInputImpl<0> 
+template<>struct RawInputFakeInputImpl<0>
 {
 	inline static GrowableArray<HANDLE> s_fakeDevices{};
 	inline static GrowableArray<HANDLE> s_realDevices{};
@@ -93,7 +93,7 @@ template<>struct RawInputMouseMoveImpl<1>
 protected:
 	inline static Math::Vector2<i32> s_mouseMove{};
 public:
-	static const Math::Vector2<i32>& mouseMove() noexcept { return s_mouseMove; }
+	static const Math::Vector2<i32>& mouseMove()noexcept { return s_mouseMove; }
 };
 
 template<bool> struct RawInputKeyboardImpl;
@@ -132,7 +132,7 @@ private:
 	static constexpr usize deviceCount{ cfg.mouse + cfg.keyboard }; STATIC_ASSERT(deviceCount > 0);
 	static constexpr RAWINPUTDEVICE makeDevice(Windows::Window window, HidUsageID use, u32 flags)noexcept
 	{
-		return 
+		return
 		{
 			.usUsagePage{UNDERLYING(HidUsagePage::generic)},
 			.usUsage{UNDERLYING(use)},
@@ -163,10 +163,10 @@ public:
 		return registerDevices(devices);
 	}
 
-	static KeyInput& key(KeyId keyId) noexcept { return RawInputKeyboard::s_keys[UNDERLYING(keyId)]; }
+	static KeyInput& key(KeyId keyId)noexcept { return RawInputKeyboard::s_keys[UNDERLYING(keyId)]; }
 
-	static void beginFrame() noexcept {}
-	static void endFrame() noexcept 
+	static void beginFrame()noexcept {}
+	static void endFrame()noexcept
 	{
 		if constexpr (cfg.mouseMove)
 			RawInputMouseMove::s_mouseMove = {};
@@ -203,11 +203,11 @@ public:
 			RawInputLockState::s_lockStates.init();
 		return registerDevices(devices);
 	}
-	static bool detach() noexcept { return dispose(); }
+	static bool detach()noexcept { return dispose(); }
 
-	static bool capsLock() noexcept requires(cfg.lockState) { return RawInputLockState::s_lockStates.capLock; }
-	static bool numLock() noexcept requires(cfg.lockState) { return RawInputLockState::s_lockStates.numLock; }
-	static bool scrollLock() noexcept requires(cfg.lockState) { return RawInputLockState::s_lockStates.scrollLock; }
+	static bool capsLock()noexcept requires(cfg.lockState) { return RawInputLockState::s_lockStates.capLock; }
+	static bool numLock()noexcept requires(cfg.lockState) { return RawInputLockState::s_lockStates.numLock; }
+	static bool scrollLock()noexcept requires(cfg.lockState) { return RawInputLockState::s_lockStates.scrollLock; }
 
 	template<u32 msg>
 	requires(msg == WM_INPUT)
@@ -219,7 +219,9 @@ public:
 			return;
 		const tagRAWINPUTHEADER& header{ rawInput.header };
 		if constexpr (!cfg.allowFakeInput)
+		{
 			static_assert(0);
+		}
 		switch (header.dwType)
 		{
 			case RIM_TYPEKEYBOARD:

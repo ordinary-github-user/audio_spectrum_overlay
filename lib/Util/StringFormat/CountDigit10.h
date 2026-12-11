@@ -8,7 +8,7 @@
 #include "../Inline.h"
 #include "../Pow10Table.h"
 #include "../Pure.h"
-NO_SIDE_EFFECTS INLINE constexpr u8 count_digits10_no_zero($UInt auto x) noexcept
+NO_SIDE_EFFECTS INLINE constexpr u8 count_digits10_no_zero($UInt auto x)noexcept
 {
 	using T = decltype(x);
 	ASSERT(x != 0);
@@ -21,7 +21,7 @@ NO_SIDE_EFFECTS INLINE constexpr u8 count_digits10_no_zero($UInt auto x) noexcep
 		return x >= pow10_table<T, std::numeric_limits<T>::digits10 + 1>[guess] ? u8(guess + 1) : guess;
 	}
 }
-NO_SIDE_EFFECTS INLINE constexpr u8 count_digits10($UInt auto x) noexcept
+NO_SIDE_EFFECTS INLINE constexpr u8 count_digits10($UInt auto x)noexcept
 {
 	if constexpr (1 == sizeof(x))
 		return  1 + (x >= 10) + (x >= 100);
@@ -31,7 +31,7 @@ NO_SIDE_EFFECTS INLINE constexpr u8 count_digits10($UInt auto x) noexcept
 		return count_digits10_no_zero(x);
 	}
 }
-template<u8 d> CONSTEVAL bool verify_count_digits10($UInt auto u)noexcept { return count_digits10(u) == d; }
+template<u8 d> consteval bool verify_count_digits10($UInt auto u)noexcept { return count_digits10(u) == d; }
 STATIC_ASSERT(1 == count_digits10(u8(0)));
 STATIC_ASSERT(1 == count_digits10(u8(1)));
 STATIC_ASSERT(1 == count_digits10(u8(9)));

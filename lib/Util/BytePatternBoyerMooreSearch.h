@@ -71,7 +71,7 @@ namespace BytePattern
 			};
 			if constexpr (valid)
 			{
-				Algorithm::fill(result.data, result.defaultJumpDistance);
+				Algo::fill(result.data, result.defaultJumpDistance);
 				for (const auto i : iota<beginIndex, endIndex>)
 					result.data[*Elements[i].byte] = endIndex - i;
 				for (const auto badChar : iota<result.data.size()>)

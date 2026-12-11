@@ -12,7 +12,6 @@
 #include "../ElementOf.h"
 #include "../IndexTypeOf.h"
 #include "../Inline.h"
-#include "../Macro/Consteval.h"
 #include "../Macro/If.h"
 #include "../Macro/MovForward.h"
 #include "../Macro/PlacementNew.h"
@@ -39,11 +38,11 @@ struct DynamicArray
 		}
 	}
 //public:
-	INLINE IF_ELSE(CLANG, CONSTEVAL, constexpr) DynamicArray()noexcept :m_ptr{}, m_size{} {}
+	INLINE IF_ELSE(CLANG, consteval, constexpr) DynamicArray()noexcept :m_ptr{}, m_size{} {}
 	INLINE constexpr DynamicArray(Uninitialized, S s)noexcept : m_ptr{ ::allocate<T>(s) }, m_size{ s } {}
-	INLINE constexpr DynamicArray($CvrefOf<T> auto&&...args)noexcept : DynamicArray{ uninitialized, S{sizeof...(args)} } 
+	INLINE constexpr DynamicArray($CvrefOf<T> auto&&...args)noexcept : DynamicArray{ uninitialized, S{sizeof...(args)} }
 	{
-		[&] <usize...I>(std::index_sequence<I...>) 
+		[&] <usize...I>(std::index_sequence<I...>)
 		{
 			(..., CTOR_CONST_AT(m_ptr + I, FWD(args)));
 		}(std::make_index_sequence<sizeof...(args)>{});
@@ -168,14 +167,14 @@ struct DynamicArray
 	INLINE constexpr S index_of(const T& e)const noexcept { return static_cast<S>(__builtin_addressof(e)-data()); }
 	INLINE constexpr S index_of(const T* p)const noexcept { return static_cast<S>(p - data()); }
 
-	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self) noexcept { return FWD(self).m_ptr[0]; }
-	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self) noexcept { return FWD(self).m_ptr[self.m_size - 1]; }
-	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, S index) noexcept { return FWD(self).m_ptr[index]; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_ptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return self.m_ptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + self.m_size; }
-	template<class Self>INLINE constexpr ReversePointer<LikePtr<Self, T>> rbegin(this Self&& self) noexcept { return ReversePointer<LikePtr<Self, T>>{ self.end() }; }
-	template<class Self>INLINE constexpr ReversePointer<LikePtr<Self, T>> rend(this Self&& self) noexcept { return ReversePointer<LikePtr<Self, T>>{ self.begin() }; }
+	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self)noexcept { return FWD(self).m_ptr[0]; }
+	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self)noexcept { return FWD(self).m_ptr[self.m_size - 1]; }
+	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, S index)noexcept { return FWD(self).m_ptr[index]; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_ptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return self.m_ptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + self.m_size; }
+	template<class Self>INLINE constexpr ReversePointer<LikePtr<Self, T>> rbegin(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{ self.end() }; }
+	template<class Self>INLINE constexpr ReversePointer<LikePtr<Self, T>> rend(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{ self.begin() }; }
 };
 
 template<$NotCvref T, $UInt S = usize>
@@ -238,13 +237,13 @@ namespace details::DynamicArrayTests
 	struct TestStruct
 	{
 		std::unique_ptr<i32> i;
-		IF_ELSE(MSVC, constexpr, CONSTEVAL) TestStruct(i32 i = 0)noexcept :i{ new i32{i} } {}
-		friend IF_ELSE(MSVC, constexpr, CONSTEVAL) bool operator==(const TestStruct& l, i32 r) noexcept { return *l.i == r; }
-		friend IF_ELSE(MSVC, constexpr, CONSTEVAL) bool operator==(i32 l, const TestStruct& r) noexcept { return *r.i == l; }
-		friend IF_ELSE(MSVC, constexpr, CONSTEVAL) bool operator==(const TestStruct& l, const TestStruct& r) noexcept { return *l.i == *r.i; }
+		IF_ELSE(MSVC, constexpr, consteval) TestStruct(i32 i = 0)noexcept :i{ new i32{i} } {}
+		friend IF_ELSE(MSVC, constexpr, consteval) bool operator==(const TestStruct& l, i32 r)noexcept { return *l.i == r; }
+		friend IF_ELSE(MSVC, constexpr, consteval) bool operator==(i32 l, const TestStruct& r)noexcept { return *r.i == l; }
+		friend IF_ELSE(MSVC, constexpr, consteval) bool operator==(const TestStruct& l, const TestStruct& r)noexcept { return *l.i == *r.i; }
 	};
 	template<class Container>
-	CONSTEVAL bool test()noexcept
+	consteval bool test()noexcept
 	{
 		using Index = IndexOf<Container>;
 		using Element = ElementOf<Container>;

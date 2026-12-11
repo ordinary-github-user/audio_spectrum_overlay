@@ -2,7 +2,7 @@
 #include <array>
 #include <utility>
 #include "../BasicTypes.h"
-template<class T, T...I>constexpr auto inverse(std::integer_sequence<T, I...>)noexcept 
+template<class T, T...I>constexpr auto inverse(std::integer_sequence<T, I...>)noexcept
 {
 	return[]<usize...J>(std::index_sequence<J...>)static
 	{
@@ -13,7 +13,7 @@ template<class Seq>using Inverse = std::remove_const_t<decltype(inverse(Seq{}))>
 template<class T, T...L, T...R>constexpr std::integer_sequence<T, L..., R...>operator+(std::integer_sequence<T, L...>, std::integer_sequence<T, R...>)noexcept { return {}; }
 
 template<class T, T Min, T Max>requires(Min <= Max)
-using make_integer_range = std::remove_const_t<decltype([]<auto...I>(std::integer_sequence<T, I...>)static->std::integer_sequence<T, (Min + I)...>
+using make_integer_range = std::remove_const_t<decltype([]<T...I>(std::integer_sequence<T, I...>)static->std::integer_sequence<T, (Min + I)...>
 {
 	return {};
 }(std::make_integer_sequence<T, Max - Min>{}))>;

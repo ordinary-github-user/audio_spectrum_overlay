@@ -21,11 +21,11 @@
 namespace Bits
 {
 	template<usize Index>
-	NO_SIDE_EFFECTS INLINE constexpr bool at($Int auto x)noexcept 
+	NO_SIDE_EFFECTS INLINE constexpr bool at($Int auto x)noexcept
 	requires (Index < sizeof(x) * 8)
 	{
 		using T = std::remove_cvref_t<decltype(x)>;
-		return static_cast<bool>(x & constant<T{1} << Index>); 
+		return static_cast<bool>(x & constant<T{1} << Index>);
 	}
 
 	NO_SIDE_EFFECTS INLINE constexpr u8 count($Int auto x)noexcept
@@ -200,7 +200,7 @@ namespace Bits
 #if BMI2
 	template<$UInt auto mask>
 	requires(sizeof(mask) == 4 || sizeof(mask) == 8)
-	NO_SIDE_EFFECTS INLINE constexpr UnsignedBits<count(mask)> pext(std::remove_cvref_t<decltype(mask)> x) noexcept
+	NO_SIDE_EFFECTS INLINE constexpr UnsignedBits<count(mask)> pext(std::remove_cvref_t<decltype(mask)> x)noexcept
 	{
 		using T = std::remove_cvref_t<decltype(mask)>;
 		using Ret = UnsignedBits<count(mask)>;

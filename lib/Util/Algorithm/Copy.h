@@ -8,7 +8,7 @@
 #include "../Macro/MovForward.h"
 #include "../Macro/PlacementNew.h"
 #include "../Traits/Like.h"
-namespace Algorithm
+namespace Algo
 {
 	INLINE constexpr void copy_assign($ForEach auto&& container, auto pDest)noexcept
 	{
@@ -61,7 +61,7 @@ namespace Algorithm
 	{
 		copy_ctor(pBegin, pBegin + size, pDest);
 	}
-	
+
 	INLINE constexpr void fwd_assign($ForEach auto&& container, auto pDest)noexcept
 	{
 		for (auto&& entry : FWD(container))

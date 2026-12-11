@@ -7,7 +7,6 @@
 #include "../Concepts/Reference.h"
 #include "../Concepts/Same.h"
 #include "../Inline.h"
-#include "../Macro/Consteval.h"
 template<class, usize...>struct Span;
 template<$NotReference T>
 struct Span<T>
@@ -52,8 +51,8 @@ public:
 	INLINE constexpr Span(T* pBegin)noexcept :m_pBegin{ pBegin } {}
 	INLINE constexpr Span($LinearContainerOf<T> auto&& container)noexcept /*requires(!std::is_rvalue_reference_v<decltype(container)>)*/ : m_pBegin{container.data()} {}
 	INLINE constexpr T& operator[](usize index)const noexcept { return m_pBegin[index]; }
-	static CONSTEVAL Index size() noexcept { return Size; }
-	static CONSTEVAL isize ssize() noexcept { return Size; }//todo
+	static consteval Index size()noexcept { return Size; }
+	static consteval isize ssize()noexcept { return Size; }//todo
 	INLINE constexpr T& front()const noexcept { return *m_pBegin; }
 	INLINE constexpr T& back()const noexcept { return m_pBegin[Size - 1]; }
 	INLINE constexpr T* begin()const noexcept { return m_pBegin; }

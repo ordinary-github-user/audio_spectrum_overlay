@@ -6,7 +6,7 @@
 namespace Math
 {
 	template<$Floating T>
-	NO_SIDE_EFFECTS INLINE constexpr T blackmanHarris(T fraction) noexcept
+	NO_SIDE_EFFECTS INLINE constexpr T blackmanHarris(T fraction)noexcept
 	{
 		static constexpr T a0{ T{35875} / T{100000} };
 		static constexpr T a1{ T{48829} / T{100000} };

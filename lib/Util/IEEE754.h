@@ -19,7 +19,7 @@ struct IEEE754
 	U exp : exp_bits;
 	U sign : 1;
 #if CLANG//clang bug: constexpr bit_cast involving bit-field is not yet supported
-	INLINE constexpr IEEE754(U u) noexcept
+	INLINE constexpr IEEE754(U u)noexcept
 	{
 		if consteval
 		{
@@ -29,20 +29,20 @@ struct IEEE754
 		}
 		else { reinterpret_cast<U&>(*this) = u; }
 	}
-	INLINE constexpr IEEE754(T f) noexcept : IEEE754{ __builtin_bit_cast(U, f) } {}
+	INLINE constexpr IEEE754(T f)noexcept : IEEE754{ __builtin_bit_cast(U, f) } {}
 	INLINE constexpr explicit operator T() const noexcept
 	{
 		if consteval { return __builtin_bit_cast(T, U{ mantissa } | (U{ exp } << mantissa_bits) | (U{ sign } << (mantissa_bits + exp_bits))); }
 		else { return reinterpret_cast<const T&>(*this); }
 	}
-	INLINE friend constexpr bool operator==(IEEE754, IEEE754) noexcept = default;
-	INLINE friend constexpr bool operator!=(IEEE754, IEEE754) noexcept = default;
+	INLINE friend constexpr bool operator==(IEEE754, IEEE754)noexcept = default;
+	INLINE friend constexpr bool operator!=(IEEE754, IEEE754)noexcept = default;
 #else
-	INLINE constexpr IEEE754(U u) noexcept : IEEE754{ std::bit_cast<IEEE754>(u) } {}//msvc bug: error C2760: syntax error: '__builtin_bit_cast' was unexpected here; expected '}'
-	INLINE constexpr IEEE754(T f) noexcept : IEEE754{ std::bit_cast<IEEE754>(f) } {}//msvc bug: error C2760: syntax error: '__builtin_bit_cast' was unexpected here; expected '}'
+	INLINE constexpr IEEE754(U u)noexcept : IEEE754{ std::bit_cast<IEEE754>(u) } {}//msvc bug: error C2760: syntax error: '__builtin_bit_cast' was unexpected here; expected '}'
+	INLINE constexpr IEEE754(T f)noexcept : IEEE754{ std::bit_cast<IEEE754>(f) } {}//msvc bug: error C2760: syntax error: '__builtin_bit_cast' was unexpected here; expected '}'
 	INLINE constexpr explicit operator T() const noexcept { return __builtin_bit_cast(T, *this); }
-	INLINE friend constexpr bool operator==(IEEE754 l, IEEE754 r) noexcept { return __builtin_bit_cast(U, l) == __builtin_bit_cast(U, r); }
-	INLINE friend constexpr bool operator!=(IEEE754 l, IEEE754 r) noexcept { return __builtin_bit_cast(U, l) != __builtin_bit_cast(U, r); }
+	INLINE friend constexpr bool operator==(IEEE754 l, IEEE754 r)noexcept { return __builtin_bit_cast(U, l) == __builtin_bit_cast(U, r); }
+	INLINE friend constexpr bool operator!=(IEEE754 l, IEEE754 r)noexcept { return __builtin_bit_cast(U, l) != __builtin_bit_cast(U, r); }
 #endif
 
 	INLINE constexpr bool is_negative() const noexcept { return sign == 1; }

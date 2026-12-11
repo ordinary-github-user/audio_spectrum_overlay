@@ -5,7 +5,7 @@
 #include "../ElementOf.h"
 #include "../Inline.h"
 #include "../TextEncoding/TextEncoding.h"
-namespace Algorithm
+namespace Algo
 {
 	template<$AnyOf<c8,c16,u32> Char>INLINE constexpr Char tolower(Char c)noexcept{return (c >= 'A' && c <= 'Z') ? (c + ('a' - 'A')) : c;}
 	template<$AnyOf<c8,c16,u32> Char>INLINE constexpr Char toupper(Char c)noexcept{return (c >= 'a' && c <= 'z') ? (c + ('A' - 'a')) : c;}

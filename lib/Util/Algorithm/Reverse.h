@@ -4,7 +4,7 @@
 #include "../Concepts/Indexable.h"
 #include "../Fold.h"
 #include "../Inline.h"
-namespace Algorithm
+namespace Algo
 {
 	template<class BidirIt>
 	INLINE constexpr void reverse(BidirIt first, BidirIt last)noexcept
@@ -32,6 +32,6 @@ namespace Algorithm
 	requires(!($Indexable<Container>&& $FixSized<Container>))
 	INLINE constexpr void reverse(Container&& container)noexcept
 	{
-		Algorithm::reverse(container.begin(), container.end());
+		Algo::reverse(container.begin(), container.end());
 	}
 }

@@ -13,10 +13,10 @@ struct InPlace {};
 constexpr InPlace inPlace[[maybe_unused]]{};
 #define OPT_IMPL\
 	INLINE constexpr explicit operator bool()const noexcept { return has_value(); }\
-	INLINE constexpr T value_or(this auto&& self, auto&& x) noexcept requires requires{static_cast<T>(FWD(x)); } { return self.has_value() ? FWD(self).m_value : static_cast<T>(FWD(x)); }\
-	template<class Self>INLINE constexpr Like   <Self, T> value     (this Self&& self) noexcept{ASSERT(self.has_value());return FWD(self).m_value;}\
-	template<class Self>INLINE constexpr Like   <Self, T> operator* (this Self&& self) noexcept{ASSERT(self.has_value());return FWD(self).m_value;}\
-	template<class Self>INLINE constexpr LikePtr<Self, T> operator->(this Self&& self) noexcept{ASSERT(self.has_value());return __builtin_addressof(self.m_value);}
+	INLINE constexpr T value_or(this auto&& self, auto&& x)noexcept requires requires{static_cast<T>(FWD(x)); } { return self.has_value() ? FWD(self).m_value : static_cast<T>(FWD(x)); }\
+	template<class Self>INLINE constexpr Like   <Self, T> value     (this Self&& self)noexcept{ASSERT(self.has_value());return FWD(self).m_value;}\
+	template<class Self>INLINE constexpr Like   <Self, T> operator* (this Self&& self)noexcept{ASSERT(self.has_value());return FWD(self).m_value;}\
+	template<class Self>INLINE constexpr LikePtr<Self, T> operator->(this Self&& self)noexcept{ASSERT(self.has_value());return __builtin_addressof(self.m_value);}
 template<class T, auto...>struct Opt;
 template<$NotCvref T>
 struct Opt<T>
@@ -24,7 +24,7 @@ struct Opt<T>
 	OPT_IMPL
 	union { T m_value; };
 	bool m_hasValue;
-	INLINE constexpr Opt()noexcept :m_hasValue{} 
+	INLINE constexpr Opt()noexcept :m_hasValue{}
 #if 1
 	{}
 #else
@@ -99,7 +99,7 @@ struct Opt<T>
 		CTOR_CONST_AT(__builtin_addressof(m_value), FWD(args)...);
 		m_hasValue = true;
 	}
-	INLINE constexpr void reset()noexcept 
+	INLINE constexpr void reset()noexcept
 	{
 		if constexpr (!__is_trivially_destructible(T))
 		{
@@ -112,7 +112,7 @@ struct Opt<T>
 		else
 			m_hasValue = false;
 	}
-	INLINE constexpr ~Opt()noexcept 
+	INLINE constexpr ~Opt()noexcept
 	{
 		if constexpr (!__is_trivially_destructible(T))
 			if (m_hasValue)

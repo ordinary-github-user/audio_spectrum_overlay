@@ -1,8 +1,8 @@
 #pragma once
 #include <algorithm>
-#include "Concepts/Same.h"	
-#include "Concepts/String.h"	
-#include "ElementOf.h"	
+#include "Concepts/Same.h"
+#include "Concepts/String.h"
+#include "ElementOf.h"
 #include "Inline.h"
 INLINE constexpr bool operator<($String auto&& l, $String auto&& r)noexcept
 requires($Same<ElementOf<decltype(l)>, ElementOf<decltype(r)>>)

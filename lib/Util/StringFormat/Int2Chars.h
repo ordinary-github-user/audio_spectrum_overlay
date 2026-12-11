@@ -420,7 +420,7 @@ constexpr auto ubin2chars_required_buffer_size{ compact<std::numeric_limits<T>::
 //{
 //	std::array<std::array<c8, 8>, 0x100> result;
 //	for (const auto i : iota<0x100>)
-//		result[i] = 
+//		result[i] =
 //		{
 //			static_cast<c8>(Bits::at<7>(i) + '0'),
 //			static_cast<c8>(Bits::at<6>(i) + '0'),
@@ -435,7 +435,7 @@ constexpr auto ubin2chars_required_buffer_size{ compact<std::numeric_limits<T>::
 //}() };
 template<c8 pad>
 requires(pad == '0' || pad == ' ')
-INLINE constexpr auto* ubin2chars_fixed($UInt auto u, $Char auto* p) noexcept
+INLINE constexpr auto* ubin2chars_fixed($UInt auto u, $Char auto* p)noexcept
 {
 	static constexpr auto buffer_size{ ubin2chars_required_buffer_size<decltype(u)> };
 	if consteval { p[buffer_size - 1] = {}; }//test if buffer is big enough
@@ -468,7 +468,7 @@ constexpr auto ubin2chars_fixed($UInt auto u)noexcept
 	return result;
 }
 
-INLINE constexpr auto* ubin2chars($UInt auto u, $Char auto* p) noexcept
+INLINE constexpr auto* ubin2chars($UInt auto u, $Char auto* p)noexcept
 {
 	static constexpr auto buffer_size{ ubin2chars_required_buffer_size<decltype(u)> };
 	if consteval { p[buffer_size - 1] = {}; } // test if buffer is big enough
@@ -484,7 +484,7 @@ INLINE constexpr auto* ubin2chars($UInt auto u, $Char auto* p) noexcept
 }
 
 template<$Char Char = c8>
-constexpr auto ubin2chars($UInt auto u) noexcept
+constexpr auto ubin2chars($UInt auto u)noexcept
 {
 	StaticString<Char, ubin2chars_required_buffer_size<decltype(u)>> result;
 	result.modify_size(static_cast<IndexOf<decltype(result)>>(ubin2chars(u, result.data()) - result.data()));
@@ -509,7 +509,7 @@ constexpr std::array<std::array<c8, 2>, 0x100> uhex2chars_digit_pairs{ [] static
 }() };
 template<c8 pad, Capitalized cap>
 requires(pad == '0' || pad == ' ')
-INLINE constexpr auto* uhex2chars_fixed($UInt auto u, $Char auto* p) noexcept
+INLINE constexpr auto* uhex2chars_fixed($UInt auto u, $Char auto* p)noexcept
 {
 	static constexpr auto buffer_size{ uhex2chars_required_buffer_size<decltype(u)>};
 	if consteval { p[buffer_size - 1] = {}; }//test if buffer is big enough
@@ -704,7 +704,7 @@ constexpr auto uhex2chars($UInt auto u)noexcept
 }
 template<$SInt T>
 constexpr auto sdec2chars_required_buffer_size{ compact<std::numeric_limits<T>::digits10 + 2> };
-INLINE constexpr auto* sdec2chars($SInt auto s, $Char auto* p) noexcept
+INLINE constexpr auto* sdec2chars($SInt auto s, $Char auto* p)noexcept
 {
 	using S = decltype(s);
 	using U = std::make_unsigned_t<S>;
@@ -732,13 +732,13 @@ constexpr auto sdec2chars($SInt auto s)noexcept
 #include <string_view>
 namespace details::num2charsTests
 {
-	template<FixedString s>CONSTEVAL bool verify_udec2chars($UInt auto u)noexcept /*                                                    */ { return std::string_view{ s } == std::string_view{ udec2chars(u) }; }
-	template<FixedString s, Capitalized cap = Capitalized::yes>CONSTEVAL bool verify_uhex2chars($UInt auto u) noexcept /*               */ { return std::string_view{ s } == std::string_view{ uhex2chars<cap, c8>(u) }; }
-	template<FixedString s>CONSTEVAL bool verify_sdec2chars($SInt auto val)noexcept /*                                                  */ { return std::string_view{ s } == std::string_view{ sdec2chars(val) }; }
-	template<FixedString s, c8 pad = ' ', Capitalized cap = Capitalized::yes>CONSTEVAL bool verify_uhex2chars_fixed($UInt auto u) noexcept { return std::string_view{ s } == std::string_view{ uhex2chars_fixed<pad, cap, c8>(u) }; }
-	template<FixedString s, c8 pad = ' '>CONSTEVAL bool verify_ubin2chars_fixed($UInt auto u) noexcept /*                               */ { return std::string_view{ s } == std::string_view{ ubin2chars_fixed<pad, c8>(u) }; }
-	template<FixedString s>CONSTEVAL bool verify_ubin2chars($UInt auto u) noexcept /*                                                   */ { return std::string_view{ s } == std::string_view{ ubin2chars(u) }; }
-	template<FixedString s, c8 pad = ' '>CONSTEVAL bool verify_udec2chars_fixed($UInt auto u) noexcept /*                               */ { return std::string_view{s} == std::string_view{udec2chars_fixed<pad, c8>(u)}; }
+	template<FixedString s>consteval bool verify_udec2chars($UInt auto u)noexcept /*                                                    */ { return std::string_view{ s } == std::string_view{ udec2chars(u) }; }
+	template<FixedString s, Capitalized cap = Capitalized::yes>consteval bool verify_uhex2chars($UInt auto u)noexcept /*               */ { return std::string_view{ s } == std::string_view{ uhex2chars<cap, c8>(u) }; }
+	template<FixedString s>consteval bool verify_sdec2chars($SInt auto val)noexcept /*                                                  */ { return std::string_view{ s } == std::string_view{ sdec2chars(val) }; }
+	template<FixedString s, c8 pad = ' ', Capitalized cap = Capitalized::yes>consteval bool verify_uhex2chars_fixed($UInt auto u)noexcept { return std::string_view{ s } == std::string_view{ uhex2chars_fixed<pad, cap, c8>(u) }; }
+	template<FixedString s, c8 pad = ' '>consteval bool verify_ubin2chars_fixed($UInt auto u)noexcept /*                               */ { return std::string_view{ s } == std::string_view{ ubin2chars_fixed<pad, c8>(u) }; }
+	template<FixedString s>consteval bool verify_ubin2chars($UInt auto u)noexcept /*                                                   */ { return std::string_view{ s } == std::string_view{ ubin2chars(u) }; }
+	template<FixedString s, c8 pad = ' '>consteval bool verify_udec2chars_fixed($UInt auto u)noexcept /*                               */ { return std::string_view{s} == std::string_view{udec2chars_fixed<pad, c8>(u)}; }
 	STATIC_ASSERT(verify_udec2chars_fixed<"000", '0'>(u8(0)));
 	STATIC_ASSERT(verify_udec2chars_fixed<"  0", ' '>(u8(0)));
 	STATIC_ASSERT(verify_udec2chars_fixed<"255", '0'>(u8(255)));

@@ -13,7 +13,7 @@ template<$UInt T, T Max>
 struct UniformUintDistribution<T, Max>
 {
 	template<class Generator>
-	static constexpr T operator()(Generator&& generator) noexcept
+	static constexpr T operator()(Generator&& generator)noexcept
 	{
 		using G = typename std::remove_cvref_t<Generator>::result_type;
 		STATIC_ASSERT(sizeof(G) >= sizeof(T));
@@ -77,7 +77,7 @@ requires(Min <= Max)
 struct UniformIntDistribution<T,Min,Max>
 {
 	template<class Generator>
-	static constexpr T operator()(Generator&& generator) noexcept
+	static constexpr T operator()(Generator&& generator)noexcept
 	{
 		using U = UnsignedBytes<sizeof(T)>;
 		static constexpr U distance{ static_cast<U>(static_cast<U>(Max) - static_cast<U>(Min)) };

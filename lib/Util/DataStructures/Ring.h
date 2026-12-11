@@ -14,7 +14,6 @@
 #include "../Identity.h"
 #include "../Inline.h"
 #include "../Iota.h"
-#include "../Macro/Consteval.h"
 #include "../Macro/If.h"
 #include "../Macro/MovForward.h"
 #include "../Macro/NoCopyMove.h"
@@ -107,7 +106,7 @@ struct RingBufferImpl
 	{
 		return self.prepend(elements.begin(), elements.size());
 	}
-	INLINE constexpr void clear(this auto&& self, auto&&...args) noexcept
+	INLINE constexpr void clear(this auto&& self, auto&&...args)noexcept
 	requires(requires{T{ FWD(args)... }; })
 	{
 		T* const pEnd{ __builtin_addressof(self.m_data[self.size()]) };
@@ -133,7 +132,7 @@ public:
 	using Size = Compact<N>;
 	T m_data[N];
 	Index m_iBack{};
-	static IF_ELSE(MSVC, constexpr, CONSTEVAL) Size size()noexcept { return N; }
+	static IF_ELSE(MSVC, constexpr, consteval) Size size()noexcept { return N; }
 	INLINE constexpr FixedRingImpl(auto&&...args)noexcept
 	requires(requires{T{ FWD(args)... }; })
 	: m_data{ Identity<T, I>{ FWD(args)... }...}
@@ -143,7 +142,7 @@ public:
 	{
 		U* pBuffer;
 		IterIndex index;
-		INLINE constexpr Iterator& operator++() noexcept { if constexpr (forward) ++index; else --index; return *this; }
+		INLINE constexpr Iterator& operator++()noexcept { if constexpr (forward) ++index; else --index; return *this; }
 		INLINE constexpr bool operator!=($UInt auto iEnd)const noexcept { return index != iEnd; }
 		INLINE constexpr U& operator*() const noexcept
 		{
@@ -181,7 +180,6 @@ public:
 			const IterIndex i{ IterIndex(IterIndex{index} + IterIndex{self.m_iBack} + Index{1}) };
 			return self.m_data[i >= N ? Index(i - N) : Index(i)];
 		}
-		
 	}
 };
 template<class Stream, $Printable<Stream> T, usize N>
@@ -320,7 +318,7 @@ struct DynamicRing :RingBufferImpl<T, Index, Index>
 		IterIndex index;
 		Index size;
 		U* pBuffer;
-		INLINE constexpr Iterator& operator++() noexcept { if constexpr (forward) ++index; else --index; return *this; }
+		INLINE constexpr Iterator& operator++()noexcept { if constexpr (forward) ++index; else --index; return *this; }
 		INLINE constexpr bool operator!=($UInt auto iEnd)const noexcept { return index != iEnd; }
 		INLINE constexpr U& operator*() const noexcept { return pBuffer[index >= size ? index - size : index]; }
 	};

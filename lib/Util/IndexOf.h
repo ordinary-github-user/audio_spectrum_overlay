@@ -1,7 +1,6 @@
 #pragma once
 #include "Compact.h"
 #include "Concepts/Same.h"
-#include "Macro/Consteval.h"
 template<class T, class...Ts>
 requires(($Same<T, Ts>+...) == 1)
 constexpr Compact<sizeof...(Ts)> index_of_type{ [] static
@@ -11,7 +10,7 @@ constexpr Compact<sizeof...(Ts)> index_of_type{ [] static
 	return result;
 }() };
 
-CONSTEVAL bool relaxed_equal(auto l, auto r)noexcept
+consteval bool relaxed_equal(auto l, auto r)noexcept
 {
 	if constexpr (requires{l == r; })return l == r;
 	else return false;

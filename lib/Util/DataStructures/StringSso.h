@@ -36,7 +36,7 @@ private:
 		std::array<T, sso_cap> m_array;//todo: https://wg21.link/P3074
 		usize m_cap;
 	};
-	INLINE constexpr bool sso()const noexcept 
+	INLINE constexpr bool sso()const noexcept
 	{
 #if MSVC//MSVC bug: msvc think (const void*)__builtin_addressof(m_array[0]) != (const void*)&m_array in constexpr context, but is fine with operator[] on non active union member
 		return m_ptr == static_cast<const void*>(__builtin_addressof(m_array[0]));
@@ -136,7 +136,7 @@ public:
 		{
 			if consteval { CTOR_CONST_AT(&m_array); }
 			m_ptr = __builtin_addressof(m_array[0]);
-			Algorithm::copy_ctor(rhs, __builtin_addressof(m_array[0]));
+			Algo::copy_ctor(rhs, __builtin_addressof(m_array[0]));
 		}
 		else
 		{
@@ -187,13 +187,13 @@ public:
 		{
 			if consteval { CTOR_CONST_AT(&m_array); }
 			m_ptr = __builtin_addressof(m_array[0]);
-			Algorithm::copy_ctor(pData, s, __builtin_addressof(m_array[0]));
+			Algo::copy_ctor(pData, s, __builtin_addressof(m_array[0]));
 		}
 		else
 		{
 			m_ptr = ::allocate<T>(s);
 			m_cap = s;
-			Algorithm::copy_ctor(pData, s, m_ptr);
+			Algo::copy_ctor(pData, s, m_ptr);
 		}
 	}
 
@@ -227,12 +227,12 @@ public:
 	constexpr bool empty()const noexcept { return m_size == 0; }
 	constexpr usize capacity()const noexcept { return sso() ? sso_cap : m_cap; }
 
-	template<class Self>constexpr Like<Self, T> front(this Self&& self) noexcept { return *FWD(self).data(); }
-	template<class Self>constexpr Like<Self, T> back(this Self&& self) noexcept { return *(FWD(self).end() - 1); }
-	template<class Self>constexpr Like<Self, T> operator[](this Self&& self, usize index) noexcept { return FWD(self).data()[index]; }
-	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_ptr; }
-	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return self.data(); }
-	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + self.size(); }
+	template<class Self>constexpr Like<Self, T> front(this Self&& self)noexcept { return *FWD(self).data(); }
+	template<class Self>constexpr Like<Self, T> back(this Self&& self)noexcept { return *(FWD(self).end() - 1); }
+	template<class Self>constexpr Like<Self, T> operator[](this Self&& self, usize index)noexcept { return FWD(self).data()[index]; }
+	template<class Self>constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_ptr; }
+	template<class Self>constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return self.data(); }
+	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + self.size(); }
 
 	constexpr void reserve(usize s)noexcept
 	{
@@ -249,7 +249,7 @@ public:
 	constexpr void reserve_impl(usize x)noexcept
 	{
 		T* newPtr{ ::allocate<T>(x) };
-		Algorithm::copy_ctor(m_ptr, m_size, newPtr);
+		Algo::copy_ctor(m_ptr, m_size, newPtr);
 		destruct();
 		m_ptr = newPtr;
 		m_cap = x;
@@ -277,13 +277,13 @@ public:
 		const usize newSize{ size() + s };
 		const usize oldCap{ capacity() };
 		if (newSize > oldCap)
-			reserve_impl(Algorithm::max(oldCap * 2, newSize));
-		Algorithm::copy_ctor(pData, s, data() + m_size);
+			reserve_impl(Algo::max(oldCap * 2, newSize));
+		Algo::copy_ctor(pData, s, data() + m_size);
 		m_size = newSize;
 	}
 
 	constexpr void append(const T* pBegin, const T* pEnd)noexcept { append(pBegin, static_cast<usize>(pEnd - pBegin)); }
-	
+
 	constexpr void append($LinearContainer auto&& view)noexcept { append(view.data(), view.size()); }
 
 	constexpr void insert(usize index, const T* pBegin, usize s)noexcept
@@ -292,7 +292,7 @@ public:
 		const usize oldCap{ capacity() };
 		if (newSize > oldCap)
 		{
-			const usize newCap{ Algorithm::max(oldCap * 2, newSize) };
+			const usize newCap{ Algo::max(oldCap * 2, newSize) };
 			T* newPtr{ ::allocate<T>(newCap) };
 			for (usize i{}; i != index; ++i)
 				CTOR_CONST_AT(newPtr + i, MOV(m_ptr[i]));
@@ -388,8 +388,8 @@ requires
 )
 {
 	Sso<ElementOf<decltype(l)>> result{ uninitialized, l.size() + r.size() };
-	Algorithm::copy_ctor(l, result.data());
-	Algorithm::copy_ctor(r, result.data() + l.size());
+	Algo::copy_ctor(l, result.data());
+	Algo::copy_ctor(r, result.data() + l.size());
 	return result;
 }
 
@@ -397,7 +397,7 @@ template<$LinearContainer Container>
 constexpr Sso<ElementOf<Container>> nullTerminated(Container&& s)noexcept//TODO:Sso&& optimize
 {
 	Sso<ElementOf<Container>> result{ uninitialized, s.size() + 1 };
-	Algorithm::copy_ctor(s, result.data());
+	Algo::copy_ctor(s, result.data());
 	result.back() = ElementOf<Container>{};
 	return result;
 }

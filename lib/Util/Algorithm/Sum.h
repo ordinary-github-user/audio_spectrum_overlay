@@ -2,7 +2,7 @@
 #include <utility>
 #include "../Concepts/ForEach.h"
 #include "../Inline.h"
-namespace Algorithm
+namespace Algo
 {
 	template<class Ret>
 	INLINE constexpr Ret sum($ForEach auto&& container)noexcept

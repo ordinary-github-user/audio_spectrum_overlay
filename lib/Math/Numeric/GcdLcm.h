@@ -7,13 +7,13 @@ namespace Math
 {
 	//TODO:variadic
 	template<$UInt T>
-	NO_SIDE_EFFECTS INLINE constexpr T gcd(T a, T b) noexcept
+	NO_SIDE_EFFECTS INLINE constexpr T gcd(T a, T b)noexcept
 	{
 		return std::gcd(a, b);
 	}
 
 	template<$UInt T>
-	NO_SIDE_EFFECTS INLINE constexpr T lcm(T a, T b) noexcept
+	NO_SIDE_EFFECTS INLINE constexpr T lcm(T a, T b)noexcept
 	{
 		return std::lcm(a,b);
 	}

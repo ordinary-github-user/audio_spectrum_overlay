@@ -21,8 +21,8 @@ namespace Direct2D
 		TextFormat(
 			f32 size = 20.f,
 			const c16* fontFamily = OS(L"consolas\0").data(),
-			DWRITE_FONT_WEIGHT weight = DWRITE_FONT_WEIGHT_EXTRA_LIGHT, 
-			DWRITE_FONT_STYLE style = DWRITE_FONT_STYLE_NORMAL, 
+			DWRITE_FONT_WEIGHT weight = DWRITE_FONT_WEIGHT_EXTRA_LIGHT,
+			DWRITE_FONT_STYLE style = DWRITE_FONT_STYLE_NORMAL,
 			DWRITE_FONT_STRETCH stretch = DWRITE_FONT_STRETCH_ULTRA_CONDENSED,
 			const c16* localName= OS(L"en-us\0").data())noexcept
 		{
@@ -41,7 +41,7 @@ namespace Direct2D
 		explicit operator bool()const noexcept { return ptr(); }
 		IDWriteTextFormat* ptr()const noexcept{ return m_pTextFormat.Get(); }
 		f32 size()const noexcept { return m_pTextFormat->GetFontSize(); }
-		String16 name()const noexcept 
+		String16 name()const noexcept
 		{
 			const u32 len{ m_pTextFormat->GetFontFamilyNameLength() };
 			String16 result{ uninitialized, len + 1 };

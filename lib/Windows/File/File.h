@@ -10,7 +10,7 @@
 #include "../NtStatus.h"
 #include "../Structs/WinStructs.h"
 #include "../WinAPI/NTDLL.h"
-#include "Filepath.h"
+#include "Path.h"
 namespace Windows
 {
 	struct FileDirInfo//FILE_DIRECTORY_INFORMATION
@@ -103,7 +103,7 @@ namespace Windows
 		~BasicFile()noexcept { dispose(); }
 
 		HANDLE handle()const noexcept { return m_handle; }
-		
+
 		bool dispose()noexcept
 		{
 			if (!m_handle)return true;
@@ -115,7 +115,7 @@ namespace Windows
 
 	struct File: BasicFile
 	{
-		bool openDirImpl(const auto& path, bool createIfNotExist, ACCESS_MASK desiredAccess = FILE_LIST_DIRECTORY | FILE_TRAVERSE | SYNCHRONIZE) noexcept
+		bool openDirImpl(const auto& path, bool createIfNotExist, ACCESS_MASK desiredAccess = FILE_LIST_DIRECTORY | FILE_TRAVERSE | SYNCHRONIZE)noexcept
 		{
 			return createImpl(path, desiredAccess, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, createIfNotExist ? FILE_OPEN_IF : FILE_OPEN, FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
 		}
@@ -194,32 +194,32 @@ namespace Windows
 			return createImpl(path, FILE_GENERIC_READ, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT);
 		}
 
-		bool openToReadImpl(const auto& path) noexcept
+		bool openToReadImpl(const auto& path)noexcept
 		{
 			return openImpl(path, FILE_GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
 		}
 
-		bool createToWriteImpl(const auto& path, ACCESS_MASK desiredAccess, bool createIfNotExist) noexcept
+		bool createToWriteImpl(const auto& path, ACCESS_MASK desiredAccess, bool createIfNotExist)noexcept
 		{
 			return createImpl(path, desiredAccess, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, createIfNotExist ? FILE_OVERWRITE_IF : FILE_OVERWRITE, FILE_SYNCHRONOUS_IO_NONALERT);
 		}
 
-		bool openFileToDeleteImpl(const auto& path) noexcept
+		bool openFileToDeleteImpl(const auto& path)noexcept
 		{
 			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE);
 		}
 
-		bool openSymlinkFileToDeleteImpl(const auto& path) noexcept
+		bool openSymlinkFileToDeleteImpl(const auto& path)noexcept
 		{
 			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT);
 		}
 
-		bool openSymlinkDirectoryToDeleteImpl(const auto& path) noexcept
+		bool openSymlinkDirectoryToDeleteImpl(const auto& path)noexcept
 		{
 			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT);
 		}
 
-		//bool createToWriteTransactedImpl(const Transaction& transaction, const auto& path, ACCESS_MASK desiredAccess, bool createIfNotExist) noexcept
+		//bool createToWriteTransactedImpl(const Transaction& transaction, const auto& path, ACCESS_MASK desiredAccess, bool createIfNotExist)noexcept
 		//{
 		//	transaction.start();
 		//	const bool result{ createToWriteImpl(path, desiredAccess, createIfNotExist) };
@@ -234,30 +234,30 @@ namespace Windows
 
 		constexpr File()noexcept {}
 
-		bool openToRead(DosPathView path) noexcept { return openToReadImpl(path); /*return createToRead(path);*/ }
-		bool openToRead(NtPathView path)  noexcept { return openToReadImpl(path); /*return createToRead(path);*/ }
+		bool openToRead(DosPathView path)noexcept { return openToReadImpl(path); /*return createToRead(path);*/ }
+		bool openToRead(NtPathView path)noexcept { return openToReadImpl(path); /*return createToRead(path);*/ }
 
-		bool createToWrite(DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true) noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
-		bool createToWrite(NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true) noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
+		bool createToWrite(DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
+		bool createToWrite(NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
 
-		bool createToWriteDelete(DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE | DELETE, bool createIfNotExist = true) noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
-		bool createToWriteDelete(NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE | DELETE, bool createIfNotExist = true) noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
+		bool createToWriteDelete(DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE | DELETE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
+		bool createToWriteDelete(NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE | DELETE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
 
-		//bool createToWriteTransacted(const Transaction& transaction, DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true) noexcept { return createToWriteTransactedImpl(transaction, path, desiredAccess, createIfNotExist); }
-		//bool createToWriteTransacted(const Transaction& transaction, NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true) noexcept { return createToWriteTransactedImpl(transaction, path, desiredAccess, createIfNotExist); }
+		//bool createToWriteTransacted(const Transaction& transaction, DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteTransactedImpl(transaction, path, desiredAccess, createIfNotExist); }
+		//bool createToWriteTransacted(const Transaction& transaction, NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteTransactedImpl(transaction, path, desiredAccess, createIfNotExist); }
 
-		bool openFileToDelete(DosPathView path) noexcept { return openFileToDeleteImpl(path); }
-		bool openFileToDelete(NtPathView path) noexcept { return openFileToDeleteImpl(path); }
+		bool openFileToDelete(DosPathView path)noexcept { return openFileToDeleteImpl(path); }
+		bool openFileToDelete(NtPathView path)noexcept { return openFileToDeleteImpl(path); }
 
 		bool openDirToDelete(NtPathView path)noexcept { return openDirImpl(path, false, DELETE | FILE_LIST_DIRECTORY | FILE_TRAVERSE | SYNCHRONIZE); }
 		bool openDirToDelete(DosPathView path)noexcept { return openDirImpl(path, false, DELETE | FILE_LIST_DIRECTORY | FILE_TRAVERSE | SYNCHRONIZE); }
 
-		bool openSymlinkFileToDelete(DosPathView path) noexcept { return openSymlinkFileToDeleteImpl(path); }
-		bool openSymlinkFileToDelete(NtPathView path) noexcept { return openSymlinkFileToDeleteImpl(path); }
+		bool openSymlinkFileToDelete(DosPathView path)noexcept { return openSymlinkFileToDeleteImpl(path); }
+		bool openSymlinkFileToDelete(NtPathView path)noexcept { return openSymlinkFileToDeleteImpl(path); }
 
-		bool openSymlinkDirectoryToDelete(DosPathView path) noexcept { return openSymlinkDirectoryToDeleteImpl(path); }
-		bool openSymlinkDirectoryToDelete(NtPathView path) noexcept { return openSymlinkDirectoryToDeleteImpl(path); }
-		
+		bool openSymlinkDirectoryToDelete(DosPathView path)noexcept { return openSymlinkDirectoryToDeleteImpl(path); }
+		bool openSymlinkDirectoryToDelete(NtPathView path)noexcept { return openSymlinkDirectoryToDeleteImpl(path); }
+
 		bool createDevice(NtPathView path, ACCESS_MASK desiredAccess = FILE_READ_DATA | FILE_WRITE_DATA, u32 fileAttributes = 0, u32 shareAccess = FILE_SHARE_READ | FILE_SHARE_WRITE, u32 createDisposition = FILE_OPEN | FILE_CREATE, u32 createOptions = 0)noexcept
 		{
 			return createImpl(path, desiredAccess, fileAttributes, shareAccess, createDisposition, createOptions);
@@ -303,7 +303,7 @@ namespace Windows
 
 		Opt<u64> size()const noexcept
 		{
-			if (const Opt<FILE_STANDARD_INFO> optInfo{ standardInfo() }; optInfo)
+			if (const Opt<FILE_STANDARD_INFO> optInfo{ standardInfo() })
 				return static_cast<u64>(optInfo->EndOfFile.QuadPart);
 			else
 				return {};
@@ -385,7 +385,7 @@ namespace Windows
 				info.Flags = flag;
 				info.RootDirectory = nullptr;
 				info.FileNameLength = static_size<Name> * sizeof(c16);
-				Algorithm::copy_assign(filename, &info.FileName[0]);
+				Algo::copy_assign(filename, &info.FileName[0]);
 				IO_STATUS_BLOCK ioStatusBlock;
 				return NT_SUCCESS(NTDLL::NtSetInformationFile(m_handle, &ioStatusBlock, &info, sizeof(info), FileInformationClass::FileRenameInformationEx));
 			}
@@ -395,7 +395,7 @@ namespace Windows
 				reinterpret_cast<FILE_RENAME_INFORMATION_EX<1>*>(buffer.data())->Flags = flag;
 				reinterpret_cast<FILE_RENAME_INFORMATION_EX<1>*>(buffer.data())->RootDirectory = nullptr;
 				reinterpret_cast<FILE_RENAME_INFORMATION_EX<1>*>(buffer.data())->FileNameLength = static_cast<u32>(filename.size() * sizeof(c16));
-				Algorithm::copy_assign(filename, &reinterpret_cast<FILE_RENAME_INFORMATION_EX<1>*>(buffer.data())->FileName[0]);
+				Algo::copy_assign(filename, &reinterpret_cast<FILE_RENAME_INFORMATION_EX<1>*>(buffer.data())->FileName[0]);
 				IO_STATUS_BLOCK ioStatusBlock;
 				return NT_SUCCESS(NTDLL::NtSetInformationFile(m_handle, &ioStatusBlock, buffer.data(), static_cast<u32>(buffer.size()), FileInformationClass::FileRenameInformationEx));
 			}
@@ -457,7 +457,7 @@ inline bool deleteFile(Windows::DosPathView path)noexcept { return deleteFile(Wi
 
 inline bool deleteEmptyDir(const auto& filename)noexcept
 {
-	Windows::File file; 
+	Windows::File file;
 	return file.openDirToDelete(filename) && file.deleteFileOrEmptyDirOrSymlink();
 }
 

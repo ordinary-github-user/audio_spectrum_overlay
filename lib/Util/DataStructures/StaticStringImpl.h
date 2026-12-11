@@ -7,7 +7,6 @@
 #include "../Concepts/LinearContainer.h"
 #include "../Concepts/String.h"
 #include "../Constant.h"
-#include "../Macro/Consteval.h"
 #include "../Macro/MovForward.h"
 #include "../StringImpl.h"
 #include "../Tags/Uninitialized.h"
@@ -42,15 +41,15 @@ struct StaticString: StringImpl
 #endif
 	}
 
-	INLINE CONSTEVAL StaticString(const T(&s)[N + 1])noexcept : StaticString{ __builtin_addressof(s[0]), __builtin_addressof(s[N]) } {}
-	INLINE constexpr StaticString(const StaticString& s) noexcept :m_data{ s.m_data }, m_size{ s.m_size }{}
-	INLINE constexpr StaticString(T const* pBegin, T const* pEnd) noexcept :m_size{ static_cast<Index>(pEnd - pBegin) }
+	INLINE consteval StaticString(const T(&s)[N + 1])noexcept : StaticString{ __builtin_addressof(s[0]), __builtin_addressof(s[N]) } {}
+	INLINE constexpr StaticString(const StaticString& s)noexcept :m_data{ s.m_data }, m_size{ s.m_size }{}
+	INLINE constexpr StaticString(T const* pBegin, T const* pEnd)noexcept :m_size{ static_cast<Index>(pEnd - pBegin) }
 	{
 		if consteval { CTOR_CONST_AT(&m_data); }
 		for (T* p{ m_data.data() }; pBegin != pEnd; ++p, ++pBegin)
 			*p = *pBegin;
 	}
-	INLINE constexpr StaticString($LinearContainerOf<T> auto&& s) noexcept :StaticString{ s.data(), s.data() + s.size() } {}
+	INLINE constexpr StaticString($LinearContainerOf<T> auto&& s)noexcept :StaticString{ s.data(), s.data() + s.size() } {}
 
 	INLINE constexpr StaticString& operator=(const StaticString& s)noexcept { m_data = s.m_data; m_size = s.m_size; return *this; }
 
@@ -59,14 +58,14 @@ struct StaticString: StringImpl
 
 	INLINE constexpr void modify_size(Index size)noexcept { m_size = size; }
 
-	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self) noexcept { return FWD(self).m_data[0]; }
-	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self) noexcept { return FWD(self).m_data[self.m_size - 1]; }
-	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index) noexcept { return FWD(self).m_data[index]; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_data.data(); }
-	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return self.m_data.data(); }
-	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + self.m_size; }
+	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self)noexcept { return FWD(self).m_data[0]; }
+	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self)noexcept { return FWD(self).m_data[self.m_size - 1]; }
+	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Index index)noexcept { return FWD(self).m_data[index]; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_data.data(); }
+	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return self.m_data.data(); }
+	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + self.m_size; }
 
-	INLINE static CONSTEVAL Index capacity()noexcept { return N; }
+	INLINE static consteval Index capacity()noexcept { return N; }
 
 	INLINE constexpr void clear()noexcept { m_size = 0; }
 

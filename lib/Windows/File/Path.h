@@ -30,7 +30,7 @@ namespace Windows
 
 #define PATH_IMPL\
 	template<class Self>\
-	constexpr PathView<Self> parent_path(this Self&& self) noexcept\
+	constexpr PathView<Self> parent_path(this Self&& self)noexcept\
 	{\
 		if (self.m_data.size() > 1)\
 			for (const c16* p{ self.m_data.back() == '\\' ? self.m_data.end() - 2 : self.m_data.end() - 1 }; p != self.m_data.begin(); --p)\
@@ -38,7 +38,7 @@ namespace Windows
 					return PathView<Self>{ self.m_data.data(), p + 1 };\
 		return PathView<Self>{};\
 	}\
-	constexpr StringView16 filename(this auto&& self) noexcept\
+	constexpr StringView16 filename(this auto&& self)noexcept\
 	{\
 		if (self.m_data.size() > 1)\
 			for (auto idx{ self.m_data.size() }; idx--;)\
@@ -46,13 +46,13 @@ namespace Windows
 					return { &self.m_data[idx + 1], self.m_data.end() };\
 		return self.m_data;\
 	}\
-	constexpr StringView16 filenameWithoutExtension(this auto&& self) noexcept\
+	constexpr StringView16 filenameWithoutExtension(this auto&& self)noexcept\
 	{\
 		const StringView16 fullname{ self.filename() };\
 		if (const c16* pDot{ fullname.rfind('.') })return { fullname.data(), pDot };\
 		else                                       return fullname;\
 	}\
-	constexpr StringView16 extension(this auto&& self) noexcept\
+	constexpr StringView16 extension(this auto&& self)noexcept\
 	{\
 		const StringView16 fullname{ self.filename() };\
 		if (const c16* pDot{ fullname.rfind('.') })return { pDot, fullname.end() };\
@@ -62,9 +62,9 @@ namespace Windows
 	INLINE constexpr auto begin(this auto&& self)noexcept{return self.m_data.begin();}\
 	INLINE constexpr auto data (this auto&& self)noexcept{return self.m_data.data(); }\
 	INLINE constexpr auto end  (this auto&& self)noexcept{return self.m_data.end();  }\
-	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> front(this Self&& self) noexcept { return self.m_data.front(); }\
-	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> back(this Self&& self) noexcept { return self.m_data.back(); }\
-	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> operator[](this Self&& self, decltype(self.size()) index) noexcept { return self.m_data[index]; }
+	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> front(this Self&& self)noexcept { return self.m_data.front(); }\
+	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> back(this Self&& self)noexcept { return self.m_data.back(); }\
+	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> operator[](this Self&& self, decltype(self.size()) index)noexcept { return self.m_data[index]; }
 
 	struct DosPathView
 	{
@@ -139,14 +139,14 @@ namespace Windows
 		constexpr NtPath()noexcept = default;
 
 		explicit constexpr NtPath($Constructible<String16> auto&& str)noexcept requires(!$Path<decltype(str)>) :m_data{ FWD(str) } {}
-		
+
 		constexpr NtPath(Uninitialized, usize size)noexcept :m_data{ uninitialized, size } {}
 
 		constexpr NtPath(DosPathView dospath)noexcept :m_data{ uninitialized, 4 + dospath.m_data.size() }//TODO operator+
 		{
-			if consteval{ Algorithm::fwd_ctor(FixedString{LR"(\??\)"}, m_data.data()); }
-			else        { Algorithm::fwd_ctor(         OS(LR"(\??\)"), m_data.data()); }
-			/*          */Algorithm::fwd_ctor(         dospath.m_data, m_data.data() + 4);
+			if consteval{ Algo::fwd_ctor(FixedString{LR"(\??\)"}, m_data.data()); }
+			else        { Algo::fwd_ctor(         OS(LR"(\??\)"), m_data.data()); }
+			/*          */Algo::fwd_ctor(         dospath.m_data, m_data.data() + 4);
 		}
 
 		explicit constexpr NtPath(NtPathView str)noexcept :m_data{ str.m_data } {}
@@ -162,7 +162,7 @@ namespace Windows
 		constexpr void clear()noexcept { m_data.clear(); }
 
 		constexpr operator NtPathView()const noexcept { return NtPathView{ m_data }; }
-		
+
 		//\??\c:\abc.txt
 		//\Device\HarddiskVolume3\abc.txt
 		//explicit constexpr operator DosPathView()const noexcept { return DosPathView{ m_data.substr(4) }; }
@@ -220,7 +220,7 @@ namespace Windows
 		requires
 		(
 			$AnyOf<std::remove_cvref_t<decltype(filepath)>, Path, PathView<Path>> &&
-			rhs.size() > 0 && 
+			rhs.size() > 0 &&
 			rhs[0] != '\\' &&
 			!rhs.template starts_with<L"..\\">() &&
 			!rhs.template starts_with<L".\\">() &&
@@ -246,7 +246,7 @@ namespace Windows
 	INLINE constexpr NtPath  operator/(NtPathView  filepath, $TString auto rhs)noexcept { return details::pathAppend<NtPath , rhs.chars>(filepath); }
 }
 
-STATIC_ASSERT(Windows::DosPathView{ LR"(c:\abc.txt)" } == 
+STATIC_ASSERT(Windows::DosPathView{ LR"(c:\abc.txt)" } ==
 			  Windows::DosPathView{ LR"(C:\AbC.TxT)" });
 
 STATIC_ASSERT(Windows::NtPath{ StringView16{LR"(\??\c:\abc.txt)"} } ==

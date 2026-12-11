@@ -117,10 +117,10 @@ public:
 
 	static constexpr void print(auto& os)noexcept
 	{
-		static constexpr auto maxNameLen{ compact<Algorithm::max(binds::name.size()...)> };
-		[&] <usize...I>(std::index_sequence<I...>) 
+		static constexpr auto maxNameLen{ compact<Algo::max(binds::name.size()...)> };
+		[&] <usize...I>(std::index_sequence<I...>)
 		{
-			(..., [&] 
+			(..., [&]
 			{
 				using Bind = TYPE_AT<I, binds...>;
 				static constexpr FixedString name{ Bind::name };
@@ -154,7 +154,7 @@ namespace details::KeyStatesTest
 	{
 		KeyStates
 		<
-			[](TestKey)static{return true; }, 
+			[](TestKey)static{return true; },
 			StaticKeybind<"bind#0", a>,
 			DynamicKeybind<"bind#1",[]static -> auto&{return b; }>,
 			DynamicKeybind<"bind#2",[]static -> auto&{return key; }>,

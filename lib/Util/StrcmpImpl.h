@@ -232,7 +232,7 @@ namespace Strcmp
 					result.push_back(pEntry->lastChoice);
 					pEntry = dp + pEntry->lastChoice.offset;
 				}
-				Algorithm::sort(result,[](const CmpEntry<Index>& l, const CmpEntry<Index>& r) static
+				Algo::sort(result,[](const CmpEntry<Index>& l, const CmpEntry<Index>& r) static
 				{
 					if (!l.simd() && r.simd())return true;
 					if (l.simd() && !r.simd())return false;
@@ -313,7 +313,7 @@ namespace Strcmp
 			else if constexpr (entry.size == 32) { const auto x{_mm256_loadu_si256(reinterpret_cast<const __m256i*>(ptr + entry.offset))}; return u32(-1) == (u32)_mm256_movemask_epi8(_mm_or_si256(_mm256_cmpeq_epi16(x, lower), _mm256_cmpeq_epi16(x, upper))); }
 #endif
 		}
-		template<auto...I>
+		template<usize...I>
 		INLINE static constexpr bool matchImpl($Size<sizeof(T)> auto* ptr, std::index_sequence<I...>)noexcept
 		{
 			return (... && matchEntry<entries[I]>(ptr, std::make_index_sequence<entries[I].size / sizeof(T)>{}));
@@ -324,8 +324,8 @@ namespace Strcmp
 			if consteval
 			{
 				for (auto i{ s.size() }; i--;)
-					if (case_sensitive ? 
-						(__builtin_bit_cast(U, ptr[i]) != __builtin_bit_cast(U, s[i])) : 
+					if (case_sensitive ?
+						(__builtin_bit_cast(U, ptr[i]) != __builtin_bit_cast(U, s[i])) :
 						(__builtin_bit_cast(U, ptr[i]) != __builtin_bit_cast(U, tolower<encoding>(s[i])) && __builtin_bit_cast(U, ptr[i]) != __builtin_bit_cast(U, toupper<encoding>(s[i]))))
 						return false;
 				return true;

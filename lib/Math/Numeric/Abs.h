@@ -8,7 +8,7 @@
 namespace Math
 {
 	template<class T>
-	NO_SIDE_EFFECTS INLINE constexpr T abs(const T x) noexcept
+	NO_SIDE_EFFECTS INLINE constexpr T abs(const T x)noexcept
 	{
 		STATIC_ASSERT(!$Int<T>, "call uabs instead");
 		if constexpr ($Floating<T>)
@@ -33,7 +33,7 @@ namespace Math
 	}
 
 	template<$SInt T>
-	NO_SIDE_EFFECTS INLINE constexpr std::make_unsigned_t<T> uabs(const T x) noexcept
+	NO_SIDE_EFFECTS INLINE constexpr std::make_unsigned_t<T> uabs(const T x)noexcept
 	{
 		using U = std::make_unsigned_t<T>;
 		return x < T{} ? static_cast<U>(U{} - static_cast<U>(x)) : static_cast<U>(x);

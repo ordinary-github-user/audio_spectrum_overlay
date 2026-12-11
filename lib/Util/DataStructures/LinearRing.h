@@ -5,7 +5,6 @@
 #include "../Concepts/Printable.h"
 #include "../Crash.h"
 #include "../Iota.h"
-#include "../Macro/Consteval.h"
 #include "../Macro/NoCopyMove.h"
 #include "../Macro/PlacementNew.h"
 #include "../NextAligned.h"
@@ -43,15 +42,15 @@ struct LinearRingImpl
 	template<class Self>INLINE LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_pBuffer + self.capacity() + self.m_iBack + 1 - self.size(); }
 	template<class Self>INLINE LikePtr<Self, T> begin(this Self&& self)noexcept { return self.m_pBuffer + self.capacity() + self.m_iBack + 1 - self.size(); }
 	template<class Self>INLINE LikePtr<Self, T> end(this Self&& self)noexcept { return self.m_pBuffer + self.capacity() + self.m_iBack + 1; }
-	template<class Self>INLINE ReversePointer<LikePtr<Self, T>> rbegin(this Self&& self) noexcept { return ReversePointer<LikePtr<Self, T>>{ self.end() }; }
-	template<class Self>INLINE ReversePointer<LikePtr<Self, T>> rend(this Self&& self) noexcept { return ReversePointer<LikePtr<Self, T>>{ self.begin() }; }
+	template<class Self>INLINE ReversePointer<LikePtr<Self, T>> rbegin(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{ self.end() }; }
+	template<class Self>INLINE ReversePointer<LikePtr<Self, T>> rend(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{ self.begin() }; }
 #else
 	//when empty(), m_pBuffer is invalid. "pointer+int" is ub https://eel.is/c++draft/expr.add. hence the workaround
 	template<class Self>INLINE UPointer<LikePtr<Self, T>> data(this Self&& self)noexcept { return UPointer<LikePtr<Self, T>>{ self.m_pBuffer } + self.capacity() + self.m_iBack + 1 - self.size(); }
 	template<class Self>INLINE UPointer<LikePtr<Self, T>> begin(this Self&& self)noexcept { return UPointer<LikePtr<Self, T>>{ self.m_pBuffer } + self.capacity() + self.m_iBack + 1 - self.size(); }
 	template<class Self>INLINE UPointer<LikePtr<Self, T>> end(this Self&& self)noexcept { return UPointer<LikePtr<Self, T>>{ self.m_pBuffer } + self.capacity() + self.m_iBack + 1; }
-	template<class Self>INLINE UReversePointer<LikePtr<Self, T>> rbegin(this Self&& self) noexcept { return UReversePointer<LikePtr<Self, T>>{ self.m_pBuffer } - self.capacity() - self.m_iBack; }
-	template<class Self>INLINE UReversePointer<LikePtr<Self, T>> rend(this Self&& self) noexcept { return UReversePointer<LikePtr<Self, T>>{ self.m_pBuffer } - self.capacity() - self.m_iBack + self.size(); }
+	template<class Self>INLINE UReversePointer<LikePtr<Self, T>> rbegin(this Self&& self)noexcept { return UReversePointer<LikePtr<Self, T>>{ self.m_pBuffer } - self.capacity() - self.m_iBack; }
+	template<class Self>INLINE UReversePointer<LikePtr<Self, T>> rend(this Self&& self)noexcept { return UReversePointer<LikePtr<Self, T>>{ self.m_pBuffer } - self.capacity() - self.m_iBack + self.size(); }
 #endif
 
 	template<class Self>
@@ -73,7 +72,7 @@ struct LinearRingImpl
 		return FWD_LIKE(self, self.m_pBuffer[self.capacity() + self.m_iBack]);
 	}
 
-	INLINE void reset(this auto&& self, auto&&...args) noexcept
+	INLINE void reset(this auto&& self, auto&&...args)noexcept
 	requires(requires{T{ FWD(args)... }; })
 	{
 		for (T& x : self)
@@ -193,8 +192,8 @@ public:
 		if (!Base::deallocate()) [[unlikely]]
 			CRASH();
 	}
-	static CONSTEVAL Index size()noexcept { return N; }
-	static CONSTEVAL bool empty()noexcept { return !size(); }
+	static consteval Index size()noexcept { return N; }
+	static consteval bool empty()noexcept { return !size(); }
 };
 
 template<$NotCvref T>

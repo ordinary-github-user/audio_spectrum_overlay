@@ -10,7 +10,7 @@ namespace Pattern
 	struct Ignored
 	{
 		static constexpr u8 size{ 1 };
-		INLINE static constexpr bool match(auto const*) noexcept { return true; }
+		INLINE static constexpr bool match(auto const*)noexcept { return true; }
 	};
 	template<FixedString s, Strcmp::Encoding encoding = Strcmp::Encoding::ascii, bool case_sensitive = true>
 	struct Exact
@@ -23,7 +23,7 @@ namespace Pattern
 	struct Any
 	{
 		static constexpr auto size{ (u8{},...,Ts::size) }; STATIC_ASSERT(((size == Ts::size)&&...));
-		INLINE static constexpr bool match(auto const* p) noexcept { return (Ts::match(p) || ...); }
+		INLINE static constexpr bool match(auto const* p)noexcept { return (Ts::match(p) || ...); }
 	};
 	template<class...>struct ConcatImpl;
 	template<usize...I, class...P>
@@ -57,7 +57,7 @@ namespace Pattern
 	struct Range
 	{
 		static constexpr u8 size{ 1 };
-		INLINE static constexpr bool match(auto const* p) noexcept { return p[0] >= InclusiveMin && p[0] <= InclusiveMax; }
+		INLINE static constexpr bool match(auto const* p)noexcept { return p[0] >= InclusiveMin && p[0] <= InclusiveMax; }
 	};
 
 	using Number = Range<'0', '9'>;

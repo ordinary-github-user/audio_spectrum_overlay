@@ -6,7 +6,6 @@
 #include "ElementAt.h"
 #include "FunctionName.h"
 #include "Inline.h"
-#include "Macro/Consteval.h"
 #include "Macro/If.h"
 #include "Macro/MovForward.h"
 #include "Traits/Like.h"
@@ -48,7 +47,7 @@ namespace details
 	template<class T>constexpr bool is_aggregate_constructible_from_n<T,31>{requires{T{{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}};}};
 	#if MSVC || GCC//msvc bug, gcc bug
 		template<class T, usize Min, usize Range>
-		CONSTEVAL usize max_ctor_arity()noexcept
+		consteval usize max_ctor_arity()noexcept
 		{
 			/* */if constexpr (Range == 0)return Min - 1;
 			else if constexpr (Range == 1)return is_aggregate_constructible_from_n<T, Min> ? Min : Min - 1;
@@ -130,10 +129,10 @@ namespace details
 #else
 	template<auto&& V>
 #endif
-	CONSTEVAL auto field_name()noexcept
+	consteval auto field_name()noexcept
 	{
 		static constexpr FixedString functionName{ FUNCTION_NAME };
-		static constexpr StaticString fieldName{ [] static CONSTEVAL
+		static constexpr StaticString fieldName{ [] static consteval
 		{
 			StaticString result{ functionName };
 	#if MSVC
@@ -193,7 +192,7 @@ namespace Aggregate
 				else if constexpr (Range == 1)return details::is_aggregate_constructible_from_n<std::remove_cvref_t<T>, Min> ? Min : Min - 1;
 				else if constexpr (self.template operator()<Min, Range / 2>() == (Min + Range / 2) - 1) return self.template operator()<Min + Range / 2, (Range + 1) / 2>();
 				else return self.template operator()<Min, Range / 2>();
-			}()> 
+			}()>
 		};
 	#endif
 

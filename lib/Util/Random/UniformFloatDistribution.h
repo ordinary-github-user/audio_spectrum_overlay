@@ -13,7 +13,7 @@ struct UniformFloatDistribution<T, min, max>
 {
 	template<class Generator>
 	requires(std::remove_cvref_t<Generator>::min() == 0)
-	static constexpr T operator()(Generator&& generator) noexcept
+	static constexpr T operator()(Generator&& generator)noexcept
 	{
 		PRAGMA_MSVC(warning(push)); PRAGMA_MSVC(warning(disable : 4056));
 		static constexpr T distance{ max - min };

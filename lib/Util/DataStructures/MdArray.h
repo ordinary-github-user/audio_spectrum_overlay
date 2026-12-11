@@ -40,12 +40,12 @@ public:
 	requires(index < sizeof...(Ns))
 	INLINE constexpr TYPE_AT<index, Ns...> extend()const noexcept { return get<index>(m_extends); }
 	INLINE constexpr RealIndex size()const noexcept { return (... * get<I>(m_extends)); }
-	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self) noexcept { ASSERT(!self.empty()); return FWD(self).m_ptr[0]; }
-	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self) noexcept { ASSERT(!self.empty()); return FWD(self).m_ptr[self.size() - 1]; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self) noexcept { return self.m_ptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self) noexcept { return self.m_ptr; }
-	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self) noexcept { return self.begin() + self.size(); }
-	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Ns...indexes) noexcept
+	template<class Self>INLINE constexpr Like<Self, T> front(this Self&& self)noexcept { ASSERT(!self.empty()); return FWD(self).m_ptr[0]; }
+	template<class Self>INLINE constexpr Like<Self, T> back(this Self&& self)noexcept { ASSERT(!self.empty()); return FWD(self).m_ptr[self.size() - 1]; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> data(this Self&& self)noexcept { return self.m_ptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> begin(this Self&& self)noexcept { return self.m_ptr; }
+	template<class Self>INLINE constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + self.size(); }
+	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Ns...indexes)noexcept
 	{
 		RealIndex realIndex{};
 #if __cpp_pack_indexing >= 202311L
@@ -56,7 +56,7 @@ public:
 		ASSERT(self.size() > realIndex);
 		return FWD(self).m_ptr[realIndex];
 	}
-	template<class Self>INLINE constexpr LikePtr<Self, T> ptr(this Self&& self, Ns...indexes) noexcept
+	template<class Self>INLINE constexpr LikePtr<Self, T> ptr(this Self&& self, Ns...indexes)noexcept
 	{
 		RealIndex realIndex{};
 #if __cpp_pack_indexing >= 202311L

@@ -14,7 +14,6 @@
 #include "../Constant.h"
 #include "../DataStructures/OptionalImpl.h"
 #include "../Inline.h"
-#include "../Macro/Consteval.h"
 #include "../Macro/If.h"
 #include "../Run.h"
 #include "../Tags/Uninitialized.h"
@@ -115,7 +114,7 @@ namespace details::TscImpl
 						return (u64)Math::ceil(lo * constant<indexCeil - index> +hi * constant<index - indexFloor>);
 					}
 #else
-					Algorithm::quicksort_recursive(tscIntervals, Less{});
+					Algo::quicksort_recursive(tscIntervals, Less{});
 					if constexpr (indexFloor == indexCeil)
 						return tscIntervals[indexFloor];
 					else if constexpr (indexFloor + 1 == indexCeil)
@@ -167,10 +166,8 @@ namespace details::TscImpl
 		}
 		INLINE void calibrate()noexcept
 		{
-			if (const Opt<T> result{ askWindowsForCalibrationResult() }; result) [[likely]]
-				unitPerTsc = *result;
-			else
-				unitPerTsc = calibrateImpl();
+			if (const Opt<T> result{ askWindowsForCalibrationResult() }) [[likely]]   unitPerTsc = *result;
+			else                                                         [[unlikely]] unitPerTsc = calibrateImpl();
 		}
 	};
 
@@ -187,13 +184,13 @@ namespace details::TscImpl
 		i64 m_data;
 	public:
 		INLINE explicit TimePointDiff(Uninitialized)noexcept {}
-		INLINE CONSTEVAL explicit TimePointDiff()noexcept : m_data{} {}
+		INLINE consteval explicit TimePointDiff()noexcept : m_data{} {}
 		INLINE constexpr explicit TimePointDiff(i64 value)noexcept : m_data{ value } {}
 		INLINE constexpr i64 count()const noexcept { return m_data; }//in tsc
-		INLINE friend constexpr TimePointDiff operator+(TimePointDiff l, TimePointDiff r) noexcept { return TimePointDiff{ l.m_data + r.m_data }; }
-		INLINE friend constexpr TimePointDiff operator-(TimePointDiff l, TimePointDiff r) noexcept { return TimePointDiff{ l.m_data - r.m_data }; }
-		INLINE friend constexpr TimePointDiff& operator+=(TimePointDiff& l, TimePointDiff r) noexcept { l.m_data += r.m_data; return l; }
-		INLINE friend constexpr TimePointDiff& operator-=(TimePointDiff& l, TimePointDiff r) noexcept { l.m_data -= r.m_data; return l; }
+		INLINE friend constexpr TimePointDiff operator+(TimePointDiff l, TimePointDiff r)noexcept { return TimePointDiff{ l.m_data + r.m_data }; }
+		INLINE friend constexpr TimePointDiff operator-(TimePointDiff l, TimePointDiff r)noexcept { return TimePointDiff{ l.m_data - r.m_data }; }
+		INLINE friend constexpr TimePointDiff& operator+=(TimePointDiff& l, TimePointDiff r)noexcept { l.m_data += r.m_data; return l; }
+		INLINE friend constexpr TimePointDiff& operator-=(TimePointDiff& l, TimePointDiff r)noexcept { l.m_data -= r.m_data; return l; }
 		INLINE T toUnits() const noexcept { return static_cast<T>(m_data) * g_frequency<T,ratio>.unitPerTsc; }
 		INLINE T toSeconds() const noexcept { return toUnits() * secPerUnit; }
 		INLINE static TimePointDiff seconds(T seconds)noexcept { return TimePointDiff{ static_cast<i64>(seconds * unitPerSec / g_frequency<T,ratio>.unitPerTsc) }; }
@@ -201,7 +198,7 @@ namespace details::TscImpl
 		template<class Stream>
 		INLINE friend constexpr Stream& operator<<(Stream& os, const TimePointDiff timePointDiff)noexcept { os << Duration<T, ratio>{ timePointDiff }; return os; }
 	};
-	
+
 	template<$Floating T, class ratio>
 	requires(ratio::num > 0 && ratio::den > 0 && Math::isFinite(T(ratio::den) / T(ratio::num)))
 	struct TimePoint<T, ratio>
@@ -210,9 +207,9 @@ namespace details::TscImpl
 	private:
 		u64 m_data;
 	public:
-		INLINE IF_ELSE(MSVC, constexpr, CONSTEVAL) TimePoint()noexcept : m_data{} {}
+		INLINE IF_ELSE(MSVC, constexpr, consteval) TimePoint()noexcept : m_data{} {}
 		INLINE constexpr TimePoint(u64 tsc)noexcept : m_data{ tsc } {}
-		INLINE static TimePoint now()noexcept 
+		INLINE static TimePoint now()noexcept
 		{
 	#if TSC_USE_RDTSC
 			return __rdtsc();
@@ -222,11 +219,11 @@ namespace details::TscImpl
 	#endif
 		}
 		INLINE constexpr u64 count()const noexcept { return m_data; }//in tsc
-		INLINE friend constexpr TimePointDiff<T, ratio> operator-(TimePoint l, TimePoint r) noexcept { return TimePointDiff<T, ratio>{ static_cast<i64>(l.m_data) - static_cast<i64>(r.m_data) }; }
-		INLINE friend constexpr TimePoint operator-(TimePoint l, TimePointDiff<T, ratio> r) noexcept { return TimePoint{ l.m_data - r.count() }; }
-		INLINE friend constexpr TimePoint operator+(TimePoint l, TimePointDiff<T, ratio> r) noexcept { return TimePoint{ l.m_data + r.count() }; }
-		INLINE friend constexpr TimePoint operator+(TimePointDiff<T, ratio> l, TimePoint r) noexcept { return TimePoint{ l.count() + r.m_data }; }
-		INLINE friend constexpr TimePoint& operator-=(TimePoint& l, TimePointDiff<T, ratio> r) noexcept { l.m_data -= r.count(); return l; }
+		INLINE friend constexpr TimePointDiff<T, ratio> operator-(TimePoint l, TimePoint r)noexcept { return TimePointDiff<T, ratio>{ static_cast<i64>(l.m_data) - static_cast<i64>(r.m_data) }; }
+		INLINE friend constexpr TimePoint operator-(TimePoint l, TimePointDiff<T, ratio> r)noexcept { return TimePoint{ l.m_data - r.count() }; }
+		INLINE friend constexpr TimePoint operator+(TimePoint l, TimePointDiff<T, ratio> r)noexcept { return TimePoint{ l.m_data + r.count() }; }
+		INLINE friend constexpr TimePoint operator+(TimePointDiff<T, ratio> l, TimePoint r)noexcept { return TimePoint{ l.count() + r.m_data }; }
+		INLINE friend constexpr TimePoint& operator-=(TimePoint& l, TimePointDiff<T, ratio> r)noexcept { l.m_data -= r.count(); return l; }
 	};
 	template<$Floating T, class ratio>
 	requires(ratio::num > 0 && ratio::den > 0 && Math::isFinite(T(ratio::den) / T(ratio::num)))
@@ -238,7 +235,7 @@ namespace details::TscImpl
 		INLINE constexpr explicit Duration(T unit)noexcept : m_data{ unit } {}
 	public:
 		INLINE Duration(TimePointDiff<T, ratio> timePointDiff)noexcept :m_data{ timePointDiff.count() * g_frequency<T,ratio>.unitPerTsc} {}
-		INLINE IF_ELSE(MSVC, constexpr, CONSTEVAL) Duration()noexcept : m_data{} {}
+		INLINE IF_ELSE(MSVC, constexpr, consteval) Duration()noexcept : m_data{} {}
 		INLINE constexpr explicit operator bool()const noexcept { return m_data != 0; }
 		INLINE constexpr explicit operator T()const noexcept { return m_data; }
 		INLINE constexpr explicit operator T&()noexcept { return m_data; }
@@ -249,24 +246,24 @@ namespace details::TscImpl
 		INLINE constexpr T toSeconds()      const noexcept { return m_data * constant<secPerUnit * T(1.)>; }
 		INLINE constexpr T toMinutes()      const noexcept { return m_data * constant<secPerUnit * T(0.01666666666666666666666666666)>; }
 		INLINE constexpr T toHours()        const noexcept { return m_data * constant<secPerUnit * T(0.0002777777777777777777777777)>; }
-		INLINE static constexpr Duration nanoseconds	(T ns) noexcept { return Duration{ ns  * constant<unitPerSec * T(0.000000001)> }; }
+		INLINE static constexpr Duration nanoseconds	(T ns)noexcept { return Duration{ ns  * constant<unitPerSec * T(0.000000001)> }; }
 		INLINE static constexpr Duration microseconds	(T mcs)noexcept { return Duration{ mcs * constant<unitPerSec * T(0.000001)> }; }
-		INLINE static constexpr Duration milliseconds	(T ms) noexcept { return Duration{ ms  * constant<unitPerSec * T(0.001)> }; }
-		INLINE static constexpr Duration seconds		(T s)  noexcept { return Duration{ s   * constant<unitPerSec * T(1)> }; }
-		INLINE static constexpr Duration minutes		(T m)  noexcept { return Duration{ m   * constant<unitPerSec * T(60)> }; }
-		INLINE static constexpr Duration hours			(T h)  noexcept { return Duration{ h   * constant<unitPerSec * T(3600)> }; }
-		INLINE static constexpr Duration infinity() noexcept { return Duration{ std::numeric_limits<T>::infinity() }; }
-		INLINE friend constexpr Duration& operator+=(Duration& l, Duration r) noexcept { l.m_data += r.m_data; return l; }
-		INLINE friend constexpr Duration& operator-=(Duration& l, Duration r) noexcept { l.m_data -= r.m_data; return l; }
-		INLINE friend constexpr Duration operator+(Duration l, Duration r) noexcept { return Duration{ l.m_data + r.m_data }; }
-		INLINE friend constexpr Duration operator-(Duration l, Duration r) noexcept { return Duration{ l.m_data - r.m_data }; }
-		INLINE friend constexpr Duration& operator*=(Duration& l, T r) noexcept { l.m_data *= r; return l; }
-		INLINE friend constexpr Duration& operator/=(Duration& l, T r) noexcept { l.m_data /= r; return l; }
-		INLINE friend constexpr Duration operator*(Duration l, T r) noexcept { return Duration{ l.m_data * r }; }
-		INLINE friend constexpr Duration operator/(Duration l, T r) noexcept { return Duration{ l.m_data / r }; }
-		INLINE friend constexpr Duration operator*(T l, Duration r) noexcept { return Duration{ l * r.m_data }; }
-		INLINE friend constexpr T operator/(Duration l, Duration r) noexcept { return l.m_data / r.m_data; }
-		INLINE friend constexpr Duration abs(Duration x) noexcept { return Duration{ Math::abs(x.m_data) }; }
+		INLINE static constexpr Duration milliseconds	(T ms)noexcept { return Duration{ ms  * constant<unitPerSec * T(0.001)> }; }
+		INLINE static constexpr Duration seconds		(T s)noexcept { return Duration{ s   * constant<unitPerSec * T(1)> }; }
+		INLINE static constexpr Duration minutes		(T m)noexcept { return Duration{ m   * constant<unitPerSec * T(60)> }; }
+		INLINE static constexpr Duration hours			(T h)noexcept { return Duration{ h   * constant<unitPerSec * T(3600)> }; }
+		INLINE static constexpr Duration infinity()noexcept { return Duration{ std::numeric_limits<T>::infinity() }; }
+		INLINE friend constexpr Duration& operator+=(Duration& l, Duration r)noexcept { l.m_data += r.m_data; return l; }
+		INLINE friend constexpr Duration& operator-=(Duration& l, Duration r)noexcept { l.m_data -= r.m_data; return l; }
+		INLINE friend constexpr Duration operator+(Duration l, Duration r)noexcept { return Duration{ l.m_data + r.m_data }; }
+		INLINE friend constexpr Duration operator-(Duration l, Duration r)noexcept { return Duration{ l.m_data - r.m_data }; }
+		INLINE friend constexpr Duration& operator*=(Duration& l, T r)noexcept { l.m_data *= r; return l; }
+		INLINE friend constexpr Duration& operator/=(Duration& l, T r)noexcept { l.m_data /= r; return l; }
+		INLINE friend constexpr Duration operator*(Duration l, T r)noexcept { return Duration{ l.m_data * r }; }
+		INLINE friend constexpr Duration operator/(Duration l, T r)noexcept { return Duration{ l.m_data / r }; }
+		INLINE friend constexpr Duration operator*(T l, Duration r)noexcept { return Duration{ l * r.m_data }; }
+		INLINE friend constexpr T operator/(Duration l, Duration r)noexcept { return l.m_data / r.m_data; }
+		INLINE friend constexpr Duration abs(Duration x)noexcept { return Duration{ Math::abs(x.m_data) }; }
 		template<class Stream>
 		INLINE friend constexpr Stream& operator<<(Stream& os, Duration duration)noexcept
 		{
@@ -284,7 +281,7 @@ namespace details::TscImpl
 			return os;
 		}
 	};
-	
+
 	template<$Floating T, class ratio>
 	requires(ratio::num > 0 && ratio::den > 0 && Math::isFinite(T(ratio::den) / T(ratio::num)))
 	struct StopWatch<T, ratio>
@@ -295,7 +292,7 @@ namespace details::TscImpl
 	public:
 		INLINE StopWatch()noexcept :m_startTimePoint{ TimePoint<T, ratio>::now() } {}
 		INLINE TimePointDiff<T, ratio> timeElapsed()const noexcept { return TimePoint<T, ratio>::now() - m_startTimePoint; }
-		INLINE void reset() noexcept { m_startTimePoint = TimePoint<T, ratio>::now(); }
+		INLINE void reset()noexcept { m_startTimePoint = TimePoint<T, ratio>::now(); }
 		INLINE TimePoint<T, ratio> timeStarted()const noexcept { return m_startTimePoint; }
 	};
 	template<class...L, class...R>INLINE constexpr bool operator==(TimePoint<L...> l, TimePoint<R...> r)noexcept { return l.count() == r.count(); }
@@ -311,11 +308,10 @@ namespace details::TscImpl
 	template<class...L, class...R>INLINE constexpr bool operator< (TimePointDiff<L...> l, TimePointDiff<R...> r)noexcept { return l.count() <  r.count(); }
 	template<class...L, class...R>INLINE constexpr bool operator>=(TimePointDiff<L...> l, TimePointDiff<R...> r)noexcept { return l.count() >= r.count(); }
 	template<class...L, class...R>INLINE constexpr bool operator<=(TimePointDiff<L...> l, TimePointDiff<R...> r)noexcept { return l.count() <= r.count(); }
-	
 
 #define TSC_DURATION_OPERATOR(op)\
 	template<class L, class ratioL, class R, class ratioR>\
-	INLINE constexpr bool operator op(Duration<L, ratioL> l, Duration<R, ratioR> r) noexcept\
+	INLINE constexpr bool operator op(Duration<L, ratioL> l, Duration<R, ratioR> r)noexcept\
 	{\
 		using T = std::common_type_t<L, R>;\
 		     if constexpr (std::ratio_equal_v<ratioL, ratioR>)return l.count() op r.count();\
@@ -362,10 +358,10 @@ using TimePointDiff = Tsc<>::TimePointDiff;
 using TimePoint = Tsc<>::TimePoint;
 using Duration = Tsc<>::Duration;
 using StopWatch = Tsc<>::StopWatch;
-CONSTEVAL Duration operator ""_s(f128 sec)noexcept { return Duration::seconds(static_cast<f64>(sec)); }
-CONSTEVAL Duration operator ""_ms(f128 ms)noexcept { return Duration::milliseconds(static_cast<f64>(ms)); }
-CONSTEVAL Duration operator ""_us(f128 ms)noexcept { return Duration::microseconds(static_cast<f64>(ms)); }
-CONSTEVAL Duration operator ""_ns(f128 ms)noexcept { return Duration::nanoseconds(static_cast<f64>(ms)); }
+consteval Duration operator ""_s(f128 sec)noexcept { return Duration::seconds(static_cast<f64>(sec)); }
+consteval Duration operator ""_ms(f128 ms)noexcept { return Duration::milliseconds(static_cast<f64>(ms)); }
+consteval Duration operator ""_us(f128 ms)noexcept { return Duration::microseconds(static_cast<f64>(ms)); }
+consteval Duration operator ""_ns(f128 ms)noexcept { return Duration::nanoseconds(static_cast<f64>(ms)); }
 
 //i64 RtlQueryPerformanceCounter(u64* pResult)
 //{

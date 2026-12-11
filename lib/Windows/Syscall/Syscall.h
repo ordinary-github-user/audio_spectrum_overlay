@@ -5,7 +5,6 @@
 #include "../../Util/DummyStruct.h"
 #include "../../Util/Identity.h"
 #include "../../Util/Inline.h"
-#include "../../Util/Macro/Consteval.h"
 #include "../../Util/Macro/UnsignedCast.h"
 #include "../../Util/SizedInt.h"
 #define SYSCALL_BITCAST_USIZE(...) static_cast<usize>(UNSIGNED(__VA_ARGS__))
@@ -17,7 +16,7 @@ template<class T>concept $SyscallRet = $Same<void, T> || $SyscallArg<T>;
 		INLINE Ret syscall(u32 idx, $SyscallArg auto...args)noexcept
 		requires(8 + 8 * sizeof...(args) <= 0x7FFFFFFF)
 		{
-			return __builtin_bit_cast(Ret(*)(Identity<u64, sizeof(args)>..., u32), []static CONSTEVAL
+			return __builtin_bit_cast(Ret(*)(Identity<u64, sizeof(args)>..., u32), []static consteval
 			{
 				/* */if constexpr (sizeof...(args) == 0)return &callable_bytes<
 					0x8B, 0xC1,													//mov         eax, ecx
