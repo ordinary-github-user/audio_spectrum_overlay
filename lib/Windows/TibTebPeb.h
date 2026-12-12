@@ -12,6 +12,7 @@
 #include "../Util/Macro/If.h"
 #include "../Util/Macro/PaddedStruct.h"
 #include "../Util/Macro/Pragma.h"
+#include "../Util/TextEncoding/TextEncodingStringConvertStatic.h"
 #include "ApiSetMap.h"
 #include "Structs/WinStructs.h"
 #include "WinSock2_NoMinMax.h"
@@ -130,6 +131,16 @@ namespace Windows
 		std::array<ThisDriveLetterCurdir, 32> CurrentDirectories;
 		usize EnvironmentSize;
 		usize EnvironmentVersion;
+		void* PackageDependencyData;
+		u32 ProcessGroupId;
+		u32 LoaderThreads;
+		struct _UNICODE_STRING RedirectionDllName;
+		struct _UNICODE_STRING HeapPartitionName;
+		u64* DefaultThreadpoolCpuSetMasks;
+		u32 DefaultThreadpoolCpuSetMaskCount;
+		u32 DefaultThreadpoolThreadMaximum;
+		u32 HeapMemoryTypeMask;
+		void* AttributeList;
 	};
 
 	STRUCT_UNALIGNED(ThisPeb,
@@ -187,7 +198,7 @@ namespace Windows
 		static INLINE void* exeBase()noexcept { return exe().DllBase; }
 		static INLINE void* ntdllBase()noexcept { return ntdll().DllBase; }
 
-		INLINE const LdrDataTableEntry* getPtrEntry($TString auto moduleName)const noexcept{return getPtrEntry([&](const LdrDataTableEntry& entry)LAMBDA_INLINE{return entry.BaseDllName.Buffer != nullptr && iequal<moduleName.chars>(entry.BaseDllName);});}
+		INLINE const LdrDataTableEntry* getPtrEntry($TString auto moduleName)const noexcept{return getPtrEntry([&](const LdrDataTableEntry& entry)LAMBDA_INLINE{return entry.BaseDllName.Buffer != nullptr && iequal<encode<moduleName.chars, c16>>(entry.BaseDllName);});}
 		INLINE const LdrDataTableEntry* getPtrEntry(StringView8   moduleName)const noexcept{return getPtrEntry([&](const LdrDataTableEntry& entry)LAMBDA_INLINE{return entry.BaseDllName.Buffer != nullptr && modNameEqual(entry.BaseDllName, moduleName);});}
 
 		INLINE void* getModuleBase($TString auto moduleName)const noexcept{const LdrDataTableEntry* pEntry{ getPtrEntry(moduleName) };return pEntry ? pEntry->DllBase : nullptr;}

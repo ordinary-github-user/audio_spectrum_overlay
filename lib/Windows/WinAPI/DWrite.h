@@ -1,6 +1,5 @@
 #pragma once
 #include <DWrite.h>//IDWriteTextFormat
-#include "../../Util/DataStructures/TString.h"
 #include "../../Util/Run.h"
 #include "../DllCaller.h"
 #include "../LoadLibrary.h"

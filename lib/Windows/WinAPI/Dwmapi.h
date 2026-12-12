@@ -1,6 +1,5 @@
 #pragma once
 #include <Dwmapi.h>
-#include "../../Util/DataStructures/TString.h"
 #include "../../Util/Run.h"
 #include "../LoadLibrary.h"
 #include "../WinSock2_NoMinMax.h"

@@ -1,6 +1,5 @@
 #pragma once
 #include <D2D1.h>
-#include "../../Util/DataStructures/TString.h"
 #include "../../Util/Run.h"
 #include "../DllCaller.h"
 #include "../LoadLibrary.h"

@@ -30,6 +30,7 @@ struct UnicodeString: StringImpl
 
 	template<class Stream>
 	INLINE constexpr friend Stream& operator<<(Stream& os, const UnicodeString& s)noexcept
+	requires requires{ os << StringView16{ s }; }
 	{
 		os << StringView16{ s };
 		return os;
@@ -71,6 +72,11 @@ struct ObjectAttributes
 }; //STATIC_ASSERT(sizeof(ObjectAttributes) == sizeof(OBJECT_ATTRIBUTES));
 namespace Windows
 {
+	DEFINE_ENUM(GaFlags, u32,
+		(parent, 1),//Retrieves the parent window. This does not include the owner, as it does with the GetParent function
+		root,		//Retrieves the root window by walking the chain of parent windows
+		rootowner	//Retrieves the owned root window by walking the chain of parent and owner windows returned by GetParent
+	);
 	DEFINE_ENUM(DirectoryNotifyInformationClass, u32,
 		(DirectoryNotifyInformation, 1),	//FILE_NOTIFY_INFORMATION
 		DirectoryNotifyExtendedInformation,	//FILE_NOTIFY_EXTENDED_INFORMATION
@@ -1761,6 +1767,8 @@ namespace Windows
 			Pointer<Bits> DefaultThreadpoolCpuSetMasks;
 			u32 DefaultThreadpoolCpuSetMaskCount;
 			u32 DefaultThreadpoolThreadMaximum;
+			u32 HeapMemoryTypeMask;
+			Pointer<Bits> AttributeList;
 		};
 
 		template<u8 Bits>

@@ -13,7 +13,6 @@ namespace Windows::SetDefaultDllDirectoriesSystem32
 	} };
 }
 //26040
-//                                                                public LdrSetDefaultDllDirectories
 //85 C9                                                           test    ecx, ecx
 //74 23                                                           jz      short loc_1800E7387
 //8B 05 92 14 0D 00                                               mov     eax, cs:LdrpPolicyBits

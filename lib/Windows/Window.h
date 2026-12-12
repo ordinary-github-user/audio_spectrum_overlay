@@ -301,6 +301,7 @@ namespace Windows
 		//}
 
 		template<class Stream>
+		requires($Same<c16, typename Stream::char_type>)
 		friend Stream& operator<<(Stream& os, const Window& window)noexcept
 		{
 			os << TS("Handle = ") << hex(reinterpret_cast<usize>(window.handle()));

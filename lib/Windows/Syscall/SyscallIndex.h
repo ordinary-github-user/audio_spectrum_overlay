@@ -32,11 +32,35 @@
 			u32 position{};
 			pe.exports([&](const void* addr, StringView8 name) LAMBDA_INLINE
 			{
-				if (addr < pFunc && name.starts_with<prefix>())
-					++position;
+				if constexpr (dll == "ntdll")
+				{
+					if (addr < pFunc && name.starts_with<prefix>())
+						++position;
+				}
+				else
+				{
+					if (addr < pFunc && name.starts_with<prefix>() && !byte_pattern_simd_preload<"48 83 EC 28 45 33 C0 33 D2 33 C9 48 FF 15 ? ? ? ? 0F 1F 44 00 00 33 C0 48 83 C4 28 C3">.match((const u8*)addr))
+						++position;
+				}
 			});
 			return base + position;
 		}
+		//26040
+		//.text:0000000180001010                                                  public NtDCompositionGetMaterialProperty
+		//.text:0000000180001010                                  NtDCompositionGetMaterialProperty proc near
+		//.text:0000000180001010                                                                          ; DATA XREF: .rdata:__guard_fids_table↓o
+		//.text:0000000180001010                                                                          ; .rdata:off_1800108F8↓o ...
+		//.text:0000000180001010 48 83 EC 28                                      sub     rsp, 28h        ; Alternative name is 'NtUserInitializePointe
+		//.text:0000000180001014 45 33 C0                                         xor     r8d, r8d        ; dwFlags
+		//.text:0000000180001017 33 D2                                            xor     edx, edx        ; pContextRecord
+		//.text:0000000180001019 33 C9                                            xor     ecx, ecx        ; pExceptionRecord
+		//.text:000000018000101B 48 FF 15 2E C1 00 00                             call    cs:__imp_RaiseFailFastException ; api-ms-win-core-errorhandling-l1-1-2
+		//.text:0000000180001022 0F 1F 44 00 00                                   nop     dword ptr [rax+rax+00h]
+		//.text:0000000180001027 33 C0                                            xor     eax, eax
+		//.text:0000000180001029 48 83 C4 28                                      add     rsp, 28h
+		//.text:000000018000102D C3                                               retn
+		//.text:000000018000102D                                  ; ---------------------------------------------------------------------------
+		//.text:000000018000102E CC                                               db 0CCh
 	}
 #else
 	namespace Windows
