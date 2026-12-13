@@ -573,7 +573,7 @@ template<class T>concept $SyscallRet = $Same<void, T> || $SyscallArg<T>;
 	#endif
 #else
 	template<$SyscallRet Ret>
-	INLINE Ret syscallWow64(u32 index, $SyscallArg auto...args)noexcept
+	INLINE Ret syscall(u32 index, $SyscallArg auto...args)noexcept
 	{
 		#if MSVC
 			return __builtin_bit_cast(Ret(__thiscall*)(u32, Identity<u32, sizeof(args)>...), &callable_bytes<

@@ -1,6 +1,4 @@
 #pragma once
-#include "../../Util/Constant.h"
-#include "../../Util/DataStructures/TString.h"
 #include "../DllCaller.h"
 #include "../NtStatus.h"
 #include "../Structs/WinStructs.h"
@@ -14,11 +12,7 @@
 #if DISABLE_SYSCALL
 	#define DEF_NTDLL_SYSCALL(name, ret, ...) DLLCALL_CALLER_CACHED(name,__stdcall,ret __VA_OPT__(,__VA_ARGS__))
 #else
-	#if BITNESS==64
-		#define DEF_NTDLL_SYSCALL(name, ret, ...) SYSCALL_CALLER_CACHED(name,ntdll,ret __VA_OPT__(,__VA_ARGS__))
-	#else
-		#define DEF_NTDLL_SYSCALL(name, ret, ...) SYSCALL_CALLER_CACHED(name,ret __VA_OPT__(,__VA_ARGS__))
-	#endif
+	#define DEF_NTDLL_SYSCALL(name, ret, ...) SYSCALL_CALLER_CACHED(name,ntdll,ret __VA_OPT__(,__VA_ARGS__))
 #endif
 namespace NTDLL
 {

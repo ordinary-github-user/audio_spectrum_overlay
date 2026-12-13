@@ -72,6 +72,25 @@ struct ObjectAttributes
 }; //STATIC_ASSERT(sizeof(ObjectAttributes) == sizeof(OBJECT_ATTRIBUTES));
 namespace Windows
 {
+	FLAG(StartupInfoFlag, u32)
+	{
+		use_show_window    = 0x00000001,//STARTF_USESHOWWINDOW
+		use_size           = 0x00000002,//STARTF_USESIZE
+		use_position       = 0x00000004,//STARTF_USEPOSITION
+		use_count_chars    = 0x00000008,//STARTF_USECOUNTCHARS
+		use_fill_attribute = 0x00000010,//STARTF_USEFILLATTRIBUTE
+		run_fullscreen     = 0x00000020,//STARTF_RUNFULLSCREEN
+		force_on_feedback  = 0x00000040,//STARTF_FORCEONFEEDBACK
+		force_off_feedback = 0x00000080,//STARTF_FORCEOFFFEEDBACK
+		use_std_handles    = 0x00000100,//STARTF_USESTDHANDLES
+		use_hotkey         = 0x00000200,//STARTF_USEHOTKEY
+		use_monitor        = 0x00000400,//STARTF_USEMONITOR (undocumented; StandardOutput holds HMONITOR)
+		title_is_link_name = 0x00000800,//STARTF_TITLEISLINKNAME
+		title_is_app_id    = 0x00001000,//STARTF_TITLEISAPPID
+		prevent_pinning    = 0x00002000,//STARTF_PREVENTPINNING
+		untrusted_source   = 0x00008000,//STARTF_UNTRUSTEDSOURCE
+		holographic        = 0x00040000,//STARTF_HOLOGRAPHIC
+	};
 	DEFINE_ENUM(GaFlags, u32,
 		(parent, 1),//Retrieves the parent window. This does not include the owner, as it does with the GetParent function
 		root,		//Retrieves the root window by walking the chain of parent windows
@@ -1750,7 +1769,7 @@ namespace Windows
 			u32 CountCharsX;
 			u32 CountCharsY;
 			u32 FillAttribute;
-			u32 WindowFlags;
+			StartupInfoFlag WindowFlags;
 			u32 ShowWindowFlags;
 			UnicodeString<Bits> WindowTitle;
 			UnicodeString<Bits> DesktopInfo;

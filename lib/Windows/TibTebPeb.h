@@ -122,7 +122,7 @@ namespace Windows
 		u32 CountCharsX;
 		u32 CountCharsY;
 		u32 FillAttribute;
-		u32 WindowFlags;
+		StartupInfoFlag WindowFlags;
 		u32 ShowWindowFlags;
 		UnicodeString WindowTitle;
 		UnicodeString DesktopInfo;

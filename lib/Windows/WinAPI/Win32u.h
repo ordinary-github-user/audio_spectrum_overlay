@@ -1,5 +1,4 @@
 #pragma once
-#include "../../Util/Compiler.h"
 #include "../Structs/WinStructs.h"
 #include "../Syscall/SyscallCaller.h"
 #include "User32.h"//TODO
@@ -12,11 +11,7 @@
 	#include "../DllCaller.h"
 	#define DEF_WIN32U_SYSCALL(name, ret, ...) DLLCALL_CALLER_CACHED(name,__stdcall,ret __VA_OPT__(,__VA_ARGS__))
 #else
-	#if BITNESS==64
-		#define DEF_WIN32U_SYSCALL(name,ret,...) SYSCALL_CALLER_CACHED(name,win32u,ret __VA_OPT__(,__VA_ARGS__))
-	#else
-		#define DEF_WIN32U_SYSCALL(name,ret,...) SYSCALL_CALLER_CACHED(name,ret __VA_OPT__(,__VA_ARGS__))
-	#endif
+	#define DEF_WIN32U_SYSCALL(name,ret,...) SYSCALL_CALLER_CACHED(name,win32u,ret __VA_OPT__(,__VA_ARGS__))
 #endif
 
 namespace Win32u
