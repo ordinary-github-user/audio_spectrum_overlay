@@ -21,7 +21,7 @@ namespace details
 			const Windows::MappedPeView pe{ pModuleEntry->DllBase };
 			const void* pFunc{ pe.getFunctionLocalAddressByNameEx<const void*>([](StringView8 name)STATIC_LAMBDA_INLINE {return equal<funcName>(name); }) };
 			if (pFunc)
-				return Windows::SyscallIndexGrabber::get<dll>(pFunc, pe);
+				return Windows::ssn<dll>(pFunc, pe);
 		}
 		UNREACHABLE;
 	}

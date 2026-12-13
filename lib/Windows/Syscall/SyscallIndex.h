@@ -5,7 +5,7 @@
 #include "../../Util/DataStructures/BytePatternImpl.h"
 #include "../../Util/DataStructures/FixedStringImpl.h"
 #include "../MappedPeView.h"
-namespace Windows::SyscallIndexGrabber
+namespace Windows
 {
 	INLINE bool is_win32u_fake_syscall(const void* pFunc)noexcept
 	{
@@ -68,7 +68,7 @@ namespace Windows::SyscallIndexGrabber
 	}
 	template<FixedString dll>
 	requires(dll == "ntdll" || dll == "win32u")
-	[[nodiscard]] INLINE u32 get(const void* p, MappedPeView pe)noexcept
+	[[nodiscard]] INLINE u32 ssn(const void* p, MappedPeView pe)noexcept
 	{
 		static constexpr auto prefix{ (dll == "ntdll") ? FixedString{"Zw"} : FixedString{"Nt"}};
 		static constexpr auto base{ compact<(dll == "ntdll") ? 0 : 0x1000> };
@@ -119,15 +119,15 @@ namespace Windows::SyscallIndexGrabber
 		//.text:4B2F17AF BA 70 71 30 4B                      mov     edx, offset _Wow64SystemServiceCall@0 ; Wow64SystemServiceCall()
 		//.text:4B2F17B4 FF D2                               call    edx ; Wow64SystemServiceCall() ; Wow64SystemServiceCall()
 		//.text:4B2F17B6 C2 14 00                            retn    14h
-		const u32 ssn{ base + position };
-		return ((ssn == *reinterpret_cast<const u16*>((const u8*)p + 1) &&//TurboThunk
+		const u32 idx{ base + position };
+		return ((idx == *reinterpret_cast<const u16*>((const u8*)p + 1) &&//TurboThunk
 				(
 					byte_pattern_simd_preload<"B8 ? ? ? ? BA ? ? ? ? FF D2 C2 ? ?">.match((const u8*)p) ||
 					byte_pattern_simd_preload<"B8 ? ? ? ? BA ? ? ? ? FF D2 C3">.match((const u8*)p) ||
 					byte_pattern_simd_preload<"B8 ? ? ? ? E8 00 00 00 00 5A 80 7A 14 4B 75 0E 64 FF 15 C0 00 00 00 C2 14 00 ? ? ? ? BA ? ? ? ? FF D2 C2 ? ?">.match((const u8*)p))
 				)) ?
 				*reinterpret_cast<const u32*>((const u8*)p + 1) :
-				ssn;
+				idx;
 	#endif
 	}
 }
