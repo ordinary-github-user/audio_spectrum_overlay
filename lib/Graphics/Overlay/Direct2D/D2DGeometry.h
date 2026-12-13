@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <wrl/client.h>
 #include "../../../Math/Geometry2d.h"
-#include "../../../Math/Tensor/Tensor.h"
+#include "../../../Math/Tensor.h"
 #include "../../../Util/Concepts/LinearContainer.h"
 #include "../../../Util/DataStructures/Span.h"
 #include "../../../Util/Macro/MovForward.h"

@@ -9,7 +9,6 @@
 #include "../ElementOf.h"
 #include "../IndexOf.h"
 #include "../StaticAssert.h"
-#include "../StaticError.h"
 #include "../TypeAt.h"
 #include "FixedString.h"
 struct KeyState
@@ -92,7 +91,7 @@ private:
 			states[I].changed = states[I].pressed != pressed;
 			states[I].pressed = pressed;
 		}
-		else STATIC_ERROR(bind not supported);
+		else static_assert(0, "bind not supported");
 	}
 	template<usize...I>
 	INLINE constexpr void updateImpl(std::index_sequence<I...>)noexcept

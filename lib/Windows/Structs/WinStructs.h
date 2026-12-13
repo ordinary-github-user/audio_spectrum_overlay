@@ -1086,7 +1086,19 @@ namespace Windows
 		(patchimage, 9),
 		(unknown, u32(-1))
 	);
-
+	struct LDR_DDAG_NODE
+	{
+		ListEntry Modules;
+		void* ServiceTagList;
+		u32 LoadCount;
+		u32 LoadWhileUnloadingCount;
+		u32 LowestLink;
+		void* Dependencies;
+		void* IncomingDependencies;
+		i32 State;
+		void* CondenseLink;
+		u32 PreorderNumber;
+	}; STATIC_ASSERT(sizeof(LDR_DDAG_NODE) == ((BITNESS==64) ? 0x50 : 0x2C));
 	struct LdrDataTableEntry
 	{
 		ListEntry InLoadOrderLinks;

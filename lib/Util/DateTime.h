@@ -5,7 +5,6 @@
 #include "Assert.h"
 #include "BasicTypes.h"
 #include "Concepts/Same.h"
-#include "StaticError.h"
 #include "StringFormat/DecToStream.h"
 #include "UnixTime.h"
 #include "Unreachable.h"

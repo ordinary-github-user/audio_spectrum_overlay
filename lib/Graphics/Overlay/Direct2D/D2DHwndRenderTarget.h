@@ -1,7 +1,7 @@
 #pragma once
 #include <d2d1_1.h>
 #include <wrl/client.h>
-#include "../../../Math/Tensor/Tensor.h"
+#include "../../../Math/Tensor.h"
 #include "D2DFactory.h"
 namespace Direct2D
 {

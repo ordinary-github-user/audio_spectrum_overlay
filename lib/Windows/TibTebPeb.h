@@ -44,11 +44,15 @@ namespace Windows
 		template<$Size<1> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsbyte ,__readfsbyte )(offset)); }
 		template<$Size<2> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsword ,__readfsword )(offset)); }
 		template<$Size<4> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsdword,__readfsdword)(offset)); }
+	#if BITNESS == 64
 		template<$Size<8> T>INLINE static T read(u32 offset)noexcept { return BITCAST(T,IF_ELSE(EQUAL(BITNESS,64),__readgsqword,__readfsqword)(offset)); }
+	#endif
 		INLINE static void write(u32 offset, $Size<1> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsbyte ,__writefsbyte )(offset, (__builtin_bit_cast(u8 ,x))); }
 		INLINE static void write(u32 offset, $Size<2> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsword ,__writefsword )(offset, (__builtin_bit_cast(u16,x))); }
 		INLINE static void write(u32 offset, $Size<4> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsdword,__writefsdword)(offset, (__builtin_bit_cast(u32,x))); }
+	#if BITNESS == 64
 		INLINE static void write(u32 offset, $Size<8> auto x)noexcept { IF_ELSE(EQUAL(BITNESS,64),__writegsqword,__writefsqword)(offset, (__builtin_bit_cast(u64,x))); }
+	#endif
 	public:
 #define DEFINE_TIB_ENTRY(x) INLINE static std::remove_cvref_t<decltype(std::declval<ThisTeb>().x)> x()noexcept{return read<std::remove_cvref_t<decltype(std::declval<ThisTeb>().x)>>(__builtin_offsetof(ThisTeb, x));}\
 							INLINE static void x ## _set(std::remove_cvref_t<decltype(std::declval<ThisTeb>().x)> value)noexcept{return write(__builtin_offsetof(ThisTeb, x), value);}

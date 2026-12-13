@@ -69,7 +69,7 @@ namespace Windows
 				else if constexpr (sizeof(typename Stream::char_type) == 2)
 					os << utf8ToUtf16<HaltAtNull::yes>(nameBuffer);
 				else
-					STATIC_ERROR();
+					static_assert(0);
 			}
 		}
 

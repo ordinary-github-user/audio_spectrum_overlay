@@ -15,7 +15,6 @@
 #include "../Kmask.h"
 #include "../NBytes.h"
 #include "../SizedInt.h"
-#include "../StaticError.h"
 #include "../Unreachable.h"
 #include "ConstVector.h"
 #include "FixedStringImpl.h"
@@ -279,7 +278,7 @@ namespace BytePattern
 		static constexpr auto s1{ deleteElement<Elements, CostTable, Index>{} };
 		/* */if constexpr (s0 <= s1)return s0;
 		else if constexpr (s1 <= s0)return s1;
-		else STATIC_ERROR();
+		else static_assert(0);
 	}
 	template<usize I0, usize I1, std::array Elements, std::array CostTable>
 	constexpr auto fastestCmpWithSkipsImpl(Sequence<Elements, CostTable> s)noexcept
@@ -292,7 +291,7 @@ namespace BytePattern
 		else if constexpr (s1 <= s0 && s1 <= s2 && s1 <= s3)return s1;
 		else if constexpr (s2 <= s0 && s2 <= s1 && s2 <= s3)return s2;
 		else if constexpr (s3 <= s0 && s3 <= s1 && s3 <= s2)return s3;
-		else STATIC_ERROR();
+		else static_assert(0);
 	}
 	template<auto Seq, usize...Indexes>using FastestCmpWithSkips = decltype(fastestCmpWithSkipsImpl<Indexes...>(Seq));
 

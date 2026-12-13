@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <d2d1_1.h>
 #include <wrl/client.h>
-#include "../../../Math/Tensor/Tensor.h"
+#include "../../../Math/Tensor.h"
 #include "../../../Util/NoCopyNoMove.h"
 #include "../../../Windows/WinAPI/Win32u.h"
 #include "D2DAlignment.h"

@@ -275,7 +275,7 @@ namespace details::TscImpl
 				else if constexpr (std::ratio_equal_v<ratio, std::ratio<1>>)	return FixedString{"s"};
 				else if constexpr (std::ratio_equal_v<ratio, std::ratio<60>>)	return FixedString{"min"};
 				else if constexpr (std::ratio_equal_v<ratio, std::ratio<3600>>)	return FixedString{"h"};
-				else STATIC_ERROR(unit not supported);
+				else static_assert(0, "unit not supported");
 			}()};
 			os << duration.count() << unit_text;
 			return os;

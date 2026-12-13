@@ -9,7 +9,7 @@
 #include "MathConstant.h"
 #include "Numeric/Abs.h"
 #include "Numeric/Sqrt.h"
-#include "Tensor/Tensor.h"
+#include "Tensor.h"
 namespace Math
 {
 	template<$Floating T>
@@ -252,7 +252,7 @@ namespace Math
 				result = lT;
 			else if constexpr ($Same<Result, Vector2<T>>)
 				result = rayL[lT];
-			else STATIC_ERROR();
+			else static_assert(0);
 		}(), ...);
 		return true;
 	}

@@ -170,9 +170,9 @@ struct Opt<T, default_value>
 	INLINE constexpr void reset()noexcept { m_value = default_value; }
 	INLINE constexpr bool has_value()const noexcept { return m_value != default_value; }
 };
-template<$NotCvref T, /*$Sig<bool(const T)>*/ auto isValid>//cant concept because T might be incomplete
-requires(requires(const T x) { { isValid(x) }->$Same<bool>; })
-struct Opt<T, isValid>
+template<$NotCvref T, /*$Sig<bool(const T)>*/ auto is_valid>//cant concept because T might be incomplete
+requires(requires(const T x) { { is_valid(x) }->$Same<bool>; })
+struct Opt<T, is_valid>
 {
 	OPT_IMPL
 	T m_value;
@@ -182,7 +182,7 @@ struct Opt<T, isValid>
 	INLINE constexpr void unchecked_emplace(auto&&...args)noexcept
 	requires(requires{T{ FWD(args)... }; })
 	{
-		ASSERT(!isValid(m_value));
+		ASSERT(!is_valid(m_value));
 		if constexpr (sizeof...(args) == 1 && requires{(..., (m_value = FWD(args))); })
 			(..., (m_value = FWD(args)));
 		else
@@ -193,7 +193,7 @@ struct Opt<T, isValid>
 		}
 	}
 	INLINE constexpr void reset()noexcept = delete;
-	INLINE constexpr bool has_value()const noexcept { return isValid(m_value); }
+	INLINE constexpr bool has_value()const noexcept { return is_valid(m_value); }
 };
 template<class T, auto...args>INLINE constexpr bool operator==(const Opt<T, args...>& l, const Opt<T, args...>& r)noexcept { return l ? r && (*l == *r) : !r; }
 template<class T, auto...args>INLINE constexpr bool operator!=(const Opt<T, args...>& l, const Opt<T, args...>& r)noexcept { return l ? !r || (*l != *r) : r; }

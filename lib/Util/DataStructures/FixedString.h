@@ -13,7 +13,7 @@ INLINE constexpr Stream& operator<<(Stream& os, const FixedString<T, N>& s)noexc
 		else if constexpr (sizeof(T) == 1 && sizeof(typename Stream::char_type) == 2)
 			Utf8::decode(s, [&](const u32 codePoint)LAMBDA_INLINE{ Utf16::encode(codePoint,[&](const c16 unit)LAMBDA_INLINE{os.put(unit); }); });
 		else
-			STATIC_ERROR();
+			static_assert(0);
 	}
 	return os;
 }

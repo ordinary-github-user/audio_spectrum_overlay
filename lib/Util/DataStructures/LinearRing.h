@@ -17,7 +17,7 @@ struct LinearRingImpl
 	{
 		u64 singleBufferSize64{ self.singleBufferSize() };
 		if constexpr (requires{self.m_capacity; })
-			self.m_capacity = singleBufferSize64 / sizeof(T);
+			self.m_capacity = static_cast<decltype(self.m_capacity)>(singleBufferSize64) / sizeof(T);
 		usize bufferSize{ static_cast<usize>(singleBufferSize64) * 2 };
 		if (!self.m_section.create({}, &singleBufferSize64, SECTION_ALL_ACCESS, Windows::PageProtectFlag::readwrite, SEC_COMMIT))
 			return false;

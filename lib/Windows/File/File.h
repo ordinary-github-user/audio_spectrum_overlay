@@ -11,6 +11,7 @@
 #include "../Structs/WinStructs.h"
 #include "../WinAPI/NTDLL.h"
 #include "Path.h"
+enum class EnumFileResult: u8{ error, success, stop };
 namespace Windows
 {
 	struct FileDirInfo//FILE_DIRECTORY_INFORMATION
@@ -34,28 +35,28 @@ namespace Windows
 				&& !(FileNameLength == 4 && FileName[0] == '.' && FileName[1] == '.');
 		}
 
-		INLINE bool isReadonly()/*              */const noexcept { return FileAttributes & FileAttributeFlag::readonly; }
-		INLINE bool isHidden()/*                */const noexcept { return FileAttributes & FileAttributeFlag::hidden; }
-		INLINE bool isSystem()/*                */const noexcept { return FileAttributes & FileAttributeFlag::system; }
-		INLINE bool isDirectory()/*             */const noexcept { return FileAttributes & FileAttributeFlag::directory; }
-		INLINE bool isArchive()/*               */const noexcept { return FileAttributes & FileAttributeFlag::archive; }
-		INLINE bool isDevice()/*                */const noexcept { return FileAttributes & FileAttributeFlag::device; }
-		INLINE bool isNormal()/*                */const noexcept { return FileAttributes & FileAttributeFlag::normal; }
-		INLINE bool isTemporary()/*             */const noexcept { return FileAttributes & FileAttributeFlag::temporary; }
-		INLINE bool isSparseFile()/*            */const noexcept { return FileAttributes & FileAttributeFlag::sparse_file; }
-		INLINE bool isReparsePoint()/*          */const noexcept { return FileAttributes & FileAttributeFlag::reparse_point; }
-		INLINE bool isCompressed()/*            */const noexcept { return FileAttributes & FileAttributeFlag::compressed; }
-		INLINE bool isOffline()/*               */const noexcept { return FileAttributes & FileAttributeFlag::offline; }
-		INLINE bool isNotContentIndexed()/*     */const noexcept { return FileAttributes & FileAttributeFlag::not_content_indexed; }
-		INLINE bool isEncrypted()/*             */const noexcept { return FileAttributes & FileAttributeFlag::encrypted; }
-		INLINE bool isIntegrityStream()/*       */const noexcept { return FileAttributes & FileAttributeFlag::integrity_stream; }
-		INLINE bool isVirtual()/*               */const noexcept { return FileAttributes & FileAttributeFlag::virtual_; }
-		INLINE bool isNoScrubData()/*           */const noexcept { return FileAttributes & FileAttributeFlag::no_scrub_data; }
-		INLINE bool isEa()/*                    */const noexcept { return FileAttributes & FileAttributeFlag::ea; }
-		INLINE bool isPinned()/*                */const noexcept { return FileAttributes & FileAttributeFlag::pinned; }
-		INLINE bool isUnpinned()/*              */const noexcept { return FileAttributes & FileAttributeFlag::unpinned; }
-		INLINE bool isRecallOnOpen()/*          */const noexcept { return FileAttributes & FileAttributeFlag::recall_on_open; }
-		INLINE bool isRecallOnDataAccess()/*    */const noexcept { return FileAttributes & FileAttributeFlag::recall_on_data_access; }
+		INLINE bool isReadonly()          const noexcept { return FileAttributes & FileAttributeFlag::readonly; }
+		INLINE bool isHidden()            const noexcept { return FileAttributes & FileAttributeFlag::hidden; }
+		INLINE bool isSystem()            const noexcept { return FileAttributes & FileAttributeFlag::system; }
+		INLINE bool isDirectory()         const noexcept { return FileAttributes & FileAttributeFlag::directory; }
+		INLINE bool isArchive()           const noexcept { return FileAttributes & FileAttributeFlag::archive; }
+		INLINE bool isDevice()            const noexcept { return FileAttributes & FileAttributeFlag::device; }
+		INLINE bool isNormal()            const noexcept { return FileAttributes & FileAttributeFlag::normal; }
+		INLINE bool isTemporary()         const noexcept { return FileAttributes & FileAttributeFlag::temporary; }
+		INLINE bool isSparseFile()        const noexcept { return FileAttributes & FileAttributeFlag::sparse_file; }
+		INLINE bool isReparsePoint()      const noexcept { return FileAttributes & FileAttributeFlag::reparse_point; }
+		INLINE bool isCompressed()        const noexcept { return FileAttributes & FileAttributeFlag::compressed; }
+		INLINE bool isOffline()           const noexcept { return FileAttributes & FileAttributeFlag::offline; }
+		INLINE bool isNotContentIndexed() const noexcept { return FileAttributes & FileAttributeFlag::not_content_indexed; }
+		INLINE bool isEncrypted()         const noexcept { return FileAttributes & FileAttributeFlag::encrypted; }
+		INLINE bool isIntegrityStream()   const noexcept { return FileAttributes & FileAttributeFlag::integrity_stream; }
+		INLINE bool isVirtual()           const noexcept { return FileAttributes & FileAttributeFlag::virtual_; }
+		INLINE bool isNoScrubData()       const noexcept { return FileAttributes & FileAttributeFlag::no_scrub_data; }
+		INLINE bool isEa()                const noexcept { return FileAttributes & FileAttributeFlag::ea; }
+		INLINE bool isPinned()            const noexcept { return FileAttributes & FileAttributeFlag::pinned; }
+		INLINE bool isUnpinned()          const noexcept { return FileAttributes & FileAttributeFlag::unpinned; }
+		INLINE bool isRecallOnOpen()      const noexcept { return FileAttributes & FileAttributeFlag::recall_on_open; }
+		INLINE bool isRecallOnDataAccess()const noexcept { return FileAttributes & FileAttributeFlag::recall_on_data_access; }
 
 		INLINE FileDirInfo* pNext()const noexcept
 		{
@@ -115,9 +116,9 @@ namespace Windows
 
 	struct File: BasicFile
 	{
-		bool openDirImpl(const auto& path, bool createIfNotExist, ACCESS_MASK desiredAccess = FILE_LIST_DIRECTORY | FILE_TRAVERSE | SYNCHRONIZE)noexcept
+		bool openDirImpl(const auto& path, bool createIfNotExist, ACCESS_MASK desiredAccess = FILE_LIST_DIRECTORY | SYNCHRONIZE)noexcept
 		{
-			return createImpl(path, desiredAccess, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, createIfNotExist ? FILE_OPEN_IF : FILE_OPEN, FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
+			return createImpl(path, desiredAccess, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, createIfNotExist ? FILE_OPEN_IF : FILE_OPEN, FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT);
 		}
 
 		bool readImpl(u64 offset, u32 size, u8* pBuffer, IO_STATUS_BLOCK& statusBlock)const noexcept
@@ -191,32 +192,37 @@ namespace Windows
 
 		bool createToRead(const auto& path)noexcept
 		{
-			return createImpl(path, FILE_GENERIC_READ, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT);
+			return createImpl(path, FILE_GENERIC_READ, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT);
 		}
 
 		bool openToReadImpl(const auto& path)noexcept
 		{
-			return openImpl(path, FILE_GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
+			return openImpl(path, FILE_GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT);
 		}
 
 		bool createToWriteImpl(const auto& path, ACCESS_MASK desiredAccess, bool createIfNotExist)noexcept
 		{
-			return createImpl(path, desiredAccess, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, createIfNotExist ? FILE_OVERWRITE_IF : FILE_OVERWRITE, FILE_SYNCHRONOUS_IO_NONALERT);
+			return createImpl(path, desiredAccess, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, createIfNotExist ? FILE_OVERWRITE_IF : FILE_OVERWRITE, FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT);
 		}
 
 		bool openFileToDeleteImpl(const auto& path)noexcept
 		{
-			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE);
+			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_OPEN_FOR_BACKUP_INTENT);
 		}
 
 		bool openSymlinkFileToDeleteImpl(const auto& path)noexcept
 		{
-			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT);
+			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT | FILE_OPEN_FOR_BACKUP_INTENT);
 		}
 
 		bool openSymlinkDirectoryToDeleteImpl(const auto& path)noexcept
 		{
-			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT);
+			return openImpl(path, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT | FILE_OPEN_FOR_BACKUP_INTENT);
+		}
+
+		bool openToReadOrEnumImpl(const auto& path)noexcept
+		{
+			return openImpl(path, FILE_READ_DATA | SYNCHRONIZE | FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT);// FILE_READ_DATA == FILE_LIST_DIRECTORY == 0x0001
 		}
 
 		//bool createToWriteTransactedImpl(const Transaction& transaction, const auto& path, ACCESS_MASK desiredAccess, bool createIfNotExist)noexcept
@@ -235,28 +241,31 @@ namespace Windows
 		constexpr File()noexcept {}
 
 		bool openToRead(DosPathView path)noexcept { return openToReadImpl(path); /*return createToRead(path);*/ }
-		bool openToRead(NtPathView path)noexcept { return openToReadImpl(path); /*return createToRead(path);*/ }
+		bool openToRead(NtPathView  path)noexcept { return openToReadImpl(path); /*return createToRead(path);*/ }
+
+		bool openToReadOrEnum(DosPathView path)noexcept { return openToReadOrEnumImpl(path); }
+		bool openToReadOrEnum(NtPathView path)noexcept  { return openToReadOrEnumImpl(path); }
 
 		bool createToWrite(DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
-		bool createToWrite(NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
+		bool createToWrite(NtPathView  path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
 
 		bool createToWriteDelete(DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE | DELETE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
-		bool createToWriteDelete(NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE | DELETE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
+		bool createToWriteDelete(NtPathView  path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE | DELETE, bool createIfNotExist = true)noexcept { return createToWriteImpl(path, desiredAccess, createIfNotExist); }
 
 		//bool createToWriteTransacted(const Transaction& transaction, DosPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteTransactedImpl(transaction, path, desiredAccess, createIfNotExist); }
 		//bool createToWriteTransacted(const Transaction& transaction, NtPathView path, ACCESS_MASK desiredAccess = FILE_GENERIC_WRITE, bool createIfNotExist = true)noexcept { return createToWriteTransactedImpl(transaction, path, desiredAccess, createIfNotExist); }
 
 		bool openFileToDelete(DosPathView path)noexcept { return openFileToDeleteImpl(path); }
-		bool openFileToDelete(NtPathView path)noexcept { return openFileToDeleteImpl(path); }
+		bool openFileToDelete(NtPathView  path)noexcept { return openFileToDeleteImpl(path); }
 
-		bool openDirToDelete(NtPathView path)noexcept { return openDirImpl(path, false, DELETE | FILE_LIST_DIRECTORY | FILE_TRAVERSE | SYNCHRONIZE); }
-		bool openDirToDelete(DosPathView path)noexcept { return openDirImpl(path, false, DELETE | FILE_LIST_DIRECTORY | FILE_TRAVERSE | SYNCHRONIZE); }
+		bool openDirToDelete(DosPathView path)noexcept { return openDirImpl(path, false, DELETE | FILE_LIST_DIRECTORY | SYNCHRONIZE); }
+		bool openDirToDelete(NtPathView  path)noexcept { return openDirImpl(path, false, DELETE | FILE_LIST_DIRECTORY | SYNCHRONIZE); }
 
 		bool openSymlinkFileToDelete(DosPathView path)noexcept { return openSymlinkFileToDeleteImpl(path); }
-		bool openSymlinkFileToDelete(NtPathView path)noexcept { return openSymlinkFileToDeleteImpl(path); }
+		bool openSymlinkFileToDelete(NtPathView  path)noexcept { return openSymlinkFileToDeleteImpl(path); }
 
 		bool openSymlinkDirectoryToDelete(DosPathView path)noexcept { return openSymlinkDirectoryToDeleteImpl(path); }
-		bool openSymlinkDirectoryToDelete(NtPathView path)noexcept { return openSymlinkDirectoryToDeleteImpl(path); }
+		bool openSymlinkDirectoryToDelete(NtPathView  path)noexcept { return openSymlinkDirectoryToDeleteImpl(path); }
 
 		bool createDevice(NtPathView path, ACCESS_MASK desiredAccess = FILE_READ_DATA | FILE_WRITE_DATA, u32 fileAttributes = 0, u32 shareAccess = FILE_SHARE_READ | FILE_SHARE_WRITE, u32 createDisposition = FILE_OPEN | FILE_CREATE, u32 createOptions = 0)noexcept
 		{
@@ -272,15 +281,15 @@ namespace Windows
 		}
 
 		bool openDir(DosPathView path)noexcept { return openDirImpl(path, false); }
-		bool openDir(NtPathView path)noexcept { return openDirImpl(path, false); }
+		bool openDir(NtPathView  path)noexcept { return openDirImpl(path, false); }
 
 		bool createDir(DosPathView path)noexcept { return openDirImpl(path, true); }
-		bool createDir(NtPathView path)noexcept { return openDirImpl(path, true); }
+		bool createDir(NtPathView  path)noexcept { return openDirImpl(path, true); }
 
-		template<u32 BufferSize = 0x4000, $SigAnyOf<void(const FileDirInfo), IterationControl(const FileDirInfo)> Action>
-		bool enumContainedFiles(Action&& action) const noexcept
+		template<u32 BufferSize = 0x4000, $SigAnyOf<void(const FileDirInfo), IterationControl(const FileDirInfo), EnumFileResult(const FileDirInfo)> Action>
+		EnumFileResult enumContainedFiles(Action&& action) const noexcept
 		{
-			u8 buffer[BufferSize];
+			alignas(FileDirInfo) u8 buffer[BufferSize];
 			IO_STATUS_BLOCK statusBlock;
 			NtStatus status{ NTDLL::NtQueryDirectoryFileEx(m_handle,nullptr,nullptr,nullptr,&statusBlock,&buffer,BufferSize,FileInformationClass::FileDirectoryInformation,QueryDirectoryFlag::restart_scan,nullptr) };
 			for (; NT_SUCCESS(status); status = NTDLL::NtQueryDirectoryFileEx(m_handle, nullptr, nullptr, nullptr, &statusBlock, &buffer, BufferSize, FileInformationClass::FileDirectoryInformation, {}, nullptr))
@@ -290,30 +299,34 @@ namespace Windows
 				{
 					if (pFileInfo->valid())
 					{
-						if constexpr($Sig<Action, void(const FileDirInfo)>)
-							action(*pFileInfo);
-						else if (action(*pFileInfo) == IterationControl::stop)
-							return true;
+						/* */if constexpr($Sig<Action,             void(const FileDirInfo)>)      action(*pFileInfo);
+						else if constexpr($Sig<Action, IterationControl(const FileDirInfo)>){ if (action(*pFileInfo) == IterationControl::stop)return EnumFileResult::stop; }
+						else if constexpr($Sig<Action,   EnumFileResult(const FileDirInfo)>)
+							switch(action(*pFileInfo))
+							{
+								case EnumFileResult::error:  return EnumFileResult::error;
+								case EnumFileResult::stop:   return EnumFileResult::stop;
+								case EnumFileResult::success:break;
+								default: UNREACHABLE;
+							}
+						else static_assert(0);
 					}
 					pFileInfo = pFileInfo->pNext();
 				}
 			}
-			return status == NtStatus::no_more_files;
+			return (status == NtStatus::no_more_files) ? EnumFileResult:: success : EnumFileResult::error;
 		}
 
 		Opt<u64> size()const noexcept
 		{
-			if (const Opt<FILE_STANDARD_INFO> optInfo{ standardInfo() })
-				return static_cast<u64>(optInfo->EndOfFile.QuadPart);
-			else
-				return {};
+			if (const Opt<FILE_STANDARD_INFO> optInfo{ standardInfo() })return static_cast<u64>(optInfo->EndOfFile.QuadPart);
+			else                                                        return {};
 		}
 
 		Opt<DynamicArray<u8>> read()const noexcept
 		{
 			const Opt<u64> optSize{ size() };
-			if (!optSize)
-				return {};
+			if (!optSize)[[unlikely]]return {};
 		#if BITNESS == 64
 			DynamicArray<u8> result{ uninitialized, *optSize };
 			usize currentOffset{};
@@ -321,7 +334,7 @@ namespace Windows
 			IO_STATUS_BLOCK statusBlock;
 			while (bytesLeft)
 			{
-				const u32 chunkSize{ static_cast<u32>(std::min(static_cast<u64>(std::numeric_limits<u32>::max()),bytesLeft)) };
+				const u32 chunkSize{ static_cast<u32>(std::min(static_cast<u64>(std::numeric_limits<u32>::max()), bytesLeft)) };
 				bytesLeft -= chunkSize;
 				if (!readImpl(currentOffset, chunkSize, result.data() + currentOffset, statusBlock))
 					return {};
@@ -329,12 +342,10 @@ namespace Windows
 			}
 			return result;
 		#else
-			if (*optSize > std::numeric_limits<usize>::max())
-				return {};
+			if (*optSize > std::numeric_limits<usize>::max())[[unlikely]]return {};
 			DynamicArray<u8> result{ uninitialized, static_cast<usize>(*optSize) };
 			IO_STATUS_BLOCK statusBlock;
-			if (!readImpl(0, static_cast<usize>(*optSize), result.data(), statusBlock))
-				return {};
+			if (!readImpl(0, static_cast<usize>(*optSize), result.data(), statusBlock))[[unlikely]]return {};
 			return result;
 		#endif
 		}
@@ -349,7 +360,7 @@ namespace Windows
 			{
 				const u32 chunkSize{ static_cast<u32>(std::min(static_cast<u64>(std::numeric_limits<u32>::max()),bytesLeft)) };
 				bytesLeft -= chunkSize;
-				if (!writeImpl(currentOffset, chunkSize, buffer.data() + currentOffset, statusBlock))
+				if (!writeImpl(currentOffset, chunkSize, buffer.data() + currentOffset, statusBlock))[[unlikely]]
 					return false;
 				currentOffset += chunkSize;
 			}
@@ -421,11 +432,11 @@ namespace details
 }
 
 INLINE Opt<DynamicArray<u8>> readFile(Windows::DosPathView file_name)noexcept { return details::readFile(file_name); }
-INLINE Opt<DynamicArray<u8>> readFile(Windows::NtPathView file_name)noexcept { return details::readFile(file_name); }
+INLINE Opt<DynamicArray<u8>> readFile(Windows::NtPathView  file_name)noexcept { return details::readFile(file_name); }
 INLINE bool writeFile(Windows::DosPathView filename, Span<const u8> buffer)noexcept { return details::writeFile(filename, buffer); }
+INLINE bool writeFile(Windows::NtPathView  filename, Span<const u8> buffer)noexcept { return details::writeFile(filename, buffer); }
 INLINE bool writeFile(Windows::DosPathView filename, Span<const c8> buffer)noexcept { return details::writeFile(filename, { (const u8*)buffer.data(), (const u8*)buffer.data() + buffer.size() }); }
-INLINE bool writeFile(Windows::NtPathView filename, Span<const u8> buffer)noexcept { return details::writeFile(filename, buffer); }
-INLINE bool writeFile(Windows::NtPathView filename, Span<const c8> buffer)noexcept { return details::writeFile(filename, { (const u8*)buffer.data(), (const u8*)buffer.data() + buffer.size() }); }
+INLINE bool writeFile(Windows::NtPathView  filename, Span<const c8> buffer)noexcept { return details::writeFile(filename, { (const u8*)buffer.data(), (const u8*)buffer.data() + buffer.size() }); }
 
 inline bool renameFile(const auto& filename, $LinearContainerOf<c16> auto const& name, Windows::FileRenameFlag flag = Windows::FileRenameFlag::replace_if_exists)noexcept { Windows::File file; return file.openFileToDelete(filename) && file.renameFileOrDir(name, flag); }
 inline bool renameDir (const auto& filename, $LinearContainerOf<c16> auto const& name, Windows::FileRenameFlag flag = Windows::FileRenameFlag::replace_if_exists)noexcept { Windows::File file; return file.openDirToDelete (filename) && file.renameFileOrDir(name, flag); }
@@ -462,50 +473,55 @@ inline bool deleteEmptyDir(const auto& filename)noexcept
 }
 
 template<u32 BufferSize = 0x4000>
-inline bool enumFiles(Windows::$Path auto const& dirname, $SigAnyOf<void(const Windows::FileDirInfo), IterationControl(const Windows::FileDirInfo)> auto&& action)noexcept
+inline EnumFileResult enumFiles(Windows::$Path auto const& dirname, $SigAnyOf<void(const Windows::FileDirInfo), IterationControl(const Windows::FileDirInfo)> auto&& action)noexcept
 {
 	Windows::File file;
-	if (!file.openDir(dirname))
-		return false;
-	return file.enumContainedFiles<BufferSize>(action);
+	return file.openDir(dirname) ? file.enumContainedFiles<BufferSize>(action) : EnumFileResult::error;
 }
+template<u32 BufferSize = 0x4000, Windows::$Path Path>
+INLINE EnumFileResult enumFilesRecursive(const Path& dirname, $SigAnyOf<void(const Windows::FileDirInfo), IterationControl(const Windows::FileDirInfo), void(const Path, const Windows::FileDirInfo), IterationControl(const Path, const Windows::FileDirInfo)> auto&& action)noexcept;
 
 template<u32 BufferSize = 0x4000, Windows::$Path Path>
-inline bool enumFilesRecursive(const Path& dirname, $SigAnyOf<void(const Path, const Windows::FileDirInfo), IterationControl(const Path, const Windows::FileDirInfo)> auto&& action)noexcept
+inline EnumFileResult enumFilesRecursive(Windows::File& file, const Path& dirname, $SigAnyOf<void(const Windows::FileDirInfo), IterationControl(const Windows::FileDirInfo), void(const Path, const Windows::FileDirInfo), IterationControl(const Path, const Windows::FileDirInfo)> auto&& action)noexcept
 {
-	Windows::File file;
-	if (!file.openDir(dirname))
-		return false;
-	bool stop{};
-	return file.enumContainedFiles<BufferSize>([&](const Windows::FileDirInfo& info)LAMBDA_INLINE
+	static constexpr bool requires_path{ $SigAnyOf
+	<
+		decltype(action),
+		void            (const Path, const Windows::FileDirInfo),
+		IterationControl(const Path, const Windows::FileDirInfo)
+	>};
+	return file.enumContainedFiles<BufferSize>([&](const Windows::FileDirInfo& info)LAMBDA_INLINE -> EnumFileResult
 	{
-		const auto path{ dirname / info.name() };
 		const bool isSymlink{ info.FileAttributes & Windows::FileAttributeFlag::reparse_point };
 		const bool isDirectory{ info.FileAttributes & Windows::FileAttributeFlag::directory };
-		if (!isDirectory)
+		if constexpr (requires_path)
 		{
-			if constexpr ($Sig<decltype(action), void(const Path, const Windows::FileDirInfo)>)
+			const auto path{ dirname / info.name() };
+			if (!isDirectory)
 			{
-				action(path, info);
-				return IterationControl::resume;
+				/* */if constexpr ($Sig<decltype(action), void            (const Path, const Windows::FileDirInfo)>){         action(path, info);                                             return EnumFileResult::success; }
+				else if constexpr ($Sig<decltype(action), IterationControl(const Path, const Windows::FileDirInfo)>){ return (action(path, info) == IterationControl::stop) ? EnumFileResult::stop : EnumFileResult::success; }
+				else static_assert(0);
 			}
-			else
-			{
-				if (action(path, info) == IterationControl::stop)
-				{
-					stop = true;
-					return IterationControl::stop;
-				}
-				else return IterationControl::resume;
-			}
+			else return isSymlink ? EnumFileResult::success : enumFilesRecursive<BufferSize>(path, FWD(action));
 		}
-		else if (!isSymlink && !enumFilesRecursive<BufferSize>(path, FWD(action)))
+		else
 		{
-			stop = true;
-			return IterationControl::stop;
+			if (!isDirectory)
+			{
+				/* */if constexpr ($Sig<decltype(action), void            (            const Windows::FileDirInfo)>){         action(      info);                                             return EnumFileResult::success; }
+				else if constexpr ($Sig<decltype(action), IterationControl(            const Windows::FileDirInfo)>){ return (action(      info) == IterationControl::stop) ? EnumFileResult::stop : EnumFileResult::success; }
+				else static_assert(0);
+			}
+			else return isSymlink ? EnumFileResult::success : enumFilesRecursive<BufferSize>(dirname / info.name(), FWD(action));
 		}
-		else return IterationControl::resume;
-	}) && !stop;
+	});
+}
+template<u32 BufferSize, Windows::$Path Path>
+INLINE EnumFileResult enumFilesRecursive(const Path& dirname, $SigAnyOf<void(const Windows::FileDirInfo), IterationControl(const Windows::FileDirInfo), void(const Path, const Windows::FileDirInfo), IterationControl(const Path, const Windows::FileDirInfo)> auto&& action)noexcept
+{
+	Windows::File file;
+	return file.openDir(dirname) ? enumFilesRecursive<BufferSize>(file, dirname, FWD(action)) : EnumFileResult::error;
 }
 
 //todo:check if file exist, if not exist return true
@@ -516,7 +532,7 @@ inline bool deleteDir(const auto& dirname)noexcept
 	if (!file.openDirToDelete(dirname))
 		return false;
 	bool failedToDeleteSubFileOrDir{ false };
-	return file.enumContainedFiles<BufferSize>([&](const Windows::FileDirInfo& info)LAMBDA_INLINE
+	return EnumFileResult::success == file.enumContainedFiles<BufferSize>([&](const Windows::FileDirInfo& info)LAMBDA_INLINE
 	{
 		const auto path{ dirname / info.name() };
 		const bool isSymlink{ info.FileAttributes & Windows::FileAttributeFlag::reparse_point };

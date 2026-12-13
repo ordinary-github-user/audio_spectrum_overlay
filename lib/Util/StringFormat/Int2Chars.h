@@ -80,10 +80,10 @@ INLINE constexpr auto* udec2chars_fixed($UInt auto u, $Char auto* p)noexcept
 	{
 		if constexpr (sizeof(u) == 8)
 		{
-			const auto& quad16{ udec2chars_digit_quads[u / 10000000000000000ULL] };
-			const auto& quad12{ udec2chars_digit_quads[(u / 1000000000000ULL) % 10000] };
-			const auto& quad8{ udec2chars_digit_quads[(u / 100000000ULL) % 10000] };
-			const auto& quad4{ udec2chars_digit_quads[(u / 10000ULL) % 10000] };
+			const auto& quad16{ udec2chars_digit_quads[static_cast<usize>(u / 10000000000000000)] };
+			const auto& quad12{ udec2chars_digit_quads[(u / 1000000000000) % 10000] };
+			const auto& quad8{ udec2chars_digit_quads[(u / 100000000) % 10000] };
+			const auto& quad4{ udec2chars_digit_quads[(u / 10000) % 10000] };
 			const auto& quad0{ udec2chars_digit_quads[u % 10000] };
 			p[0] = quad16[0]; p[1] = quad16[1]; p[2] = quad16[2]; p[3] = quad16[3];
 			p[4] = quad12[0]; p[5] = quad12[1]; p[6] = quad12[2]; p[7] = quad12[3];
@@ -136,10 +136,10 @@ INLINE constexpr auto* udec2chars($UInt auto u, $Char auto* p)noexcept
 {
 	if constexpr (sizeof(u) == 8)
 	{
-		const auto& quad16{ udec2chars_digit_quads[u / 10000000000000000ULL] };
-		const auto& quad12{ udec2chars_digit_quads[(u / 1000000000000ULL) % 10000] };
-		const auto& quad8{ udec2chars_digit_quads[(u / 100000000ULL) % 10000] };
-		const auto& quad4{ udec2chars_digit_quads[(u / 10000ULL) % 10000] };
+		const auto& quad16{ udec2chars_digit_quads[static_cast<usize>(u / 10000000000000000)] };
+		const auto& quad12{ udec2chars_digit_quads[(u / 1000000000000) % 10000] };
+		const auto& quad8{ udec2chars_digit_quads[(u / 100000000) % 10000] };
+		const auto& quad4{ udec2chars_digit_quads[(u / 10000) % 10000] };
 		const auto& quad0{ udec2chars_digit_quads[u % 10000] };
 		if (u >= 10000000000000000000ULL)
 		{

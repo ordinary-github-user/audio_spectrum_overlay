@@ -13,7 +13,6 @@
 #include "../Iota.h"
 #include "../Macro/MovForward.h"
 #include "../StaticAssert.h"
-#include "../StaticError.h"
 namespace Algo
 {
 	template<$HasBeginEnd Container>
@@ -94,7 +93,7 @@ namespace Algo
 				}
 			}
 		}
-		else STATIC_ERROR(not implemented);
+		else static_assert(0, "not implemented");
 	}
 
 	template<class Iter>

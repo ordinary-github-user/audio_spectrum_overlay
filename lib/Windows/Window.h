@@ -1,5 +1,5 @@
 #pragma once
-#include "../Math/Tensor/Tensor.h"
+#include "../Math/Tensor.h"
 #include "../Util/Concepts/Sig.h"
 #include "../Util/DataStructures/DynamicArray.h"
 #include "../Util/DataStructures/GrowableArray.h"

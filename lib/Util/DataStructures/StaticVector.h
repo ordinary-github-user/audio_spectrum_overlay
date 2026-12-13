@@ -104,6 +104,10 @@ struct StaticVector<T, N>
 	template<class Self>constexpr LikePtr<Self, T> end(this Self&& self)noexcept { return self.begin() + self.m_size; }
 	template<class Self>constexpr ReversePointer<LikePtr<Self, T>> rbegin(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{__builtin_addressof(self.m_data[self.m_size])}; }
 	template<class Self>constexpr ReversePointer<LikePtr<Self, T>> rend(this Self&& self)noexcept { return ReversePointer<LikePtr<Self, T>>{__builtin_addressof(self.m_data[0])}; }
+
+	INLINE constexpr Index index_of(const T& e)const noexcept { return static_cast<Index>(__builtin_addressof(e) - data()); }
+	INLINE constexpr Index index_of(const T* p)const noexcept { return static_cast<Index>(p - data()); }
+
 	INLINE constexpr void clear()noexcept
 	{
 		if constexpr (!__is_trivially_destructible(T))for (T& entry : *this)entry.~T();

@@ -5,7 +5,7 @@
 #include "../../../Util/Macro/MovForward.h"
 
 #include "../../../Math/Color.h"
-#include "../../../Math/Tensor/Tensor.h"
+#include "../../../Math/Tensor.h"
 #include "../../../Util/Concepts/Same.h"
 #include "../../../Util/NoCopyNoMove.h"
 #include "D2DHwndRenderTarget.h"

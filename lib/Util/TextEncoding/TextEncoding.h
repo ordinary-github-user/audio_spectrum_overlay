@@ -4,7 +4,6 @@
 #include "../Concepts/Size.h"
 #include "../Concepts/String.h"
 #include "../IndexTypeOf.h"
-#include "../StaticError.h"
 #include "../Unreachable.h"
 //https://github.com/ww898/utf-cpp
 enum class HaltAtNull : u8 { no, yes };
@@ -183,7 +182,7 @@ namespace Utf16
 			}
 			/* */if constexpr ($Sig<decltype(action), void(const u32)>) action(codePoint);
 			else if constexpr ($Sig<decltype(action), bool(const u32)>) { if (!action(codePoint)) return pUnit; }
-			else STATIC_ERROR();
+			else static_assert(0);
 		}
 		return pEnd;
 	}

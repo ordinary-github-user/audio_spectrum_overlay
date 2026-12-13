@@ -214,7 +214,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 					/* */if constexpr (sizeof(StreamChar) >= sizeof(T))os.put(static_cast<StreamChar>(UNSIGNED(x)));
 					else if constexpr (sizeof(StreamChar) == 1){if (!Wtf8 ::encode(x, [&](c8  unit) { os.put(std::bit_cast<StreamChar>(unit)); }))os.put(std::bit_cast<StreamChar>(opts.ErrorCodeUnit8 ));}
 					else if constexpr (sizeof(StreamChar) == 2){if (!Wtf16::encode(x, [&](c16 unit) { os.put(std::bit_cast<StreamChar>(unit)); }))os.put(std::bit_cast<StreamChar>(opts.ErrorCodeUnit16));}
-					else STATIC_ERROR(unsupported stream type);
+					else static_assert(0, "stream not supported");
 				}
 		}
 		os.put(quote);
@@ -274,7 +274,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 			else if constexpr ($StringOfCharSize<decltype(x), 2>)
 				Wtf16::decode(x, [&](const u32 codePoint)LAMBDA_INLINE{ SJN_PRINT_PUSH_CODEPOINT(32, codePoint) });
 		}
-		else STATIC_ERROR(unsupported stream type);
+		else static_assert(0, "stream not supported");
 		os << quote;
 #undef SJN_PRINT_ENCODE
 #undef SJN_PRINT_ENCODE8

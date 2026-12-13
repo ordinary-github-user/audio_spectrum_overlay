@@ -5,12 +5,11 @@
 #include "../Util/DelayInstantiation.h"
 #include "../Util/Inline.h"
 #include "../Util/Macro/Lexi.h"
-#include "../Util/StaticError.h"
 #include "MathConstant.h"
 #include "Numeric/Fmod.h"
 #include "Numeric/IsFinite.h"
 #include "Numeric/Trig.h"
-#include "Tensor/Tensor.h"
+#include "Tensor.h"
 namespace Math
 {
 	template<$Floating T>struct Deg;
@@ -83,7 +82,7 @@ namespace Math
 			if constexpr ($Same<c16, typename Stream::char_type>)
 				os << static_cast<T>(rad) * (T{ 180 } / pi<T>) << L'°';
 			else
-				STATIC_ERROR(not implemented); //os << static_cast<T>(rad) * (T{ 180 } / pi<T>) << TS("°");
+				static_assert(0, "not implemented"); //os << static_cast<T>(rad) * (T{ 180 } / pi<T>) << TS("°");
 			return os;
 		}
 	};
@@ -139,7 +138,7 @@ namespace Math
 			if constexpr ($Same<c16, typename Stream::char_type>)
 				os << deg.m_data << L'°';
 			else
-				STATIC_ERROR(not implemented);//os << deg.m_data << TS("°");
+				static_assert(0, "not implemented");//os << deg.m_data << TS("°");
 			return os;
 		}
 	};

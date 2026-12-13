@@ -1,5 +1,5 @@
 #pragma once
-#include "../Math/Tensor/Tensor.h"
+#include "../Math/Tensor.h"
 #include "WinAPI/User32.h"
 
 namespace Windows

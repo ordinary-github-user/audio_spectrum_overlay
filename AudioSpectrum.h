@@ -443,12 +443,12 @@ namespace AudioSpectrum
 					/* */if constexpr (mode == DisplayMode::harmonic_product || mode == DisplayMode::harmonic_product_normalized)	pJBinEnd = pJBin + nHarmonic - 1;
 					else if constexpr (is_skip_f0(mode))																			pJBinEnd = pJBin + nHarmonic;
 					else if constexpr (is_odd(mode))																				pJBinEnd = pJBin + (nHarmonic - 1) * 2;
-					else STATIC_ERROR();
+					else static_assert(0);
 					for (; pJBin != pJBinEnd; pJBin += constant<is_odd(mode) ? 2 : 1>)
 						h *= Math::bezier(pJBin->ratio, pSource->absFrequencyBins[pJBin->prev], pSource->absFrequencyBins[pJBin->next]);
 					if constexpr (is_normalized(mode))h = Math::pow(h, 1.f / nHarmonic);
 				}
-				else STATIC_ERROR();
+				else static_assert(0);
 				if (h > maxHeight)maxHeight = h;
 				*p++ = Math::float2{ Math::bezier(pSource->bin2x(iBin), left, right), h };
 			}

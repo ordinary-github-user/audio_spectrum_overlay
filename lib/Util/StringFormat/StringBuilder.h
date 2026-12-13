@@ -84,5 +84,5 @@ constexpr StringBuilderImpl<Buffer>& operator<<(StringBuilderImpl<Buffer>& os, $
 	return MOV(os.str());
 }
 
-//template<$Printable<StringBuilder8>  T>requires($LinearContainerOf<T, c8 >)constexpr decltype(auto) toString8 (T&& arg)noexcept{STATIC_ERROR();return FWD(arg);}
-//template<$Printable<StringBuilder16> T>requires($LinearContainerOf<T, c16>)constexpr decltype(auto) toString16(T&& arg)noexcept{STATIC_ERROR();return FWD(arg);}
+//template<$Printable<StringBuilder8>  T>requires($LinearContainerOf<T, c8 >)constexpr decltype(auto) toString8 (T&& arg)noexcept{static_assert(0);return FWD(arg);}
+//template<$Printable<StringBuilder16> T>requires($LinearContainerOf<T, c16>)constexpr decltype(auto) toString16(T&& arg)noexcept{static_assert(0);return FWD(arg);}
