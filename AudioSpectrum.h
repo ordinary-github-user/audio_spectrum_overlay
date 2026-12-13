@@ -259,9 +259,8 @@ namespace AudioSpectrum
 		DynamicArray<f32, u32> absFrequencyBins;
 		MdArray<HarmonicIndex, u32, u8> harmonicIndexes;
 		DotProductArrays dotProductArrays;
-		f32 binRatio;//binRatio^binsPerOctave=2
 		f32 nOctavesPerBin;
-		f32 fMin, fMaxDisplay, nOctavesDisplay;
+		f32 fMin;
 		f32 boost{ 1.f };
 		u8 nCyclePerWindow;
 		u8 nHarmonicMax{};
@@ -274,15 +273,17 @@ namespace AudioSpectrum
 		INLINE f32 bin2f(f32 index)const noexcept { return fMin * Math::exp2(index * nOctavesPerBin); }
 		INLINE f32 bin2f(u32 index)const noexcept { return bin2f(f32(index)); }
 		INLINE f32 f2bin(f32 f)const noexcept { return Math::log2(f / fMin) / nOctavesPerBin; }
-		INLINE f32 f2octaveDistToFmin(f32 f)const noexcept { return Math::log2(f / fMin); }
+		//INLINE f32 f2octaveDistToFmin(f32 f)const noexcept { return Math::log2(f / fMin); }
 #if 1
 		INLINE u32 f2NSamples(f32 f)const noexcept { return (u32)Math::ceil(samplesPerSec() * nCyclePerWindow / f); }
 #else
 		INLINE u32 f2NSamples(f32 f)const noexcept { return next_aligned_greater_equal<simd_width32>((u32)Math::ceil(samplesPerSec() * nCyclePerWindow / f)); }
 #endif
-		INLINE f32 f2delaySec(f32 f)const noexcept { return (f32)f2NSamples(f) / samplesPerSec(); }
-		INLINE f32 f2x(f32 f)const noexcept { return Math::log2(f / fMin) / nOctavesDisplay; }
-		INLINE f32 x2f(f32 x)const noexcept { return fMin * Math::pow(fMaxDisplay / fMin, x); }
+		//INLINE f32 f2delaySec(f32 f)const noexcept { return (f32)f2NSamples(f) / samplesPerSec(); }
+		INLINE f32 bin2x(f32 index)const noexcept { return index / f32(binCountDisplay() - 1); }
+		INLINE f32 bin2x(u32 index)const noexcept { return bin2x(f32(index)); }
+		INLINE f32 x2bin(f32 x)const noexcept { return x * f32(binCountDisplay() - 1); }
+		INLINE f32 x2f(f32 x)const noexcept { return bin2f(x2bin(x)); }
 		INLINE void setBoostDb(f32 boostDb)noexcept
 		{
 			if (const f32 newBoost{ Math::pow(10.f, boostDb / 20.f) }; boost != newBoost)
@@ -397,7 +398,7 @@ namespace AudioSpectrum
 			for (const LocalMaximum& maximum : maximums)
 			{
 				const f32 f{ pSource->bin2f(maximum.iBin) };
-				const f32 x{ pSource->f2x(f) };
+				const f32 x{ pSource->bin2x(maximum.iBin) };
 				const Direct2D::TextLayout layout{ f2closestNote<c16>(f), textFormat };
 				const f32 ratio{ maximum.h / maxHeight };
 				const Rgba<f32> c{ [&] LAMBDA_INLINE
@@ -419,13 +420,13 @@ namespace AudioSpectrum
 				{
 					const f32 h{ pSource->frequencyBins[iBin][0] };
 					maxHeight = Algo::max(maxHeight, Math::abs(h));
-					*p++ = Math::float2{ Math::bezier(pSource->f2x(pSource->bin2f(iBin)), left, right), h };
+					*p++ = Math::float2{ Math::bezier(pSource->bin2x(iBin), left, right), h };
 				}
 				for (const auto iBin : reversed(iota_up(pSource->binCountDisplay())))
 				{
 					const f32 h{ pSource->frequencyBins[iBin][1] };
 					maxHeight = Algo::max(maxHeight, Math::abs(h));
-					*p++ = Math::float2{ Math::bezier(pSource->f2x(pSource->bin2f(iBin)), left, right), h };
+					*p++ = Math::float2{ Math::bezier(pSource->bin2x(iBin), left, right), h };
 				}
 			}
 			else for (const auto iBin : iota_up(pSource->binCountDisplay()))
@@ -449,7 +450,7 @@ namespace AudioSpectrum
 				}
 				else STATIC_ERROR();
 				if (h > maxHeight)maxHeight = h;
-				*p++ = Math::float2{ Math::bezier(pSource->f2x(pSource->bin2f(iBin)), left, right), h };
+				*p++ = Math::float2{ Math::bezier(pSource->bin2x(iBin), left, right), h };
 			}
 		}
 		void render()noexcept
@@ -591,7 +592,7 @@ namespace AudioSpectrum
 					source.capture.start() &&
 					source.capture.isF32()))
 					return (rollback(), false);
-				// LOG(source.capture);
+				//LOG(source.capture);
 			}
 			const u8 nHarmonicMax{ [&] LAMBDA_INLINE
 			{
@@ -619,15 +620,12 @@ namespace AudioSpectrum
 				source.nHarmonicMax = nHarmonicMax;
 				source.fMin = newSourceCfg.frequency.min.hz;
 				source.nOctavesPerBin = 1.f / newSourceCfg.nBinsPerOctave;
-				source.binRatio = Math::exp2(source.nOctavesPerBin);
 
-				const f32 displayLimit{ Algo::min(newSourceCfg.frequency.max.hz, source.nyquist()) };
-				if (displayLimit < source.fMin) [[unlikely]] return (rollback(), false);
-				const u32 lastDisplayBin{ (u32)Math::ceil(source.f2bin(displayLimit)) };
-				source.fMaxDisplay = source.bin2f(lastDisplayBin);
-				source.nOctavesDisplay = Math::log2(source.fMaxDisplay / source.fMin);
+				const f32 fDisplayLimit{ Algo::min(newSourceCfg.frequency.max.hz, source.nyquist()) };
+				if (fDisplayLimit <= source.fMin) [[unlikely]] return (rollback(), false);
+				const u32 lastDisplayBin{ (u32)Math::ceil(source.f2bin(fDisplayLimit)) };
 				const u32 displayBinCount{ lastDisplayBin + 1 };
-				const f32 maxInternalF{ source.fMaxDisplay * source.nHarmonicMax };
+				const f32 maxInternalF{ source.bin2f(lastDisplayBin) * source.nHarmonicMax };
 				if (!Math::isFinite(maxInternalF) || maxInternalF > source.nyquist()) [[unlikely]] return (rollback(), false);
 				const u32 lastInternalBin{ source.nHarmonicMax <= 1 ? lastDisplayBin : (u32)Math::ceil(source.f2bin(maxInternalF)) };
 				if (const u32 lastNyquistBin{ (u32)Math::floor(source.f2bin(source.nyquist())) }; lastInternalBin > lastNyquistBin) [[unlikely]] return (rollback(), false);
@@ -687,7 +685,7 @@ namespace AudioSpectrum
 						const Math::Rad<f32> theta{ Math::Rad<f32>::circle<> *f * sec };
 						const SinCos<f32> sc{ Math::sincos(theta) };
 #if 1
-						const f32 fraction{ (iSample + 1) / static_cast<f32>(nSamples + 1) };// [1 / (nSamples + 1), nSamples / (nSamples + 1)]
+						const f32 fraction{ (iSample + 1) / static_cast<f32>(nSamples + 1) };//[1 / (nSamples + 1), nSamples / (nSamples + 1)]
 #else
 						const f32 fraction{ iSample / static_cast<f32>(nSamples - 1) };
 #endif
