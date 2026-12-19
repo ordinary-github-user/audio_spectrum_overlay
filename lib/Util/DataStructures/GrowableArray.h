@@ -63,8 +63,7 @@ public:
 
 	constexpr GrowableArray(const GrowableArray& r)noexcept :GrowableArray{ r.data(), r.size() } {}
 
-	//clang bug: if T is recursive, something very wrong happens here
-	//constexpr GrowableArray($LinearContainer auto&& container)noexcept : GrowableArray{ container.data(), container.size() } {}
+	constexpr explicit GrowableArray($LinearContainer auto&& container)noexcept requires(!$Same<std::remove_cvref_t<decltype(container)>, GrowableArray> && requires{ T{ *container.data() }; }) : GrowableArray{ container.data(), container.size() } {}
 
 	constexpr GrowableArray($Constructible<T> auto const* pData, Index s)noexcept :GrowableArray{ uninitialized, s }
 	{

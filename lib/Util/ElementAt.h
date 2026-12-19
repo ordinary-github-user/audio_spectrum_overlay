@@ -12,31 +12,15 @@
 	{
 		return FWD(args...[N]);
 	}
-#elif MSVC//msvc bug
-	template<class...>struct ElementAtImpl;
-
-	template<usize...I, class...Ts>
-	struct ElementAtImpl<std::index_sequence<I...>, Ts...>
-	{
-		INLINE static constexpr decltype(auto) impl(TYPE_AT<I, Ts...>&&..., auto&& result, auto&&...)noexcept { return FWD(result); }
-	};
-
-	template<usize N, class...Ts>
-	requires(N < sizeof...(Ts))
-	[[nodiscard]] INLINE constexpr TYPE_AT<N, Ts...>&& element_at(Ts&&...args)noexcept
-	{
-		return ElementAtImpl<std::make_index_sequence<N>, Ts...>::impl(FWD(args)...);
-	}
 #else
 	template<usize N, class...Ts>
 	requires(N < sizeof...(Ts))
 	[[nodiscard]] INLINE constexpr TYPE_AT<N, Ts...>&& element_at(Ts&&...args)noexcept
 	{
-		static constexpr auto impl{ [] <usize...I>(std::index_sequence<I...>)static
+		return []<usize...I>(std::index_sequence<I...>)static consteval
 		{
 			return [](TYPE_AT<I, Ts...>&&..., auto&& result, auto&&...)STATIC_LAMBDA_INLINE->TYPE_AT<N, Ts...>&& {return FWD(result); };
-		}(std::make_index_sequence<N>{}) };
-		return impl(FWD(args)...);
+		}(std::make_index_sequence<N>{})(FWD(args)...);
 	}
 #endif
 

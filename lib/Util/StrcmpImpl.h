@@ -343,9 +343,6 @@ namespace Strcmp
 #if __cpp_expansion_statements >= 202506L
 			template for (constexpr auto I : iota<sizeof...(c)>)
 			{
-			#if GCC//gcc bug
-				(void)I;
-			#endif
 				if (p == pEnd) return false;
 				if (__builtin_bit_cast(U, c...[I]) > __builtin_bit_cast(U, *p)) return false;
 				if (__builtin_bit_cast(U, c...[I]) < __builtin_bit_cast(U, *p)) return true;
@@ -371,9 +368,6 @@ namespace Strcmp
 #if __cpp_expansion_statements >= 202506L
 			template for (constexpr auto I : iota<sizeof...(c)>)
 			{
-			#if GCC // gcc bug
-				(void)I;
-			#endif
 				if (p == pEnd) return true;
 				if (__builtin_bit_cast(U, c...[I]) > __builtin_bit_cast(U, *p)) return true;
 				if (__builtin_bit_cast(U, c...[I]) < __builtin_bit_cast(U, *p)) return false;
