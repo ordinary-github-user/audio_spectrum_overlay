@@ -77,14 +77,12 @@ struct FunctionTraits<Callable>: FunctionTraits<decltype(&Callable::operator())>
 
 namespace details::FunctionTraitsTest
 {
-#if !MSVC//msvc bug
 	STATIC_ASSERT($Same<FunctionTraits<decltype([](i8, i16, i32)static noexcept{})>::Args, TypeList<i8, i16, i32>>);
 	STATIC_ASSERT($Same<FunctionTraits<decltype([](i8, i16, i32)noexcept {})>::Args, TypeList<i8, i16, i32>>);
 	STATIC_ASSERT($Same<FunctionTraits<decltype([](i8, i16, i32)static{})>::Args, TypeList<i8, i16, i32>>);
 	STATIC_ASSERT($Same<FunctionTraits<decltype([](i8, i16, i32) {})>::Args, TypeList<i8, i16, i32>>);
 	STATIC_ASSERT($Same<FunctionTraits<decltype([]()static{})>::Args, TypeList<>>);
 	STATIC_ASSERT($Same<FunctionTraits<decltype([]() {})>::Args, TypeList<>>);
-#endif
 	STATIC_ASSERT($Same<FunctionTraits<void()noexcept>::Args, TypeList<>>);
 	struct Test0 { constexpr i32 operator()(i8, i16, i32) const noexcept { return{}; } };
 	STATIC_ASSERT($Same<FunctionTraits<Test0>::Args, TypeList<i8, i16, i32>>);

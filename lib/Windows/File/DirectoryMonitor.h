@@ -61,7 +61,7 @@ namespace Windows
 					if constexpr (sizeof...(action) == 1)
 						if (m_ioStatus.Information > __builtin_offsetof(Record, FileName))
 						{
-							const u8* const pEnd{ &m_pBuffer[0] + Algo::min<usize>(buffer_size, UNSIGNED(m_ioStatus.Information)) - __builtin_offsetof(Record, FileName) };
+							const u8* const pEnd{ &m_pBuffer[0] + Algo::min(compact<buffer_size>, UNSIGNED(m_ioStatus.Information)) - __builtin_offsetof(Record, FileName) };
 							for (const u8* p{ &m_pBuffer[0] }; p < pEnd;)
 							{
 								const Record& record{ *(const Record*)p };

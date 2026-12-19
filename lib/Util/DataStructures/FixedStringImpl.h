@@ -227,9 +227,6 @@ struct FixedString<T, 0>
 	FIXED_STRING_IMPL
 };
 #undef FIXED_STRING_IMPL
-#if GCC//gcc bug
-	_Pragma("GCC diagnostic push")_Pragma("GCC diagnostic ignored \"-Wunused-but-set-variable\"")
-#endif
 template<class T>concept $FixedString = $FixSized<T> && $String<T>;
 
 template<$String auto string>
@@ -393,9 +390,6 @@ INLINE constexpr FixedString<Char, static_size<R> + 1> operator+(Char l, const R
 	}(std::make_index_sequence<static_size<R>>{})(l, r);
 #endif
 }
-#if GCC
-	_Pragma("GCC diagnostic pop")
-#endif
 template<class Char, usize N>
 FixedString(const Char(&)[N]) -> FixedString<Char, N - 1>;
 template<class Char, $Same<Char>...Chars>

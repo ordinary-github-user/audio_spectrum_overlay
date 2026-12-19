@@ -45,16 +45,6 @@ namespace details
 	template<class T>constexpr bool is_aggregate_constructible_from_n<T,29>{requires{T{{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}};}};
 	template<class T>constexpr bool is_aggregate_constructible_from_n<T,30>{requires{T{{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}};}};
 	template<class T>constexpr bool is_aggregate_constructible_from_n<T,31>{requires{T{{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}};}};
-	#if MSVC || GCC//msvc bug, gcc bug
-		template<class T, usize Min, usize Range>
-		consteval usize max_ctor_arity()noexcept
-		{
-			/* */if constexpr (Range == 0)return Min - 1;
-			else if constexpr (Range == 1)return is_aggregate_constructible_from_n<T, Min> ? Min : Min - 1;
-			else if constexpr (max_ctor_arity<T, Min, Range / 2>() == (Min + Range / 2) - 1) return max_ctor_arity<T, Min + Range / 2, (Range + 1) / 2>();
-			else return max_ctor_arity<T, Min, Range / 2>();
-		}
-	#endif
 	//function template partial specialization is not allowed
 	template<usize>struct ForEachImpl;
 	template<>struct ForEachImpl<0> { template<class T>INLINE static constexpr void operator()(T&&  , auto&&)noexcept {}};
@@ -182,19 +172,15 @@ namespace Aggregate
 #else
 	template<$Aggregate T, usize Cap = 32>
 	constexpr auto size
-	#if MSVC || GCC//msvc bug, gcc bug: error C2131: expression did not evaluate to a constant; use of 'auto' in template argument [-Wtemplate-body]
-		{ compact<details::max_ctor_arity<std::remove_cvref_t<T>,0,Cap>()> };
-	#else
+	{
+		compact<[]<usize Min = 0, usize Range = Cap>(this auto&& self)
 		{
-			compact<[]<usize Min = 0, usize Range = Cap>(this auto&& self)
-			{
-				/* */if constexpr (Range == 0)return Min - 1;
-				else if constexpr (Range == 1)return details::is_aggregate_constructible_from_n<std::remove_cvref_t<T>, Min> ? Min : Min - 1;
-				else if constexpr (self.template operator()<Min, Range / 2>() == (Min + Range / 2) - 1) return self.template operator()<Min + Range / 2, (Range + 1) / 2>();
-				else return self.template operator()<Min, Range / 2>();
-			}()>
-		};
-	#endif
+			/* */if constexpr (Range == 0)return Min - 1;
+			else if constexpr (Range == 1)return details::is_aggregate_constructible_from_n<std::remove_cvref_t<T>, Min> ? Min : Min - 1;
+			else if constexpr (self.template operator()<Min, Range / 2>() == (Min + Range / 2) - 1) return self.template operator()<Min + Range / 2, (Range + 1) / 2>();
+			else return self.template operator()<Min, Range / 2>();
+		}()>
+	};
 
 	template<$Aggregate T>
 	INLINE constexpr void for_each(T&& x, auto&& action)noexcept

@@ -692,7 +692,7 @@ namespace Math
 #if !defined(__INTELLISENSE__)//msvc bug: broken intellisense
 		requires(sizeof...(P) == rank && (...&&(P < rank)) && [] static
 		{
-			bool visited[1 + sizeof...(Ns)]{};//msvc bug: rank is undefined
+			bool visited[rank]{};
 			(..., (visited[P] = true));
 			for (const bool x : visited)
 				if (!x)
@@ -702,7 +702,6 @@ namespace Math
 #endif
 		constexpr Tensor<T, element_at<P>(N, Ns...)...> transpose()const noexcept
 		{
-			static constexpr auto rank_{ compact<1 + sizeof...(Ns)> };//msvc bug: rank is undefined
 			static constexpr auto impl{ [] <usize...J>(std::index_sequence<J...>)static
 			{
 				return[](const TensorImpl& tensor)STATIC_LAMBDA_INLINE
@@ -712,9 +711,9 @@ namespace Math
 						static constexpr auto flattened_to{ J };
 						static constexpr std::array to{ [] static
 						{
-							std::array<usize, rank_> result;
+							std::array<usize, rank> result;
 							usize rest{ flattened_to };
-							for (const auto K : reversed(iota<rank_>))
+							for (const auto K : reversed(iota<rank>))
 							{
 								result[K] = rest % std::array{ N, Ns... }[std::array{ P... }[K]];
 								rest /= std::array{ N, Ns... }[std::array{ P... }[K]];
@@ -723,8 +722,8 @@ namespace Math
 						}() };
 						static constexpr std::array from{ [] static
 						{
-							std::array<usize, rank_> result;
-							for (const auto K : iota<rank_>)
+							std::array<usize, rank> result;
+							for (const auto K : iota<rank>)
 								result[std::array{ P... }[K]] = to[K];
 							return result;
 						}() };

@@ -69,14 +69,14 @@ public:
 	}(std::make_index_sequence<unique_size>{}));
 	template<Index I>requires(I<sizeof...(Ts))using type_at = TYPE_AT<I, Ts...>;
 private:
-#if __cpp_structured_bindings >= 202411L && !GCC//gcc bug: internal compiler error: tree check: expected tree_vec, have array_ref in tsubst_pack_expansion, at cp/pt.cc:13999
+#if __cpp_structured_bindings >= 202411L
 	template<class condition, bool accept>
 	static constexpr std::array<bool, sizeof...(Ts)> keep{ [] static->std::array<bool, sizeof...(Ts)>
 	{
 		static constexpr auto [...I] {iota<sizeof...(Ts)>};
 		return { (accept == requires{ condition{}.template operator()<Ts...[I]>(); })... };
 	}() };
-#else//clang bug: error: constexpr variable 'keep' must be initialized by a constant expression
+#else
 	PRAGMA_MSVC(warning(push)); PRAGMA_MSVC(warning(disable : 4268));//msvc bug: warning C4268: 'private: static std::array<bool,6> const TypeList<unsigned char,unsigned short,float,__int64,unsigned char,unsigned __int64>::keep<<lambda_100>,1>': 'const' static/global data initialized with compiler generated default constructor fills the object with zeros
 	template<class condition, bool accept>
 	static constexpr std::array<bool, sizeof...(Ts)> keep{ [] <usize...I>(std::index_sequence<I...>) static->std::array<bool, sizeof...(Ts)>
@@ -101,11 +101,7 @@ private:
 	{
 		std::array<Compact<sizeof...(Ts)>, filtered_size<condition, accept>> result;
 		auto* p{ result.data() };
-#if MSVC//msvc bug: error C3312: no callable 'begin' function found for type 'const auto'
-		for (Compact<sizeof...(Ts)> i{}; i != sizeof...(Ts); ++i)
-#else
 		for (const auto i : iota<sizeof...(Ts)>)
-#endif
 			if (keep<condition, accept>[i])
 				*p++ = i;
 		return result;

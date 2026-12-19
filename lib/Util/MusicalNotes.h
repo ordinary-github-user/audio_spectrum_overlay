@@ -80,7 +80,7 @@ constexpr bool note2f_impl($String auto&& note, T& result)noexcept
 	return true;
 }
 template<FixedString note, $Floating T = f32>
-constexpr auto note2f{ [] static->T//msvc bug: do not replace auto with T
+constexpr T note2f{ [] static -> T
 {
 	T result;
 	if (!note2f_impl(note, result)) UNREACHABLE;
