@@ -197,7 +197,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		using Prefix = std::conditional_t<!packParent && mode == PrintMode::array_element, decltype(tstring<'\n' + totalIndent>), TString<c8>>;
 		c8 quote;
 		if (x == '"') [[unlikely]] { quote = '\''; os << (Prefix{} + TString<c8, '\''>{}); }
-		else/*       */ [[likely]] { quote = '"';  os << (Prefix{} + TString<c8, '"' >{}); }
+		else            [[likely]] { quote = '"';  os << (Prefix{} + TString<c8, '"' >{}); }
 		switch (x)
 		{
 			case '\\': os << TString<c8, '\\', '\\'>{}; break;
@@ -225,10 +225,10 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		using StreamChar = typename std::remove_cvref_t<decltype(os)>::char_type;
 		using Prefix = std::conditional_t<!packParent && mode == PrintMode::array_element, decltype(tstring<'\n' + totalIndent>), TString<c8>>;
 		c8 quote;
-		/* */if (!Algo::find(x, '"'))  [[likely]] { quote = '"';  os << (Prefix{} + TString<c8, '"'>{}); }
+		/* */if (!Algo::find(x, '"'))  [[likely]] { quote = '"';  os << (Prefix{} + TString<c8, '"'> {}); }
 		else if (!Algo::find(x, '\'')) [[likely]] { quote = '\''; os << (Prefix{} + TString<c8, '\''>{}); }
-		else if (!Algo::find(x, '`'))  [[likely]] { quote = '`';  os << (Prefix{} + TString<c8, '`'>{}); }
-		else/*                         */ [[unlikely]] { quote = '"';  os << (Prefix{} + TString<c8, '"'>{}); }
+		else if (!Algo::find(x, '`'))  [[likely]] { quote = '`';  os << (Prefix{} + TString<c8, '`'> {}); }
+		else                         [[unlikely]] { quote = '"';  os << (Prefix{} + TString<c8, '"'> {}); }
 #define SJN_PRINT_ENCODE(bits, c) CAT(SJN_PRINT_ENCODE,bits)(c)
 #define SJN_PRINT_ENCODE8(c) if (!Wtf8::encode(c, [&](auto unit) { os << unit; })) [[unlikely]] os.put(std::bit_cast<StreamChar>(opts.ErrorCodeUnit8))
 #define SJN_PRINT_ENCODE16(c) if (!Wtf16::encode(c, [&](auto unit) { os << unit; })) [[unlikely]] os.put(std::bit_cast<StreamChar>(opts.ErrorCodeUnit16))

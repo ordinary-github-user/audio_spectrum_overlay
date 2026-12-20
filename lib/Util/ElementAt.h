@@ -1,11 +1,12 @@
 #pragma once
 #include "BasicTypes.h"
+#include "Compiler.h"
 #include "Inline.h"
 #include "Macro/MovForward.h"
 #include "StaticAssert.h"
 #include "TypeAt.h"
 
-#if defined(__cpp_pack_indexing)
+#if PACK_INDEXING
 	template<usize N, class...Ts>
 	requires(N < sizeof...(Ts))
 	[[nodiscard]] INLINE constexpr Ts...[N]&& element_at(Ts&&...args)noexcept

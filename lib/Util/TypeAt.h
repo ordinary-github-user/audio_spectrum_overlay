@@ -12,7 +12,7 @@
 	using TYPE_AT = typename details::type_pack_element<N, Ts...>::type;
 #elif HAS_BUILTIN(__type_pack_element)
 	#define TYPE_AT __type_pack_element
-#elif defined(__cpp_pack_indexing)
+#elif PACK_INDEXING
 	template <usize N, class... Ts>
 	requires(N < sizeof...(Ts))
 	using TYPE_AT = Ts...[N];

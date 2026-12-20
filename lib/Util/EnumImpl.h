@@ -187,11 +187,11 @@ public:
 	INLINE constexpr operator bool()const noexcept { return value != T{}; }
 	INLINE constexpr operator T()const noexcept { return value; }
 	friend INLINE constexpr bool operator==(FlagAndResult<T> l, FlagAndResult<T> r)noexcept { return T{ l } == T{ r }; }
-	friend INLINE constexpr bool operator==(T/*            */l, FlagAndResult<T> r)noexcept { return l == T{ r }; }
-	friend INLINE constexpr bool operator==(FlagAndResult<T> l, T/*            */r)noexcept { return T{ l } == r; }
+	friend INLINE constexpr bool operator==(T                l, FlagAndResult<T> r)noexcept { return l == T{ r }; }
+	friend INLINE constexpr bool operator==(FlagAndResult<T> l, T                r)noexcept { return T{ l } == r; }
 	friend INLINE constexpr bool operator!=(FlagAndResult<T> l, FlagAndResult<T> r)noexcept { return T{ l } != T{ r }; }
-	friend INLINE constexpr bool operator!=(T/*            */l, FlagAndResult<T> r)noexcept { return l != T{ r }; }
-	friend INLINE constexpr bool operator!=(FlagAndResult<T> l, T/*            */r)noexcept { return T{ l } != r; }
+	friend INLINE constexpr bool operator!=(T                l, FlagAndResult<T> r)noexcept { return l != T{ r }; }
+	friend INLINE constexpr bool operator!=(FlagAndResult<T> l, T                r)noexcept { return T{ l } != r; }
 };
 
 template<$Flag E>INLINE constexpr FlagAndResult<E> operator&(E l, E r)noexcept { return static_cast<E>(UNDERLYING(l) & UNDERLYING(r)); }

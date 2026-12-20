@@ -2,11 +2,11 @@
 #include <array>
 #include "../Assert.h"
 #include "../Compact.h"
+#include "../Compiler.h"
 #include "../Concepts/Char.h"
 #include "../Concepts/Constructible.h"
 #include "../Concepts/LinearContainer.h"
 #include "../Concepts/String.h"
-#include "../Constant.h"
 #include "../Macro/MovForward.h"
 #include "../StringImpl.h"
 #include "../Tags/Uninitialized.h"
@@ -27,12 +27,12 @@ struct StaticString: StringImpl
 	:m_size{ sizeof...(args) }
 	{
 		if consteval { CTOR_CONST_AT(&m_data); }
-#if __cpp_expansion_statements >= 202506L
+#if TEMPLATE_FOR && PACK_INDEXING
 		template for (constexpr auto I : iota<sizeof...(args)>)
 			CTOR_CONST_AT(&m_data[I], FWD(args...[I]));
-#elif __cpp_structured_bindings >= 202411L
+#elif VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] { iota<sizeof...(args)> };
-		(..., CTOR_CONST_AT(&m_data[constant<I>], FWD(args)));
+		(..., CTOR_CONST_AT(&m_data[I], FWD(args)));
 #else
 		[&]<usize...I>(std::index_sequence<I...>)LAMBDA_INLINE
 		{

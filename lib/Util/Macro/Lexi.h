@@ -6,13 +6,12 @@
 #include "../Inline.h"
 #include "../Iota.h"
 #include "../Meta.h"
-#include "ArgCount.h"
 #include "Empty.h"
 #include "ForEach.h"
 #include "If.h"
 #include "Last.h"
 #include "PopBack.h"
-#if TEMPLATE_FOR && META
+#if TEMPLATE_FOR && VARIADIC_STRUCTURED_BINDING && META
 	#define DEFINE_LEXI(...)\
 	INLINE constexpr bool operator<(this auto&&l, auto&&r)noexcept requires($Same<std::remove_cvref_t<decltype(l)>,std::remove_cvref_t<decltype(r)>> && []static\
 	{\

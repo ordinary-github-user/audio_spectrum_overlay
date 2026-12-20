@@ -1,8 +1,9 @@
 #pragma once
 #include "../Assert.h"
 #include "../BasicTypes.h"
+#include "../Compiler.h"
 #include "../Concepts/Integral.h"
-#include "../Concepts/NotCvref.h"
+#include "../Concepts/Reference.h"
 #include "../ElementAt.h"
 #include "../Inline.h"
 #include "../StaticAssert.h"
@@ -48,7 +49,7 @@ public:
 	template<class Self>INLINE constexpr Like<Self, T> operator[](this Self&& self, Ns...indexes)noexcept
 	{
 		RealIndex realIndex{};
-#if __cpp_pack_indexing >= 202311L
+#if PACK_INDEXING
 		(..., (realIndex = realIndex * get<I>(self.m_extends) + indexes...[I]));
 #else
 		(..., (realIndex = realIndex * get<I>(self.m_extends) + element_at<I>(indexes...)));
@@ -59,7 +60,7 @@ public:
 	template<class Self>INLINE constexpr LikePtr<Self, T> ptr(this Self&& self, Ns...indexes)noexcept
 	{
 		RealIndex realIndex{};
-#if __cpp_pack_indexing >= 202311L
+#if PACK_INDEXING
 		(..., (realIndex = realIndex * get<I>(self.m_extends) + indexes...[I]));
 #else
 		(..., (realIndex = realIndex * get<I>(self.m_extends) + element_at<I>(indexes...)));

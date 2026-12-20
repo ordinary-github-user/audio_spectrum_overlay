@@ -1,5 +1,6 @@
 #pragma once
 #include "../../Util/Algorithm/Copy.h"
+#include "../../Util/Algorithm/MinMax.h"
 #include "../../Util/Compiler.h"
 #include "../../Util/Concepts/Same.h"
 #include "../../Util/Concepts/Sig.h"
@@ -334,9 +335,9 @@ namespace Windows
 			IO_STATUS_BLOCK statusBlock;
 			while (bytesLeft)
 			{
-				const u32 chunkSize{ static_cast<u32>(std::min(static_cast<u64>(std::numeric_limits<u32>::max()), bytesLeft)) };
+				const u32 chunkSize{ Algo::min(std::numeric_limits<u32>::max(), bytesLeft) };
 				bytesLeft -= chunkSize;
-				if (!readImpl(currentOffset, chunkSize, result.data() + currentOffset, statusBlock))
+				if (!readImpl(currentOffset, chunkSize, result.data() + currentOffset, statusBlock))[[unlikely]]
 					return {};
 				currentOffset += chunkSize;
 			}
@@ -358,7 +359,7 @@ namespace Windows
 			usize bytesLeft{ buffer.size() };
 			while (bytesLeft)
 			{
-				const u32 chunkSize{ static_cast<u32>(std::min(static_cast<u64>(std::numeric_limits<u32>::max()),bytesLeft)) };
+				const u32 chunkSize{ Algo::min(std::numeric_limits<u32>::max(), bytesLeft) };
 				bytesLeft -= chunkSize;
 				if (!writeImpl(currentOffset, chunkSize, buffer.data() + currentOffset, statusBlock))[[unlikely]]
 					return false;
@@ -376,11 +377,7 @@ namespace Windows
 			IO_STATUS_BLOCK ioStatusBlock;
 #if 0
 			FILE_DISPOSITION_INFORMATION_EX deleteInfo{ FILE_DISPOSITION_INFORMATION_EX::Flags::FILE_DISPOSITION_DELETE | FILE_DISPOSITION_INFORMATION_EX::Flags::FILE_DISPOSITION_POSIX_SEMANTICS };
-			const NtStatus result{ NTDLL::NtSetInformationFile(m_handle, &ioStatusBlock, &deleteInfo, sizeof(deleteInfo), FileInformationClass::FileDispositionInformationEx) };
-			if (NT_SUCCESS(result))
-				return true;
-			else
-				return false;
+			return NT_SUCCESS(NTDLL::NtSetInformationFile(m_handle, &ioStatusBlock, &deleteInfo, sizeof(deleteInfo), FileInformationClass::FileDispositionInformationEx));
 #else
 			FILE_DISPOSITION_INFORMATION deleteInfo{ true };
 			return NT_SUCCESS(NTDLL::NtSetInformationFile(m_handle, &ioStatusBlock, &deleteInfo, sizeof(deleteInfo), FileInformationClass::FileDispositionInformation));
@@ -419,9 +416,8 @@ namespace details
 	inline Opt<DynamicArray<u8>> readFile($AnyOf<Windows::DosPathView, Windows::NtPathView> auto const& path)noexcept
 	{
 		Windows::File file;
-		if (!file.openToRead(path))
-			return {};
-		return file.read();
+		if (!file.openToRead(path))[[unlikely]]return {};
+		else                         [[likely]]return file.read();
 	}
 
 	inline bool writeFile($AnyOf<Windows::DosPathView, Windows::NtPathView> auto const& path, Span<const u8> buffer)noexcept

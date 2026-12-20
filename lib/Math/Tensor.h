@@ -99,7 +99,7 @@ namespace Math
 				return _00 * m00 - _01 * m01 + _02 * m02 - _03 * m03;
 			}
 			else if constexpr (minor_size <= IF_ELSE(CLANG, 7, 6))
-				return (... + (SignedIntermediateValue<T, isEven(I)>{m[pX<0>][pY<I>] * DeterminantImpl<T, std::make_index_sequence<minor_size - 1>, std::index_sequence<pX<0>, ExcludedX...>, std::index_sequence<pY<I>, ExcludedY...>>::operator()(m)}));
+				return (... + (SignedIntermediateValue<T, is_even(I)>{m[pX<0>][pY<I>] * DeterminantImpl<T, std::make_index_sequence<minor_size - 1>, std::index_sequence<pX<0>, ExcludedX...>, std::index_sequence<pY<I>, ExcludedY...>>::operator()(m)}));
 			else
 #if TEMPLATE_FOR
 			{
@@ -207,7 +207,7 @@ namespace Math
 	};
 	template<class T, usize N>					using Determinant		= DeterminantImpl<T, std::make_index_sequence<N	>   , std::index_sequence< >, std::index_sequence< >>;
 	template<class T, usize N, auto X, auto Y>	using DeterminantMinor	= DeterminantImpl<T, std::make_index_sequence<N - 1>, std::index_sequence<X>, std::index_sequence<Y>>;
-#if TEMPLATE_FOR
+#if TEMPLATE_FOR && VARIADIC_STRUCTURED_BINDING && PACK_INDEXING
 	template<class T, usize N, usize...Ns>
 	struct Tensor<T, N, Ns...>
 	{
@@ -274,11 +274,11 @@ namespace Math
 		constexpr Tensor& operator*=($Arithmetic auto r)noexcept { template for (constexpr auto I: iota<N>)m_data[I] *= r; return *this; }
 		constexpr Tensor& operator/=($Arithmetic auto r)noexcept { template for (constexpr auto I: iota<N>)m_data[I] /= r; return *this; }
 
-		template<class U>requires(/*                  */sizeof(T) == sizeof(U))friend     const Tensor<U, N, Ns...>& interpreted_as(const Tensor& tensor)noexcept { return reinterpret_cast<const Tensor<U, N, Ns...>&>(tensor); }
-		template<class U>requires(sizeof...(Ns) == 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast/*   */(const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { (__builtin_bit_cast(U,tensor.m_data[compact<I>]))... }; }
-		template<class U>requires(sizeof...(Ns) != 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast/*   */(const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { bitcast<U>(tensor.m_data[compact<I>])... }; }
-		template<class U>requires(sizeof...(Ns) == 0)                          friend constexpr Tensor<U, N, Ns...>  cast/*      */(const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { static_cast<U>(tensor.m_data[compact<I>])... }; }
-		template<class U>requires(sizeof...(Ns) != 0)                          friend constexpr Tensor<U, N, Ns...>  cast/*      */(const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { cast<U>(tensor.m_data[compact<I>])... }; }
+		template<class U>requires(                      sizeof(T) == sizeof(U))friend     const Tensor<U, N, Ns...>& interpreted_as(const Tensor& tensor)noexcept { return reinterpret_cast<const Tensor<U, N, Ns...>&>(tensor); }
+		template<class U>requires(sizeof...(Ns) == 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast       (const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { (__builtin_bit_cast(U,tensor.m_data[compact<I>]))... }; }
+		template<class U>requires(sizeof...(Ns) != 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast       (const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { bitcast<U>(tensor.m_data[compact<I>])... }; }
+		template<class U>requires(sizeof...(Ns) == 0)                          friend constexpr Tensor<U, N, Ns...>  cast          (const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { static_cast<U>(tensor.m_data[compact<I>])... }; }
+		template<class U>requires(sizeof...(Ns) != 0)                          friend constexpr Tensor<U, N, Ns...>  cast          (const Tensor& tensor)noexcept { static constexpr auto [...I] { iota<N> }; return { cast<U>(tensor.m_data[compact<I>])... }; }
 
 		template<usize M, usize...Ms>
 		requires(sizeof...(Ms) == sizeof...(Ns))
@@ -559,7 +559,7 @@ namespace Math
 				{
 					if constexpr (I)os << ',';
 					if constexpr (tensor.rank == 1)os << tensor[I];
-					else/*                       */self(os, tensor[I]);
+					else                           self(os, tensor[I]);
 				}
 				os << ']';
 			} };
@@ -633,11 +633,11 @@ namespace Math
 		constexpr TensorImpl& operator*=($Arithmetic auto r)noexcept { (..., (m_data[I] *= r)); return *this; }
 		constexpr TensorImpl& operator/=($Arithmetic auto r)noexcept { (..., (m_data[I] /= r)); return *this; }
 
-		template<class U>requires(/*                  */sizeof(T) == sizeof(U))friend     const Tensor<U, N, Ns...>& interpreted_as(const TensorImpl& tensor)noexcept { return reinterpret_cast<const Tensor<U, N, Ns...>&>(tensor); }
-		template<class U>requires(sizeof...(Ns) == 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast/*   */(const TensorImpl& tensor)noexcept { return { (__builtin_bit_cast(U,tensor.m_data[I]))... }; }
-		template<class U>requires(sizeof...(Ns) != 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast/*   */(const TensorImpl& tensor)noexcept { return { bitcast<U>(tensor.m_data[I])... }; }
-		template<class U>requires(sizeof...(Ns) == 0)                          friend constexpr Tensor<U, N, Ns...>  cast/*      */(const TensorImpl& tensor)noexcept { return { static_cast<U>(tensor.m_data[I])... }; }
-		template<class U>requires(sizeof...(Ns) != 0)                          friend constexpr Tensor<U, N, Ns...>  cast/*      */(const TensorImpl& tensor)noexcept { return { cast<U>(tensor.m_data[I])... }; }
+		template<class U>requires(                      sizeof(T) == sizeof(U))friend     const Tensor<U, N, Ns...>& interpreted_as(const TensorImpl& tensor)noexcept { return reinterpret_cast<const Tensor<U, N, Ns...>&>(tensor); }
+		template<class U>requires(sizeof...(Ns) == 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast       (const TensorImpl& tensor)noexcept { return { (__builtin_bit_cast(U,tensor.m_data[I]))... }; }
+		template<class U>requires(sizeof...(Ns) != 0 && sizeof(T) == sizeof(U))friend constexpr Tensor<U, N, Ns...>  bitcast       (const TensorImpl& tensor)noexcept { return { bitcast<U>(tensor.m_data[I])... }; }
+		template<class U>requires(sizeof...(Ns) == 0)                          friend constexpr Tensor<U, N, Ns...>  cast          (const TensorImpl& tensor)noexcept { return { static_cast<U>(tensor.m_data[I])... }; }
+		template<class U>requires(sizeof...(Ns) != 0)                          friend constexpr Tensor<U, N, Ns...>  cast          (const TensorImpl& tensor)noexcept { return { cast<U>(tensor.m_data[I])... }; }
 
 		template<usize M, usize...Ms>
 		requires(sizeof...(Ms) == sizeof...(Ns))
@@ -762,7 +762,7 @@ namespace Math
 			{
 				Fold::construct<Tensor<T, N>, N>([&]<auto J>(ImmediateValue<J>) LAMBDA_INLINE
 				{
-					return signed_value<isEven(I + J)>(self.template determinant_minor<J, I>());
+					return signed_value<is_even(I + J)>(self.template determinant_minor<J, I>());
 				})...
 			}* (T{ 1 } / self.determinant());
 			else
@@ -969,13 +969,13 @@ namespace Math
 	requires(C0 == R1)
 	constexpr Matrix<T, R0, C1> operator*(const Matrix<T, R0, C0>& lhs, const Matrix<T, R1, C1>& rhs)noexcept
 	{
-#if TEMPLATE_FOR
+#if TEMPLATE_FOR && VARIADIC_STRUCTURED_BINDING
 		Matrix<T, R0, C1> result;
 		template for(constexpr auto r0: iota<R0>)
 			template for(constexpr auto c1: iota<C1>)
 			{
 				static constexpr auto [...c0] { iota<C0> };
-				result[r0][c1] = (... + (lhs[r0][compact<c0>] * rhs[compact<c0>][c1]));
+				result[r0][c1] = (... + (lhs[r0][c0] * rhs[c0][c1]));
 			}
 		return result;
 #else
@@ -994,7 +994,7 @@ namespace Math
 	{
 #if VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...r] { iota<R> };
-		return { dot(lhs[compact<r>], rhs)... };
+		return { dot(lhs[r], rhs)... };
 #else
 		return Fold::construct<Vector<T, R>, R>([&](auto r)LAMBDA_INLINE
 		{

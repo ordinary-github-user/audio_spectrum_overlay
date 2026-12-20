@@ -441,7 +441,7 @@ INLINE constexpr auto* ubin2chars_fixed($UInt auto u, $Char auto* p)noexcept
 	if consteval { p[buffer_size - 1] = {}; }//test if buffer is big enough
 	if constexpr (pad == '0')
 	{
-	#if __cpp_expansion_statements >= 202506L
+	#if TEMPLATE_FOR
 		template for (constexpr auto i : iota<buffer_size>)
 			p[i] = static_cast<c8>('0' + ((u >> compact<buffer_size - 1 - i>) & 1));
 	#else
@@ -545,7 +545,7 @@ INLINE constexpr auto* uhex2chars_fixed($UInt auto u, $Char auto* p)noexcept
 	{
 		if constexpr (pad == '0')
 		{
-		#if __cpp_expansion_statements >= 202506L
+		#if TEMPLATE_FOR
 			template for(constexpr auto i: reversed(iota<sizeof(u)>))
 			{
 				const std::array<c8, 2>& pair{ uhex2chars_digit_pairs<cap>[static_cast<u8>(u >> compact<(sizeof(u) - 1 - i) * 8>)] };
@@ -732,13 +732,13 @@ constexpr auto sdec2chars($SInt auto s)noexcept
 #include <string_view>
 namespace details::num2charsTests
 {
-	template<FixedString s>consteval bool verify_udec2chars($UInt auto u)noexcept /*                                                    */ { return std::string_view{ s } == std::string_view{ udec2chars(u) }; }
-	template<FixedString s, Capitalized cap = Capitalized::yes>consteval bool verify_uhex2chars($UInt auto u)noexcept /*               */ { return std::string_view{ s } == std::string_view{ uhex2chars<cap, c8>(u) }; }
-	template<FixedString s>consteval bool verify_sdec2chars($SInt auto val)noexcept /*                                                  */ { return std::string_view{ s } == std::string_view{ sdec2chars(val) }; }
-	template<FixedString s, c8 pad = ' ', Capitalized cap = Capitalized::yes>consteval bool verify_uhex2chars_fixed($UInt auto u)noexcept { return std::string_view{ s } == std::string_view{ uhex2chars_fixed<pad, cap, c8>(u) }; }
-	template<FixedString s, c8 pad = ' '>consteval bool verify_ubin2chars_fixed($UInt auto u)noexcept /*                               */ { return std::string_view{ s } == std::string_view{ ubin2chars_fixed<pad, c8>(u) }; }
-	template<FixedString s>consteval bool verify_ubin2chars($UInt auto u)noexcept /*                                                   */ { return std::string_view{ s } == std::string_view{ ubin2chars(u) }; }
-	template<FixedString s, c8 pad = ' '>consteval bool verify_udec2chars_fixed($UInt auto u)noexcept /*                               */ { return std::string_view{s} == std::string_view{udec2chars_fixed<pad, c8>(u)}; }
+	template<FixedString s>consteval bool verify_udec2chars($UInt auto u)noexcept                                                        { return std::string_view{ s } == std::string_view{ udec2chars(u) }; }
+	template<FixedString s, Capitalized cap = Capitalized::yes>consteval bool verify_uhex2chars($UInt auto u)noexcept                    { return std::string_view{ s } == std::string_view{ uhex2chars<cap, c8>(u) }; }
+	template<FixedString s>consteval bool verify_sdec2chars($SInt auto val)noexcept                                                      { return std::string_view{ s } == std::string_view{ sdec2chars(val) }; }
+	template<FixedString s, c8 pad = ' ', Capitalized cap = Capitalized::yes>consteval bool verify_uhex2chars_fixed($UInt auto u)noexcept{ return std::string_view{ s } == std::string_view{ uhex2chars_fixed<pad, cap, c8>(u) }; }
+	template<FixedString s, c8 pad = ' '>consteval bool verify_ubin2chars_fixed($UInt auto u)noexcept                                    { return std::string_view{ s } == std::string_view{ ubin2chars_fixed<pad, c8>(u) }; }
+	template<FixedString s>consteval bool verify_ubin2chars($UInt auto u)noexcept                                                        { return std::string_view{ s } == std::string_view{ ubin2chars(u) }; }
+	template<FixedString s, c8 pad = ' '>consteval bool verify_udec2chars_fixed($UInt auto u)noexcept                                    { return std::string_view{s} == std::string_view{udec2chars_fixed<pad, c8>(u)}; }
 	STATIC_ASSERT(verify_udec2chars_fixed<"000", '0'>(u8(0)));
 	STATIC_ASSERT(verify_udec2chars_fixed<"  0", ' '>(u8(0)));
 	STATIC_ASSERT(verify_udec2chars_fixed<"255", '0'>(u8(255)));

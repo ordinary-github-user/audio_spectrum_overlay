@@ -98,10 +98,10 @@ namespace Wtf8
 	//assume valid
 	constexpr u8 code_point_size($Size<1> auto unit)noexcept
 	{
-		/* */if (UNSIGNED(unit) <= 0x7F) return 1;
-		else if (UNSIGNED(unit) <= 0xDF) return 2;
-		else if (UNSIGNED(unit) <= 0xEF) return 3;
-		else /*                       */ return 4;
+		/* */if (UNSIGNED(unit) <= 0x7F)return 1;
+		else if (UNSIGNED(unit) <= 0xDF)return 2;
+		else if (UNSIGNED(unit) <= 0xEF)return 3;
+		else                            return 4;
 	}
 
 	//assume valid

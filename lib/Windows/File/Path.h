@@ -146,7 +146,7 @@ namespace Windows
 		{
 			if consteval{ Algo::fwd_ctor(FixedString{LR"(\??\)"}, m_data.data()); }
 			else        { Algo::fwd_ctor(         OS(LR"(\??\)"), m_data.data()); }
-			/*          */Algo::fwd_ctor(         dospath.m_data, m_data.data() + 4);
+			              Algo::fwd_ctor(         dospath.m_data, m_data.data() + 4);
 		}
 
 		explicit constexpr NtPath(NtPathView str)noexcept :m_data{ str.m_data } {}
@@ -233,8 +233,8 @@ namespace Windows
 			result.m_data.append(filepath.m_data);
 			if (!filepath.m_data.empty() && filepath.m_data.back() != '\\')
 				result.m_data.push_back('\\');
-			if consteval { result.m_data.append(encode<rhs, ElementOf<decltype(result.m_data)>>); }
-			else/*    */ { result.m_data.append(OString{ tstring<encode<rhs, ElementOf<decltype(result.m_data)>>> }); }
+			if consteval{ result.m_data.append(encode<rhs, ElementOf<decltype(result.m_data)>>); }
+			else        { result.m_data.append(OString{ tstring<encode<rhs, ElementOf<decltype(result.m_data)>>> }); }
 			return result;
 		}
 	}

@@ -19,8 +19,8 @@ INLINE constexpr auto* f2chars($Floating auto f, $Char auto* p)noexcept
 	if (ieee754.is_negative())*p++ = '-';
 	if (!ieee754.is_finite()) [[unlikely]]
 	{
-		if (ieee754.mantissa) { p[0] = 'n'; p[1] = 'a'; p[2] = 'n'; }//ieee754.is_nan()
-		else/*             */ { p[0] = 'i'; p[1] = 'n'; p[2] = 'f'; }
+		if (ieee754.mantissa){ p[0] = 'n'; p[1] = 'a'; p[2] = 'n'; }//ieee754.is_nan()
+		else                 { p[0] = 'i'; p[1] = 'n'; p[2] = 'f'; }
 		p += 3;
 	}
 	else
@@ -85,7 +85,7 @@ INLINE constexpr auto* f2chars_precision($Floating auto f, u8 precision, $Char a
 	if (!ieee754.is_finite()) [[unlikely]]
 	{
 		if (ieee754.mantissa) { *p++ = 'n'; *p++ = 'a'; *p++ = 'n'; }//ieee754.is_nan()
-		else/* */ { *p++ = 'i'; *p++ = 'n'; *p++ = 'f'; }
+		else                  { *p++ = 'i'; *p++ = 'n'; *p++ = 'f'; }
 	}
 	else
 	{

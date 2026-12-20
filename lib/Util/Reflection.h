@@ -1,5 +1,6 @@
 #pragma once
 #include "AggregateImpl.h"
+#include "Compiler.h"
 #include "Concepts/CArray.h"
 #include "Constant.h"
 #include "DataStructures/TStringImpl.h"
@@ -93,7 +94,7 @@ namespace Reflection
 	requires(!$ManualReflection<T>)
 	INLINE constexpr decltype(auto) at(T&& x)noexcept
 	{
-#if __cpp_structured_bindings >= 202411
+#if VARIADIC_STRUCTURED_BINDING && PACK_INDEXING
 		[[maybe_unused]] auto&& [...xs] = x;
 		return static_cast<Like<decltype(x), decltype(xs...[Index])>>(xs...[Index]);
 #else

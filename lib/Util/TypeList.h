@@ -19,7 +19,7 @@ struct TypeList
 	template<template<class...>class Container> using make = Container<Ts...>;
 	template<template<class...>class Mutator> using map = TypeList<typename Mutator<Ts>::type...>;
 private:
-#if __cpp_expansion_statements >= 202506L
+#if TEMPLATE_FOR && PACK_INDEXING
 	static constexpr std::array<bool, sizeof...(Ts)> is_duplicate{ [] static
 	{
 		std::array<bool, sizeof...(Ts)> result{};
@@ -69,7 +69,7 @@ public:
 	}(std::make_index_sequence<unique_size>{}));
 	template<Index I>requires(I<sizeof...(Ts))using type_at = TYPE_AT<I, Ts...>;
 private:
-#if __cpp_structured_bindings >= 202411L
+#if VARIADIC_STRUCTURED_BINDING && PACK_INDEXING
 	template<class condition, bool accept>
 	static constexpr std::array<bool, sizeof...(Ts)> keep{ [] static->std::array<bool, sizeof...(Ts)>
 	{

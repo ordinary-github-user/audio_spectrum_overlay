@@ -30,7 +30,7 @@ namespace Math
 	{
 #if VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] {iota<sizeof...(points) - 1>};
-	#if __cpp_pack_indexing >= 202311L
+	#if PACK_INDEXING
 		return bezier(ratio, (points...[I] + (points...[I + 1] - points...[I]) * ratio)...);
 	#else
 		return bezier(ratio, (element_at<I>(points...) + (element_at<I + 1>(points...) - element_at<I>(points...)) * ratio)...);

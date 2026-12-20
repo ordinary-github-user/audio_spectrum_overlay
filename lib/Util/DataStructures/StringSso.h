@@ -11,7 +11,6 @@
 #include "../Concepts/Printable.h"
 #include "../Concepts/Same.h"
 #include "../Concepts/String.h"
-#include "../Constant.h"
 #include "../ElementOf.h"
 #include "../Inline.h"
 #include "../Macro/MovForward.h"
@@ -69,9 +68,12 @@ public:
 		if consteval { CTOR_CONST_AT(&m_array); }
 		m_ptr = __builtin_addressof(m_array[0]);
 		m_size = N - 1;
-#if VARIADIC_STRUCTURED_BINDING
+#if TEMPLATE_FOR
+		template for(constexpr auto I: iota<N - 1>)
+			CTOR_CONST_AT(__builtin_addressof(m_array[I]), str[I]);
+#elif VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] { iota<N - 1> };
-		(..., CTOR_CONST_AT(__builtin_addressof(m_array[constant<I>]), str[constant<I>]));
+		(..., CTOR_CONST_AT(__builtin_addressof(m_array[I]), str[I]));
 #else
 		[&]<usize...I>(std::index_sequence<I...>)LAMBDA_INLINE
 		{
@@ -82,9 +84,12 @@ public:
 	template<usize N>
 	constexpr Sso(const T(&str)[N])noexcept requires(N - 1 > sso_cap) : m_ptr{ ::allocate<T>(N - 1) }, m_size{ N - 1 }, m_cap{ N - 1 }
 	{
-#if VARIADIC_STRUCTURED_BINDING
+#if TEMPLATE_FOR
+		template for(constexpr auto I: iota<N - 1>)
+			CTOR_CONST_AT(m_ptr + I, str[I]);
+#elif VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] { iota<N - 1> };
-		(..., CTOR_CONST_AT(m_ptr + constant<I>, str[constant<I>]));
+		(..., CTOR_CONST_AT(m_ptr + I, str[I]));
 #else
 		[&]<usize...I>(std::index_sequence<I...>)LAMBDA_INLINE
 		{
@@ -98,9 +103,13 @@ public:
 		if consteval { CTOR_CONST_AT(&m_array); }
 		m_ptr = __builtin_addressof(m_array[0]);
 		m_size = sizeof...(args);
-#if VARIADIC_STRUCTURED_BINDING
+
+#if TEMPLATE_FOR && PACK_INDEXING
+		template for(constexpr auto I: iota<sizeof...(args)>)
+			CTOR_CONST_AT(__builtin_addressof(m_array[I]), FWD(args...[I]));
+#elif VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] { iota<sizeof...(args)> };
-		(..., CTOR_CONST_AT(__builtin_addressof(m_array[constant<I>]), FWD(args)));
+		(..., CTOR_CONST_AT(__builtin_addressof(m_array[I]), FWD(args)));
 #else
 		[&]<usize...I>(std::index_sequence<I...>)LAMBDA_INLINE
 		{
@@ -111,9 +120,12 @@ public:
 
 	constexpr Sso($Constructible<T> auto&&...args)noexcept requires(sizeof...(args) > sso_cap) : m_ptr{ ::allocate<T>(sizeof...(args)) }, m_size{ sizeof...(args) }, m_cap{ sizeof...(args) }
 	{
-#if VARIADIC_STRUCTURED_BINDING
+#if TEMPLATE_FOR && PACK_INDEXING
+		template for(constexpr auto I: iota<sizeof...(args)>)
+			CTOR_CONST_AT(m_ptr + I, FWD(args...[I]));
+#elif VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] { iota<sizeof...(args)> };
-		(..., CTOR_CONST_AT(m_ptr + constant<I>, FWD(args)));
+		(..., CTOR_CONST_AT(m_ptr + I, FWD(args)));
 #else
 		[&]<usize...I>(std::index_sequence<I...>)LAMBDA_INLINE
 		{
@@ -156,9 +168,12 @@ public:
 	{
 		if consteval { CTOR_CONST_AT(&m_array); }
 		m_ptr = __builtin_addressof(m_array[0]);
-#if VARIADIC_STRUCTURED_BINDING
+#if TEMPLATE_FOR
+		template for(constexpr auto I: iota<static_size<decltype(container)>>)
+			CTOR_CONST_AT(__builtin_addressof(m_array[I]), FWD(container)[I]);
+#elif VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] { iota<static_size<decltype(container)>> };
-		(..., CTOR_CONST_AT(__builtin_addressof(m_array[constant<I>]), FWD(container)[constant<I>]));
+		(..., CTOR_CONST_AT(__builtin_addressof(m_array[I]), FWD(container)[I]));
 #else
 		[&]<usize...I>(std::index_sequence<I...>)LAMBDA_INLINE
 		{
@@ -170,9 +185,12 @@ public:
 	constexpr Sso($LinearContainerOf<T> auto&& container)noexcept requires($FixSized<decltype(container)>&& static_size<decltype(container)> > sso_cap)
 	: m_ptr{ ::allocate<T>(static_size<decltype(container)>) }, m_size{ static_size<decltype(container)> }, m_cap{ static_size<decltype(container)> }
 	{
-#if VARIADIC_STRUCTURED_BINDING
+#if TEMPLATE_FOR
+		template for(constexpr auto I: iota<static_size<decltype(container)>>)
+			CTOR_CONST_AT(m_ptr + I, FWD(container)[I]);
+#elif VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] { iota<static_size<decltype(container)>> };
-		(..., CTOR_CONST_AT(m_ptr + constant<I>, FWD(container)[constant<I>]));
+		(..., CTOR_CONST_AT(m_ptr + I, FWD(container)[I]));
 #else
 		[&]<usize...I>(std::index_sequence<I...>)LAMBDA_INLINE
 		{

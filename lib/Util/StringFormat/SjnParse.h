@@ -158,7 +158,7 @@ namespace Sjn//(S)uperior (J)son (N)otation
 		return c == '\r' || c == '\n' || c == ':' || c == '{' || c == '[' || c == ' ' || c == '\t' || c == '"' || c == '\'' || c == '`' || c == '/';
 #else
 		if constexpr(opts.Comment)return c == '\r' || c == '\n' || c == ':' || c == '{' || c == '[' || c == ' ' || c == '\t' || c == '"' || c == '\'' || c == '`' || c == '/';
-		else/*                  */return c == '\r' || c == '\n' || c == ':' || c == '{' || c == '[' || c == ' ' || c == '\t' || c == '"' || c == '\'' || c == '`';
+		else                      return c == '\r' || c == '\n' || c == ':' || c == '{' || c == '[' || c == ' ' || c == '\t' || c == '"' || c == '\'' || c == '`';
 #endif
 	}
 
@@ -294,8 +294,8 @@ namespace Sjn//(S)uperior (J)son (N)otation
 				{
 					if (input.empty()) [[unlikely]] return false;
 					const c8 c{ input[0] };
-					if constexpr (opts.Comment) { if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ',' || c == '\'' || c == '"' || c == '`' || c == '{' || c == '}' || c == '[' || c == ']' || c == '/')return true; }
-					else/*                   */ { if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ',' || c == '\'' || c == '"' || c == '`' || c == '{' || c == '}' || c == '[' || c == ']')return true; }
+					if constexpr (opts.Comment){ if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ',' || c == '\'' || c == '"' || c == '`' || c == '{' || c == '}' || c == '[' || c == ']' || c == '/')return true; }
+					else                       { if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ',' || c == '\'' || c == '"' || c == '`' || c == '{' || c == '}' || c == '[' || c == ']')return true; }
 					input += 1;
 				}
 			}

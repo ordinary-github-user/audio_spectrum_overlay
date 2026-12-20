@@ -1,5 +1,6 @@
 #pragma once
 #include "BasicTypes.h"
+#include "Compiler.h"
 #include "Concepts/Aggregate.h"
 #include "DataStructures/StaticStringImpl.h"
 #include "DisableWarning.h"
@@ -11,7 +12,7 @@
 #include "Traits/Like.h"
 namespace details
 {
-#if __cpp_structured_bindings < 202411
+#if !(VARIADIC_STRUCTURED_BINDING && PACK_INDEXING)
 	template<class, usize>constexpr bool is_aggregate_constructible_from_n{ []static{static_assert(0); return false; }()};
 	template<class T>constexpr bool is_aggregate_constructible_from_n<T,0>{requires{T{};}};
 	template<class T>constexpr bool is_aggregate_constructible_from_n<T,1>{requires{T{{}};}};
@@ -141,7 +142,7 @@ namespace details
 
 namespace Aggregate
 {
-#if __cpp_structured_bindings >= 202411
+#if VARIADIC_STRUCTURED_BINDING && PACK_INDEXING
 	template<$Aggregate T>
 	#if CLANG
 		constexpr auto size{ compact<__builtin_structured_binding_size(T)>};

@@ -242,7 +242,7 @@ INLINE constexpr bool operator==(const L& l, const R& r)noexcept
 	if constexpr (static_size<L> != static_size<R> - 1)return false;
 	else
 	{
-	#if __cpp_structured_bindings >= 202411L
+	#if VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] {iota<static_size<L>>};
 		return (...&&(l[compact<I>] == r[compact<I>]));
 	#else
@@ -264,7 +264,7 @@ INLINE constexpr bool operator==(const L& l, const R& r)noexcept
 	if constexpr (static_size<L> - 1 != static_size<R>)return false;
 	else
 	{
-	#if __cpp_structured_bindings >= 202411L
+	#if VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] {iota<static_size<R>>};
 		return (...&&(l[compact<I>] == r[compact<I>]));
 	#else
@@ -286,7 +286,7 @@ INLINE constexpr bool operator==(const L& l, const R& r)noexcept
 	if constexpr (static_size<L> != static_size<R>)return false;
 	else
 	{
-	#if __cpp_structured_bindings >= 202411L
+	#if VARIADIC_STRUCTURED_BINDING
 		static constexpr auto [...I] {iota<static_size<L>>};
 		return (...&&(l[compact<I>] == r[compact<I>]));
 	#else
@@ -305,7 +305,7 @@ template<$FixedString L, $CArray R>
 requires($Same<ElementOf<L>, ElementOf<R>>)
 INLINE constexpr FixedString<ElementOf<L>, static_size<L> + static_size<R> - 1> operator+(const L& l, const R& r)noexcept
 {
-#if __cpp_structured_bindings >= 202411L
+#if VARIADIC_STRUCTURED_BINDING
 	static constexpr auto [...I] {iota<static_size<L>>};
 	static constexpr auto [...J] {iota<static_size<R>-1>};
 	return { l[compact<I>]..., r[compact<J>]... };
@@ -324,7 +324,7 @@ template<$CArray L, $FixedString R>
 requires($Same<ElementOf<L>, ElementOf<R>>)
 INLINE constexpr FixedString<ElementOf<L>, static_size<L> + static_size<R> - 1> operator+(const L& l, const R& r)noexcept
 {
-#if __cpp_structured_bindings >= 202411L
+#if VARIADIC_STRUCTURED_BINDING
 	static constexpr auto [...I] {iota<static_size<L>-1>};
 	static constexpr auto [...J] {iota<static_size<R>>};
 	return { l[compact<I>]..., r[compact<J>]... };
@@ -343,7 +343,7 @@ template<$FixedString L, $FixedString R>
 requires($Same<ElementOf<L>, ElementOf<R>>)
 INLINE constexpr FixedString<ElementOf<L>, static_size<L> + static_size<R>> operator+(const L& l, const R& r)noexcept
 {
-#if __cpp_structured_bindings >= 202411L
+#if VARIADIC_STRUCTURED_BINDING
 	static constexpr auto [...I] {iota<static_size<L>>};
 	static constexpr auto [...J] {iota<static_size<R>>};
 	return { l[compact<I>]..., r[compact<J>]... };
@@ -360,7 +360,7 @@ INLINE constexpr FixedString<ElementOf<L>, static_size<L> + static_size<R>> oper
 template<$FixedString L>
 INLINE constexpr FixedString<ElementOf<L>, static_size<L> + 1> operator+(const L& l, ElementOf<L> r)noexcept
 {
-#if __cpp_structured_bindings >= 202411L
+#if VARIADIC_STRUCTURED_BINDING
 	static constexpr auto [...I] {iota<static_size<L>>};
 	return { l[compact<I>]..., r };
 #else
@@ -377,7 +377,7 @@ template<$Char Char, $FixedString R>
 requires($Same<Char, ElementOf<R>>)
 INLINE constexpr FixedString<Char, static_size<R> + 1> operator+(Char l, const R& r)noexcept
 {
-#if __cpp_structured_bindings >= 202411L
+#if VARIADIC_STRUCTURED_BINDING
 	static constexpr auto [...I] {iota<static_size<R>>};
 	return { l, r[compact<I>]... };
 #else
@@ -394,8 +394,8 @@ template<class Char, usize N>
 FixedString(const Char(&)[N]) -> FixedString<Char, N - 1>;
 template<class Char, $Same<Char>...Chars>
 FixedString(Char, Chars...) -> FixedString<Char, sizeof...(Chars) + 1>;
-template<bool x, FixedString l, FixedString r>constexpr FixedString fstring_if/*         */{ l };
-template</*    */FixedString l, FixedString r>constexpr FixedString fstring_if<false, l, r>{ r };
+template<bool x, FixedString l, FixedString r>constexpr FixedString fstring_if             { l };
+template<        FixedString l, FixedString r>constexpr FixedString fstring_if<false, l, r>{ r };
 STATIC_ASSERT(FixedString{ "" }.starts_with<"">());
 STATIC_ASSERT(FixedString{ "" }.ends_with<"">());
 STATIC_ASSERT(FixedString{ "0" }.starts_with<"">());

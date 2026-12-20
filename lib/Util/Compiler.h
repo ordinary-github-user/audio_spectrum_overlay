@@ -45,7 +45,12 @@ static_assert(CLANG + GCC + MSVC == 1);
 #else
 	#define META 0
 #endif
-#if __cpp_structured_bindings >= 202411L && !GCC
+#if __cpp_pack_indexing >= 202311L
+	#define PACK_INDEXING 1
+#else
+	#define PACK_INDEXING 0
+#endif
+#if __cpp_structured_bindings >= 202411L
 	#define VARIADIC_STRUCTURED_BINDING 1
 #else
 	#define VARIADIC_STRUCTURED_BINDING 0

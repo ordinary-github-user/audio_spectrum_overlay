@@ -5,6 +5,7 @@
 #include "Assert.h"
 #include "Bits.h"
 #include "ByteConcat.h"
+#include "Compiler.h"
 #include "Concepts/Iterator.h"
 #include "Concepts/Size.h"
 #include "Concepts/String.h"
@@ -256,7 +257,7 @@ namespace Strcmp
 		requires(entry.cmpType == CmpType::masked)
 		INLINE static constexpr bool matchEntry($Size<sizeof(T)> auto* ptr, std::index_sequence<J...>)noexcept
 		{
-			static constexpr NBytes<entry.size> mask    { Bytes::concat<NBytes<entry.size>>(maskof/*            */<encoding>(s[entry.offset + J])...) };
+			static constexpr NBytes<entry.size> mask    { Bytes::concat<NBytes<entry.size>>(maskof                <encoding>(s[entry.offset + J])...) };
 			static constexpr NBytes<entry.size> expected{ Bytes::concat<NBytes<entry.size>>(expected_after_masking<encoding>(s[entry.offset + J])...) };
 			/* */if constexpr (entry.size <= 8 ) return (*reinterpret_cast<const NBytes<entry.size>*>(ptr + entry.offset) & mask) == expected;
 #if defined(__AVX512BW__) && defined(__AVX512VL__)
@@ -291,13 +292,13 @@ namespace Strcmp
 			{
 				/* */if constexpr (entry.size == 4) return Bytes::concat<__m128i>(Bytes::concat<u32>(tolower<encoding>(s[entry.offset + J])...), u32{}, u32{}, u32{});
 				else if constexpr (entry.size == 8) return Bytes::concat<__m128i>(Bytes::concat<u64>(tolower<encoding>(s[entry.offset + J])...), u64{});
-				else/*                           */ return Bytes::concat<NBytes<entry.size>>(tolower<encoding>(s[entry.offset + J])...);
+				else                                return Bytes::concat<NBytes<entry.size>>(tolower<encoding>(s[entry.offset + J])...);
 			}() };
 			static constexpr auto upper{ [] static
 			{
 				/* */if constexpr (entry.size == 4) return Bytes::concat<__m128i>(Bytes::concat<u32>(toupper<encoding>(s[entry.offset + J])...), u32{}, u32{}, u32{});
 				else if constexpr (entry.size == 8) return Bytes::concat<__m128i>(Bytes::concat<u64>(toupper<encoding>(s[entry.offset + J])...), u64{});
-				else/*                           */ return Bytes::concat<NBytes<entry.size>>(toupper<encoding>(s[entry.offset + J])...);
+				else                                return Bytes::concat<NBytes<entry.size>>(toupper<encoding>(s[entry.offset + J])...);
 			}() };
 			/* */if constexpr (entry.size == 2 )return (...&&(ptr[entry.offset + J] == constant<tolower<encoding>(s[entry.offset + J])> || ptr[entry.offset + J] == constant<toupper<encoding>(s[entry.offset + J])>));
 #if defined(__AVX512BW__) && defined(__AVX512VL__)
@@ -340,7 +341,7 @@ namespace Strcmp
 		INLINE static constexpr bool match($IteratorOf<T> auto p, $IteratorOf<T> auto pEnd)noexcept
 		{
 			using U = UnsignedBytes<sizeof(T)>;
-#if __cpp_expansion_statements >= 202506L
+#if TEMPLATE_FOR && PACK_INDEXING
 			template for (constexpr auto I : iota<sizeof...(c)>)
 			{
 				if (p == pEnd) return false;
@@ -365,7 +366,7 @@ namespace Strcmp
 		INLINE static constexpr bool match($IteratorOf<T> auto p, $IteratorOf<T> auto pEnd)noexcept
 		{
 			using U = UnsignedBytes<sizeof(T)>;
-#if __cpp_expansion_statements >= 202506L
+#if TEMPLATE_FOR && PACK_INDEXING
 			template for (constexpr auto I : iota<sizeof...(c)>)
 			{
 				if (p == pEnd) return true;
