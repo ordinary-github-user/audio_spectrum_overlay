@@ -2,13 +2,12 @@
 #include <d2d1_1.h>
 #include <utility>
 #include <wrl/client.h>
-#include "../../../Util/Macro/MovForward.h"
-
 #include "../../../Math/Color.h"
 #include "../../../Math/Tensor.h"
 #include "../../../Util/Concepts/Same.h"
-#include "../../../Util/NoCopyNoMove.h"
-#include "D2DHwndRenderTarget.h"
+#include "../../../Util/Macro/MovForward.h"
+#include "../../../Util/Macro/NoCopyMove.h"
+#include "HwndRenderTarget.h"
 namespace Direct2D
 {
 	struct GradientStop
@@ -19,6 +18,7 @@ namespace Direct2D
 
 	struct GradientStops
 	{
+		NO_COPY_MOVE(GradientStops)
 	private:
 		template<class T>using ComPtr = Microsoft::WRL::ComPtr<T>;
 		using color_t = Rgba<f32>;
@@ -39,8 +39,9 @@ namespace Direct2D
 		template<class T>using ComPtr = Microsoft::WRL::ComPtr<T>;
 		using color_t = Rgba<f32>;
 
-		struct Solid:NoCopy
+		struct Solid
 		{
+			NO_COPY(Solid)
 		private:
 			ComPtr<ID2D1SolidColorBrush> m_pSolidBrush;
 
@@ -57,8 +58,9 @@ namespace Direct2D
 			ID2D1SolidColorBrush* ptr()const noexcept{ return m_pSolidBrush.Get(); }
 		};
 
-		struct Radial:NoCopy
+		struct Radial
 		{
+			NO_COPY(Radial)
 		private:
 			ComPtr<ID2D1RadialGradientBrush> m_pRadialBrush;
 			Radial(Radial&& rhs)noexcept :m_pRadialBrush{ MOV(rhs.m_pRadialBrush) } {}

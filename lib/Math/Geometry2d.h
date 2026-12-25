@@ -1,7 +1,7 @@
 #pragma once
+#include <algorithm>
 #include "../Util/Algorithm/MinMax.h"
 #include "../Util/Algorithm/Reverse.h"
-#include "../Util/Algorithm/Sort.h"
 #include "../Util/DataStructures/GrowableArray.h"
 #include "../Util/IterationControl.h"
 #include "../Util/Macro/MovForward.h"
@@ -156,7 +156,7 @@ namespace Math
 	constexpr bool intersect(const Ray2<T>& l, const Ray2<T>& r, Vector2<T>& result)noexcept
 	{
 		const T lT{ intersect_impl(l,r) };
-		const T rT{ intersect_impl(l,r) };
+		const T rT{ intersect_impl(r,l) };
 		if (lT >= T{} && lT < std::numeric_limits<T>::infinity() &&
 			rT >= T{} && rT < std::numeric_limits<T>::infinity()) [[likely]]
 		{
@@ -183,7 +183,7 @@ namespace Math
 		constexpr Line line()const noexcept { return { p0, p1 }; }
 
 		constexpr Point direction()const noexcept { return p1 - p0; }
-		constexpr T length()const noexcept { return length(direction()); }
+		constexpr T length()const noexcept { return direction().length(); }
 
 		constexpr bool isInRect(const Point& point)const noexcept
 		{

@@ -1,20 +1,170 @@
 #pragma once
 #include <algorithm>
 #include "../Assert.h"
+#include "../Bits.h"
 #include "../Concepts/FixSized.h"
 #include "../Concepts/HasBeginEnd.h"
 #include "../Concepts/Iterator.h"
 #include "../Concepts/LinearContainer.h"
 #include "../Concepts/Sig.h"
+#include "../DataStructures/Allocator.h"
 #include "../DataStructures/StaticVector.h"
 #include "../ElementOf.h"
 #include "../IndexTypeOf.h"
 #include "../Inline.h"
 #include "../Iota.h"
 #include "../Macro/MovForward.h"
+#include "../Macro/PlacementNew.h"
 #include "../StaticAssert.h"
+#include "MinMax.h"
 namespace Algo
 {
+	enum class MergeSortType : u8 { top_down, bottom_up };
+	template<class T>
+	constexpr void mergesort_top_down_impl(T* pDst, T* pSrc, $UInt auto size, $Sig<bool(const T, const T)> auto&& compare)noexcept
+	requires(__is_trivially_copyable(T))
+	{
+		using Index = std::remove_cvref_t<decltype(size)>;
+		if (size < 2)return;
+		const Index half{ static_cast<Index>(size / 2) };
+		mergesort_top_down_impl(pSrc       , pDst       , static_cast<Index>(half       ), compare);
+		mergesort_top_down_impl(pSrc + half, pDst + half, static_cast<Index>(size - half), compare);
+		T*       pL   { pSrc };
+		T*       pR   { pSrc + half };
+		T* const pLEnd{ pR };
+		T* const pREnd{ pSrc + size };
+		while (pL != pLEnd && pR != pREnd)
+			if (compare(*pR, *pL))CTOR_CONST_AT(pDst++, *pR++);
+			else                  CTOR_CONST_AT(pDst++, *pL++);
+		while (pL != pLEnd)       CTOR_CONST_AT(pDst++, *pL++);
+		while (pR != pREnd)       CTOR_CONST_AT(pDst++, *pR++);
+	}
+
+	template<MergeSortType type, class T>
+	requires(__is_trivially_copyable(T))
+	constexpr void mergesort_impl(T* pBegin0, T* pBegin1, $UInt auto size, $Sig<bool(const T, const T)> auto&& compare)noexcept
+	{
+		if constexpr (type == MergeSortType::bottom_up)
+		{
+			using Index = UnsignedBytes<sizeof(size) == sizeof(void*) ? sizeof(size) : sizeof(size) * 2>;
+			Index i{ 1 };
+			for (; i < size; (i <<= 1), std::swap(pBegin0, pBegin1))
+				for (Index offset{}; offset < size; offset += 2 * i)
+				{
+					T*       p{ pBegin1 + offset };
+					T*       pL{ pBegin0 + offset };
+					T*       pR{ pBegin0 + Algo::min(static_cast<Index>(offset + i), static_cast<Index>(size)) };
+					T* const pLEnd{ pR };
+					T* const pREnd{ pBegin0 + Algo::min(static_cast<Index>(offset + 2 * i), static_cast<Index>(size)) };
+					while (pL != pLEnd && pR != pREnd)
+						if (compare(*pR, *pL))CTOR_CONST_AT(p++, *pR++);
+						else                  CTOR_CONST_AT(p++, *pL++);
+					while (pL != pLEnd)       CTOR_CONST_AT(p++, *pL++);
+					while (pR != pREnd)       CTOR_CONST_AT(p++, *pR++);
+				}
+			if (Bits::rightZeroCount(i) & 1)//odd swaps
+				for (T* pEnd0{ pBegin0 + size }; pBegin0 != pEnd0; ++pBegin0, ++pBegin1)
+					CTOR_CONST_AT(pBegin1, *pBegin0);
+		}
+		else if constexpr (type == MergeSortType::top_down)
+		{
+			using Index = std::remove_cvref_t<decltype(size)>;
+			for (const Index i: iota_up(size))CTOR_CONST(pBegin1[i], pBegin0[i]);
+			mergesort_top_down_impl(pBegin0, pBegin1, size, FWD(compare));
+		}
+	}
+
+	template<MergeSortType type>
+	INLINE constexpr void mergesort(auto&& container, auto&& compare)noexcept
+	requires($LinearContainer<decltype(container)> && $Sig<decltype(compare), bool(const ElementOf<decltype(container)>, const ElementOf<decltype(container)>)>)
+	{
+		using Container = std::remove_cvref_t<decltype(container)>;
+		using T = ElementOf<Container>;
+		if constexpr ($FixSized<Container>)
+		{
+			static constexpr auto N{ static_size<Container> };
+			using Index = Compact<N>;
+			if constexpr (N > 1)
+			{
+				if constexpr (__is_trivially_copyable(T) && sizeof(T) <= 128)
+				{
+					union Buffer
+					{
+						T storage[N];
+						INLINE constexpr Buffer()noexcept
+						{
+#if !defined(__cpp_trivial_union)
+							if consteval { CTOR_CONST(storage); }
+#endif
+						}
+						INLINE constexpr ~Buffer()noexcept {}
+					}buffer;
+					mergesort_impl<type>(container.data(), buffer.storage, container.size(), FWD(compare));
+				}
+				else
+				{
+					Index order[N];
+					Index buffer[N];
+					for (const Index i : iota<N>)order[i] = i;
+					mergesort_impl<type>(order, buffer, N, [p = container.data(), &compare](Index l, Index r)LAMBDA_INLINE{ return compare(p[l], p[r]); });
+					for (const Index i : iota<N>)
+						if (order[i] != i)
+						{
+							T temp{ MOV(container[i]) };
+							Index j{ i };
+							for (;;)
+							{
+								const Index k{ order[j] };
+								order[j] = j;
+								if (k == i)
+									break;
+								container[j] = MOV(container[k]);
+								j = k;
+							}
+							container[j] = MOV(temp);
+						}
+				}
+			}
+		}
+		else
+		{
+			using Index = IndexOf<Container>;
+			if (const Index size{ container.size() }; size > 1)
+			{
+				if constexpr (__is_trivially_copyable(T) && sizeof(T) <= 128)
+				{
+					T* pBuffer{ allocate<T>(size) };
+					mergesort_impl<type>(container.data(), pBuffer, container.size(), FWD(compare));
+					deallocate(pBuffer, size);
+				}
+				else
+				{
+					Index* buffer{ allocate<Index>(usize{ size }* 2) };
+					Index* order{ buffer + size };
+					for (const Index i : iota_up(size))CTOR_CONST_AT(order + i, i);
+					mergesort_impl<type>(order, buffer, size, [p = container.data(), &compare](Index l, Index r)LAMBDA_INLINE{ return compare(p[l], p[r]); });
+					for (const Index i : iota_up(size))
+						if (order[i] != i)
+						{
+							T temp{ MOV(container[i]) };
+							Index j{ i };
+							for (;;)
+							{
+								const Index k{ order[j] };
+								order[j] = j;
+								if (k == i)
+									break;
+								container[j] = MOV(container[k]);
+								j = k;
+							}
+							container[j] = MOV(temp);
+						}
+					deallocate(buffer, usize{ size } * 2);
+				}
+			}
+		}
+	}
+
 	template<$HasBeginEnd Container>
 	INLINE constexpr bool is_sorted(Container&& container, $Sig<bool(const ElementOf<Container>, const ElementOf<Container>)> auto&& compare)noexcept
 	{
@@ -25,26 +175,6 @@ namespace Algo
 	INLINE constexpr void sort(Container&& container, $Sig<bool(const ElementOf<Container>, const ElementOf<Container>)> auto&& compare)noexcept
 	{
 		std::sort(container.begin(), container.end(), FWD(compare));
-	}
-
-	template<$LinearContainer Container>
-	INLINE constexpr void bubble_sort(Container&& container, $Sig<bool(const ElementOf<Container>, const ElementOf<Container>)> auto&& compare)noexcept
-	{
-		using Index = IndexOf<Container>;
-		for (Index iEnd{ container.size() }; iEnd > 1;)
-		{
-			bool swapped{};
-			Index newIEnd;											// furthest index where a swap occurred this pass
-			for (Index i{ 1 }; i != iEnd; ++i)
-				if (FWD(compare)(container[i], container[i - 1]))	// right < left?
-				{
-					std::swap(container[i - 1], container[i]);
-					swapped = true;
-					newIEnd = i;									// everything after i is already in place
-				}
-			if (!swapped) break;									// already sorted
-			iEnd = newIEnd;											// shrink the unsorted tail
-		}
 	}
 
 	template<$LinearContainer Container>
@@ -139,14 +269,8 @@ namespace Algo
 	template<$HasBeginEnd Container>
 	INLINE constexpr void stable_sort(Container&& container, $Sig<bool(const ElementOf<Container>, const ElementOf<Container>)> auto&& compare)noexcept
 	{
-		if consteval
-		{
-			bubble_sort(FWD(container), FWD(compare));
-		}
-		else
-		{
-			std::stable_sort(container.begin(), container.end(), FWD(compare));
-		}
+		if consteval{ mergesort<MergeSortType::bottom_up>(FWD(container),                     FWD(compare)); }
+		else        { std::stable_sort                   (container.begin(), container.end(), FWD(compare)); }
 	}
 
 	//after sortAByB, both a and b are sorted
@@ -199,7 +323,7 @@ namespace details::SortTests
 	STATIC_ASSERT([]static
 	{
 		std::array arr{ S{2,"a"},S{2,"b"},S{1,"c"},S{4,"d"},S{1,"e"},S{4,"f"},S{5,"g"},S{2,"h"},S{3,"j"},S{4,"k"} };
-		Algo::bubble_sort(arr, [](const S& l, const S& r)static{return l.i < r.i; });
+		Algo::stable_sort(arr, [](const S& l, const S& r)static{return l.i < r.i; });
 		return arr[0].i == 1 && arr[0].s == "c"
 			&& arr[1].i == 1 && arr[1].s == "e"
 			&& arr[2].i == 2 && arr[2].s == "a"

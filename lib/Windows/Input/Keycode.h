@@ -1,8 +1,7 @@
 #pragma once
 #include "../../Util/DataStructures/Optional.h"
 #include "../../Util/EnumDefinition.h"
-#include "../WinSock2_NoMinMax.h"
-
+#include "../Windows_NoMinMax.h"
 DEFINE_ENUM(KeyId, u16,
 	(a, 'A'),
 	(b, 'B'),

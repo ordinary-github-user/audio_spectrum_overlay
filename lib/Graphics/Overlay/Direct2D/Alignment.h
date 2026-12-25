@@ -4,11 +4,11 @@ namespace Direct2D
 {
 	struct Alignment
 	{
-		enum class Horizontal { left, right, center };
-		enum class Vertical { top, bottom, center };
+		enum class Horizontal: u8 { left, right, center };
+		enum class Vertical  : u8 { top, bottom, center };
 
 		Horizontal horizontal{ Horizontal::left };
-		Vertical vertical{ Vertical::top };
+		Vertical   vertical  { Vertical::top };
 
 		constexpr Math::float2 getTopLeftPosition(Math::float2 position, const Math::float2& size)const noexcept
 		{

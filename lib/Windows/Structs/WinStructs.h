@@ -10,7 +10,7 @@
 #include "../../Util/SizedInt.h"
 #include "../../Util/StringFormat/HexToStream.h"
 #include "../../Util/StringImpl.h"
-#include "../WinSock2_NoMinMax.h"
+#include "../Windows_NoMinMax.h"
 //#include "RegistryStructs.h"
 struct UnicodeString: StringImpl
 {
@@ -26,7 +26,7 @@ struct UnicodeString: StringImpl
 	template<class Self>INLINE constexpr LikePtr<Self, c16> data(this Self&& self)noexcept { return self.Buffer; };
 	template<class Self>INLINE constexpr LikePtr<Self, c16> begin(this Self&& self)noexcept { return self.Buffer; };
 	template<class Self>INLINE constexpr LikePtr<Self, c16> end(this Self&& self)noexcept { return self.begin() + self.size(); };
-	template<class Self>INLINE constexpr Like<Self, c16> operator[](this Self&& self, u8 index)noexcept { return self.Buffer[index]; }
+	template<class Self>INLINE constexpr Like<Self, c16> operator[](this Self&& self, u16 index)noexcept { return self.Buffer[index]; }
 
 	template<class Stream>
 	INLINE constexpr friend Stream& operator<<(Stream& os, const UnicodeString& s)noexcept
@@ -1880,7 +1880,7 @@ namespace Windows
 		return os;
 	}
 
-	struct KEY_VALUE_FULL_INFORMATION
+	struct KeyValueFullInformation
 	{
 		u32     TitleIndex;
 		RegType Type;
@@ -1890,10 +1890,16 @@ namespace Windows
 		c16     Name[1];
 
 		StringView16 name()const noexcept { return { &Name[0], NameLength / sizeof(c16) }; }
+		template<$LinearContainer Ret>
+		INLINE Ret data()const noexcept
+		{
+			using T = ElementOf<Ret>;
+			return { reinterpret_cast<const T*>(reinterpret_cast<const u8*>(this) + DataOffset), DataLength / compact<sizeof(T)> };
+		}
 	};
 	template<class Stream>
 	requires($Same<c16, typename Stream::char_type>)
-	Stream& operator<<(Stream& os, const KEY_VALUE_FULL_INFORMATION& info)noexcept
+	Stream& operator<<(Stream& os, const KeyValueFullInformation& info)noexcept
 	{
 		os << TS("TitleIndex = ") << info.TitleIndex;
 		os << TS(", Type = ") << info.Type;
@@ -1910,8 +1916,12 @@ namespace Windows
 		RegType Type;
 		u32     DataLength;
 		u8      Data[Size];
-		Span<u8> dataAsBytes()noexcept { return { &Data[0], DataLength }; }
-		Span<const u8> dataAsBytes()const noexcept { return { &Data[0], DataLength }; }
+		template<$LinearContainer Ret>
+		INLINE Ret data()const noexcept
+		{
+			using T = ElementOf<Ret>;
+			return { reinterpret_cast<const T*>(&Data[0]), DataLength / compact<sizeof(T)> };
+		}
 		template<class T>
 		const T& as()const noexcept { return *reinterpret_cast<const T*>(&Data[0]); }
 	};
@@ -1939,7 +1949,7 @@ namespace Windows
 				os << StringView16{ reinterpret_cast<const c16*>(&info.Data[0]) , info.DataLength / sizeof(c16) };
 				break;
 			}
-			default: os << info.dataAsBytes();
+			default: os << info.template data<Span<const u8>>();
 		}
 		return os;
 	}

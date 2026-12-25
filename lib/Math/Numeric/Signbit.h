@@ -2,6 +2,7 @@
 #include <bit>
 #include "../../Util/BasicTypes.h"
 #include "../../Util/Concepts/Floating.h"
+#include "../../Util/Concepts/Same.h"
 #include "../../Util/Inline.h"
 #include "../../Util/Pure.h"
 namespace Math

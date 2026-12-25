@@ -149,7 +149,7 @@ namespace Aggregate
 	#else
 		constexpr auto size{ compact<[]static
 		{
-			[[maybe_unused]] auto&& [..._] = T{};
+			[[maybe_unused]] auto&& [..._] = details::fake_object<T>;
 			return sizeof...(_);
 		}()>};
 	#endif

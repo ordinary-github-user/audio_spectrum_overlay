@@ -58,10 +58,11 @@ namespace Windows
 		if (const c16* pDot{ fullname.rfind('.') })return { pDot, fullname.end() };\
 		else                                       return {};\
 	}\
-	INLINE constexpr auto size (this auto&& self)noexcept{return self.m_data.size(); }\
-	INLINE constexpr auto begin(this auto&& self)noexcept{return self.m_data.begin();}\
-	INLINE constexpr auto data (this auto&& self)noexcept{return self.m_data.data(); }\
-	INLINE constexpr auto end  (this auto&& self)noexcept{return self.m_data.end();  }\
+	INLINE constexpr bool empty(this auto&& self)noexcept{return self.m_data.empty(); }\
+	INLINE constexpr auto size (this auto&& self)noexcept{return self.m_data.size();  }\
+	INLINE constexpr auto begin(this auto&& self)noexcept{return self.m_data.begin(); }\
+	INLINE constexpr auto data (this auto&& self)noexcept{return self.m_data.data();  }\
+	INLINE constexpr auto end  (this auto&& self)noexcept{return self.m_data.end();   }\
 	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> front(this Self&& self)noexcept { return self.m_data.front(); }\
 	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> back(this Self&& self)noexcept { return self.m_data.back(); }\
 	template<class Self>INLINE constexpr std::conditional_t<$AnyOf<std::remove_cvref_t<Self>, NtPath, DosPath>, Like<Self, c16>, c16> operator[](this Self&& self, decltype(self.size()) index)noexcept { return self.m_data[index]; }

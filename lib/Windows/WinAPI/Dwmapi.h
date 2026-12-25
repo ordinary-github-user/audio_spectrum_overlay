@@ -1,12 +1,12 @@
 #pragma once
+#if !defined(NOMINMAX)
+	#define NOMINMAX
+#endif
 #include <Dwmapi.h>
 #include "../../Util/Run.h"
 #include "../LoadLibrary.h"
-#include "../WinSock2_NoMinMax.h"
 #include "SetDefaultDllSearchPath.h"
-
 #pragma comment(lib, "Dwmapi.lib")
-
 namespace Dwmapi
 {
 	const Run pe{ []STATIC_LAMBDA_INLINE{Windows::loadLibrary<L"dwmapi.dll">(); } };

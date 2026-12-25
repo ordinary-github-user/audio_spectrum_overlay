@@ -7,8 +7,8 @@
 #include "../../../Util/Macro/MovForward.h"
 #include "../../../Util/ScopeGuard.h"
 #include "../../../Windows/WinAPI/DWrite.h"
-#include "D2DFactory.h"
-#include "D2DHwndRenderTarget.h"
+#include "Factory.h"
+#include "HwndRenderTarget.h"
 
 namespace Direct2D
 {

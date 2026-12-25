@@ -1,14 +1,12 @@
 #pragma once
 #include "../DllCaller.h"
-#include "../NtStatus.h"
+#include "../NtStatusImpl.h"
 #include "../Structs/WinStructs.h"
-#include "../Syscall/SyscallCaller.h"
-#include "../WinSock2_NoMinMax.h"
-
+#include "../Syscall/Caller.h"
+#include "../Windows_NoMinMax.h"
 #if !defined(DISABLE_SYSCALL)
 	#define DISABLE_SYSCALL 0
 #endif
-
 #if DISABLE_SYSCALL
 	#define DEF_NTDLL_SYSCALL(name, ret, ...) DLLCALL_CALLER_CACHED(name,__stdcall,ret __VA_OPT__(,__VA_ARGS__))
 #else
@@ -16,8 +14,8 @@
 #endif
 namespace NTDLL
 {
-	INLINE HANDLE NtCurrentProcess() noexcept { return HANDLE(-1); }
-	INLINE HANDLE NtCurrentThread() noexcept { return HANDLE(-2); }
+	INLINE HANDLE NtCurrentProcess()noexcept { return HANDLE(-1); }
+	INLINE HANDLE NtCurrentThread()noexcept { return HANDLE(-2); }
 	DLLCALL_CALLER_CACHED(NtdllDefWindowProc_W, __stdcall, LRESULT, (HWND, hWnd), (UINT, Msg), (WPARAM, wParam), (LPARAM, lParam));
 	DLLCALL_CALLER_CACHED(LdrSetDefaultDllDirectories, __stdcall, NtStatus, (u32, flags));
 	DLLCALL_CALLER_CACHED(LdrLoadDll, __stdcall, NtStatus, (c16*,pSearchPath), (u32*,pDllCharacteristics),(UnicodeString*, pPath),(void**,pBase));

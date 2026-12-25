@@ -26,8 +26,32 @@ public:
 	INLINE constexpr T& back()const noexcept { return *(m_pEnd - 1); }
 	INLINE constexpr bool empty()const noexcept { return m_pBegin == m_pEnd; }
 
-	INLINE constexpr StringView<T> substr(usize pos, usize count)const noexcept { return { m_pBegin + pos, m_pBegin + pos + count }; }
-	INLINE constexpr StringView<T> substr(usize pos)const noexcept { return { m_pBegin + pos, m_pEnd }; }
+	INLINE constexpr StringView substr(usize pos, usize count)const noexcept { return { m_pBegin + pos, m_pBegin + pos + count }; }
+	INLINE constexpr StringView substr(usize pos)const noexcept { return { m_pBegin + pos, m_pEnd }; }
+
+	template<T...c>
+	INLINE constexpr StringView front_trimmed()const noexcept
+	{
+		T* pBegin{ m_pBegin };
+		while (pBegin != m_pEnd && (... || (*pBegin == c))) ++pBegin;
+		return { pBegin, m_pEnd };
+	}
+	template<T...c>
+	INLINE constexpr StringView back_trimmed()const noexcept
+	{
+		T* pEnd{ m_pEnd };
+		while (m_pBegin != pEnd && (... || (pEnd[-1] == c))) --pEnd;
+		return { m_pBegin, pEnd };
+	}
+	template<T...c>
+	INLINE constexpr StringView trimmed()const noexcept
+	{
+		T* pBegin{ m_pBegin };
+		T* pEnd{ m_pEnd };
+		while (pBegin != pEnd && (... || (pBegin[0] == c))) ++pBegin;
+		while (pBegin != pEnd && (... || (pEnd [-1] == c))) --pEnd;
+		return { pBegin, pEnd };
+	}
 
 	INLINE constexpr StringView()noexcept :m_pBegin{ nullptr }, m_pEnd{ nullptr } {}
 

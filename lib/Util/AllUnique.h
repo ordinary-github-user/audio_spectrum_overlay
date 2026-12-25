@@ -3,8 +3,9 @@
 #include "BasicTypes.h"
 #include "Concepts/Same.h"
 #include "ElementAt.h"
+#include "TypeAt.h"
 template<auto...X>
-constexpr bool all_unique{ [] <usize...I>(std::index_sequence<I...>)static
+constexpr bool unique_values{ [] <usize...I>(std::index_sequence<I...>)static
 {
 	return(...&&[]static -> bool
 	{
@@ -30,5 +31,17 @@ constexpr bool all_unique{ [] <usize...I>(std::index_sequence<I...>)static
 				return true;
 			}
 		}
+	}());
+}(std::make_index_sequence<sizeof...(X) * sizeof...(X)>{})};
+
+template<class...X>
+constexpr bool unique_types{ [] <usize...I>(std::index_sequence<I...>)static
+{
+	return(...&&[]static -> bool
+	{
+		static constexpr auto i{I / sizeof...(X)};
+		static constexpr auto j{I % sizeof...(X)};
+		if constexpr (i == j)return true;
+		else                 return !$Same<TYPE_AT<i, X...>, TYPE_AT<j, X...>>;
 	}());
 }(std::make_index_sequence<sizeof...(X) * sizeof...(X)>{})};

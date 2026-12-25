@@ -3,7 +3,7 @@
 #include "../Util/Macro/NoCopyMove.h"
 #include "ExeBaseAddress.h"
 #include "WinAPI/User32.h"
-#include "WinSock2_NoMinMax.h"
+#include "Windows_NoMinMax.h"
 namespace Windows
 {
 	struct WindowClassEx

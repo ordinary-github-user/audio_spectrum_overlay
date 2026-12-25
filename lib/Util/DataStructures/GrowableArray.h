@@ -124,7 +124,8 @@ public:
 		else
 		{
 			const Index oldSize{ m_size };
-			reserve_impl(growCap(s));
+			if (s > m_cap)
+				reserve_impl(growCap(s));
 			for (T* p{ m_ptr + oldSize }, * pEnd{ m_ptr + s }; p != pEnd; ++p)
 				CTOR_CONST_AT(p, FWD(args)...);
 		}
@@ -626,5 +627,24 @@ STATIC_ASSERT([]static
 	a.reserve(100);
 	if (a.size() != 5)return false;
 	if (a.capacity() != 100)return false;
+	return true;
+}());
+
+//resize within capacity
+STATIC_ASSERT([]static
+{
+	GrowableArray<int> a;
+	a.resize(100, 42);
+	const usize cap{ a.capacity() };
+	const int* const ptr{ a.data() };
+	if (a.size() != 100 || cap < 100)return false;
+	a.resize(10);
+	if (a.size() != 10 || a.capacity() != cap || a.data() != ptr)return false;
+	a.resize(50, 7);
+	if (a.size() != 50 || a.capacity() != cap || a.data() != ptr)return false;
+	if (a[9] != 42 || a[10] != 7 || a[49] != 7)return false;
+	a.clear();
+	a.resize(100, 9);
+	if (a.size() != 100 || a.capacity() != cap || a.data() != ptr || a[0] != 9 || a[99] != 9)return false;
 	return true;
 }());

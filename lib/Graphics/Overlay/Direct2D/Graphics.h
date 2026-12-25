@@ -2,20 +2,23 @@
 #include <d2d1_1.h>
 #include <wrl/client.h>
 #include "../../../Math/Tensor.h"
-#include "../../../Util/NoCopyNoMove.h"
+#include "../../../Util/Macro/NoCopyMove.h"
+#include "../../../Windows/WinAPI/Dwmapi.h"
 #include "../../../Windows/WinAPI/Win32u.h"
-#include "D2DAlignment.h"
-#include "D2DBrush.h"
-#include "D2DFactory.h"
-#include "D2DGeometry.h"
-#include "D2DHwndRenderTarget.h"
-#include "D2DLayer.h"
-#include "D2DTextFormat.h"
-#include "D2DTextLayout.h"
+#include "../../../Windows/Window.h"
+#include "Alignment.h"
+#include "Brush.h"
+#include "Factory.h"
+#include "Geometry.h"
+#include "HwndRenderTarget.h"
+#include "Layer.h"
+#include "TextFormat.h"
+#include "TextLayout.h"
 namespace Direct2D
 {
-	struct Graphics :NoCopyMove
+	struct Graphics
 	{
+		NO_COPY_MOVE(Graphics)
 		template<class T>using ComPtr = Microsoft::WRL::ComPtr<T>;
 	//private:
 		HwndRenderTarget m_hwndRenderTarget;
@@ -23,6 +26,14 @@ namespace Direct2D
 		Rgba<f32> m_backGroundColor{ 0,0,0,0 };
 		//Layer m_layer{m_hwndRenderTarget};
 	public:
+		static constexpr Windows::WindowStyleEx defaultStyleEx{ Windows::WindowStyleEx::layered | Windows::WindowStyleEx::transparent | Windows::WindowStyleEx::noactivate | Windows::WindowStyleEx::topmost };
+		static bool initWindow(Windows::Window window)noexcept
+		{
+			Win32u::NtUserSetLayeredWindowAttributes(window.handle(), RGB(0, 0, 0), 255, LWA_ALPHA);
+			static constexpr MARGINS margin{ -1,0,0,0 };
+			Dwmapi::DwmExtendFrameIntoClientArea(window.handle(), &margin);
+			return true;
+		}
 		Graphics(HWND hwnd, const Math::Vector2<u32>& size)noexcept:
 			m_hwndRenderTarget{ hwnd,size },
 			m_solidBrush{ m_hwndRenderTarget }

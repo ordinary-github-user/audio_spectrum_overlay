@@ -5,8 +5,8 @@
 #include "../../../Util/DataStructures/StringView.h"
 #include "../../../Util/DataStructures/TString.h"
 #include "../../../Util/Tags/Uninitialized.h"
-#include "D2DGeometry.h"
 #include "DWriteFactory.h"
+#include "Geometry.h"
 
 namespace Direct2D
 {

@@ -1,6 +1,7 @@
 #pragma once
 #include "lib/Audio/Beep.h"
 #include "lib/Audio/Capture.h"
+#include "lib/Graphics/Overlay/Direct2D/Graphics.h"
 #include "lib/Graphics/Overlay/Overlay.h"
 #include "lib/Math/BlackmanHarris.h"
 #include "lib/Math/DegreeRadian.h"
@@ -28,6 +29,7 @@
 #include "lib/Util/Sjn.h"
 #include "lib/Util/StringFormat/Num2Chars.h"
 #include "lib/Util/StringFormat/StringBuilder.h"
+#include "lib/Util/UpdateRate.h"
 #include "lib/Util/VariadicSwitch.h"
 #include "lib/Windows/Exit.h"
 #include "lib/Windows/File/File.h"
@@ -47,6 +49,8 @@ namespace AudioSpectrum
 	constexpr Sjn::ParsingOptions parseOpts{ .RollBackOnFail = 0, .Comment = 1, .KeyVerify = 1, .SlashU = 0, .AllowUnknowns = 0, .AllowMissing = 0, .WtfVerify = 1 };
 	constexpr Sjn::PrintingOptions printOpts{ .Pack = 0,.EnumFlagName = 0,.EnumFlagFields = 1 };
 	static_assert(is_compatible<parseOpts, printOpts>);
+	using Input = RawInput<{.keyboard = 1, .mouse = 1, .mouseMove = 0, .lockState = 0, .allowFakeInput = 1 }>;
+	GLOBAL Overlay<Input, Direct2D::Graphics> overlay;
 
 	DEFINE_ENUM(WindowFunction, u8, rect, triangle, hann, kaiser, blackman_harris);
 	DEFINE_ENUM(DisplayMode, u8,
@@ -60,7 +64,7 @@ namespace AudioSpectrum
 		harmonic_product_odd_normalized			//harmonic_product_odd^(1 / n)
 	);
 	constexpr bool is_harmonic  (DisplayMode mode)noexcept { return Switch<Enum<DisplayMode>::entries>(mode, [](auto E)static consteval{return enum_name_fixed_string<E()>.template starts_with<"harmonic">(); }); }
-	constexpr bool is_normalized(DisplayMode mode)noexcept { return Switch<Enum<DisplayMode>::entries>(mode, [](auto E)static consteval{return enum_name_fixed_string<E()>.template ends_with<"normalized">(); }); }
+	constexpr bool is_normalized(DisplayMode mode)noexcept { return Switch<Enum<DisplayMode>::entries>(mode, [](auto E)static consteval{return enum_name_fixed_string<E()>.template   ends_with<"normalized">(); }); }
 	constexpr bool is_odd       (DisplayMode mode)noexcept { return Switch<Enum<DisplayMode>::entries>(mode, [](auto E)static consteval{return enum_name_fixed_string<E()>.template starts_with<"harmonic_product_odd">(); }); }
 	constexpr bool is_skip_f0   (DisplayMode mode)noexcept { return Switch<Enum<DisplayMode>::entries>(mode, [](auto E)static consteval{return enum_name_fixed_string<E()>.template starts_with<"harmonic_product_skip_f0">(); }); }
 	constexpr u16 max_harmonic_multiple(DisplayMode mode, u8 nHarmonic)noexcept
@@ -86,9 +90,23 @@ namespace AudioSpectrum
 	{
 		struct Font
 		{
-			f32 size{0.05f};
-			String16 familyName{ L"consolas" };
-			constexpr bool sjn_parse_on_finish()const noexcept { return Math::isFinite(size) && size > 0; }
+			REFLECTION_MEMBERS
+			(
+				(f32, size, { 0.05f }),
+				(String16, familyName, { L"consolas" })
+			)
+			Direct2D::TextFormat format{ size * overlay.size()[1], familyName };
+			constexpr bool sjn_parse_on_finish()noexcept
+			{
+				if (!(Math::isFinite(size) && size > 0))[[unlikely]]return false;
+				if (const f32 fontSize{ size * overlay.size()[1] }; !format || format.size() != fontSize || format.name() != familyName)
+				{
+					DTOR(format);
+					CTOR(format) { fontSize, familyName };
+					if (!format) [[unlikely]] return false;
+				}
+				return true;
+			}
 		};
 		struct Fps
 		{
@@ -223,14 +241,11 @@ namespace AudioSpectrum
 		}
 	};
 
-	using Input = RawInput<{.keyboard = 1, .mouse = 1, .mouseMove = 0, .lockState = 0, .allowFakeInput = 1 }>;
 	using CfgMonitor = SuperiorFileMonitor<Windows::DynamicFileMonitor<Windows::NtPath>>;
 	GLOBAL CfgMonitor cfgMonitor;
-	GLOBAL Overlay<Input, Direct2D::Graphics> overlay;
 	GLOBAL Config cfg;
 	GLOBAL ConfigState cfgState{.valid=1,.initialized=0};
 	GLOBAL UpdateRate<> updateRate;
-	GLOBAL Direct2D::TextFormat textFormatFps{ cfg.fps.font.size * overlay.size()[1], cfg.fps.font.familyName };
 
 	struct DotProductArrays
 	{
@@ -371,9 +386,9 @@ namespace AudioSpectrum
 	struct Graph
 	{
 		bool enable;
-		Direct2D::TextFormat textFormat{uninitialized};
-		Source const* pSource;//never null
-		Graph  const* pAutoScaleTarget;//nullable
+		Source               const* pSource;//never null
+		Graph                const* pAutoScaleTarget;//nullable
+		Direct2D::TextFormat const* pFont;//never null
 		f32 left;
 		f32 right;
 		f32 base;
@@ -399,7 +414,7 @@ namespace AudioSpectrum
 			{
 				const f32 f{ pSource->bin2f(maximum.iBin) };
 				const f32 x{ pSource->bin2x(maximum.iBin) };
-				const Direct2D::TextLayout layout{ f2closestNote<c16>(f), textFormat };
+				const Direct2D::TextLayout layout{ f2closestNote<c16>(f), *pFont };
 				const f32 ratio{ maximum.h / maxHeight };
 				const Rgba<f32> c{ [&] LAMBDA_INLINE
 				{
@@ -568,11 +583,6 @@ namespace AudioSpectrum
 			return (rollback(), false);
 		const u32 w{ overlay.size()[0] };
 		const u32 h{ overlay.size()[1] };
-		if (const f32 fontSize{ cfg.fps.font.size * h }; textFormatFps.size() != fontSize || textFormatFps.name() != cfg.fps.font.familyName)
-		{
-			DTOR(textFormatFps);
-			CTOR(textFormatFps) { fontSize, cfg.fps.font.familyName };
-		}
 		const bool sourcesResized{ sources.size() != cfg.sources.size() };
 		const bool graphsResized { graphs .size() != cfg.graphs .size() };
 		if (sourcesResized)sources.resize(cfg.sources.size());
@@ -719,6 +729,7 @@ namespace AudioSpectrum
 			graph.enable = newGraphCfg.enable;
 			graph.pSource = &sources[newGraphCfg.sourceId];
 			graph.pAutoScaleTarget = newGraphCfg.autoScaleGraphId ? &graphs[*newGraphCfg.autoScaleGraphId] : nullptr;
+			graph.pFont = &newGraphCfg.maximum.font.format;
 			graph.left = static_cast<f32>(w) * newGraphCfg.left;
 			graph.right = static_cast<f32>(w) * newGraphCfg.right;
 			graph.base = static_cast<f32>(h) * newGraphCfg.base;
@@ -730,11 +741,6 @@ namespace AudioSpectrum
 			graph.scale = newGraphCfg.scale;
 			const u32 nPoints{ graph.displayMode == DisplayMode::complex ? graph.pSource->binCountDisplay() * 2 : graph.pSource->binCountDisplay() };
 			if (graph.points.size() != nPoints)graph.points.resize_uninitialized(nPoints);
-			if (!graph.textFormat || graph.textFormat.name() != newGraphCfg.maximum.font.familyName || graph.textFormat.size() != newGraphCfg.maximum.font.size * h)
-			{
-				DTOR(graph.textFormat);
-				CTOR(graph.textFormat) { newGraphCfg.maximum.font.size* h, newGraphCfg.maximum.font.familyName };
-			}
 		}
 		keystates.reset();
 		return true;
@@ -840,7 +846,7 @@ namespace AudioSpectrum
 					if (pGraph)
 					{
 						const f32 f{ pGraph->pSource->x2f(Math::invLerp(mousePos[0], pGraph->left, pGraph->right)) };
-						const Direct2D::TextLayout layout{ f2closestNote<c16>(f), pGraph->textFormat };
+						const Direct2D::TextLayout layout{ f2closestNote<c16>(f), *pGraph->pFont };
 						overlay.graphics().drawTextLayout<{ Direct2D::Alignment::Horizontal::center, Direct2D::Alignment::Vertical::center }>(mousePos, layout, pGraph->color);
 					}
 				}
@@ -850,7 +856,7 @@ namespace AudioSpectrum
 			{
 				const u32 w{ overlay.size()[0] };
 				const u32 h{ overlay.size()[1] };
-				const Direct2D::TextLayout layout{ f2chars<c16>(Math::round(updateRate.smoothFps())), textFormatFps };
+				const Direct2D::TextLayout layout{ f2chars<c16>(Math::round(updateRate.smoothFps())), cfg.fps.font.format };
 				overlay.graphics().drawTextLayout<{ Direct2D::Alignment::Horizontal::center, Direct2D::Alignment::Vertical::center }>({ w * cfg.fps.position[0], h * cfg.fps.position[1] }, layout, cfgState.initialized ? Rgba<f32>{1, 1, 1, 1} : Rgba<f32>{1,0,0,1});
 			}
 			overlay.endFrame();

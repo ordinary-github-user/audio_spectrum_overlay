@@ -1,7 +1,7 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <immintrin.h>
-#include "../Algorithm/Sort.h"
 #include "../Algorithm/Sum.h"
 #include "../BasicTypes.h"
 #include "../BitConcat.h"
@@ -151,7 +151,7 @@ namespace BytePattern
 					}
 				}
 			}
-			Algo::sort(dp.back().choices, [](const CmpEntry& l, const CmpEntry& r) static
+			std::sort(dp.back().choices.begin(), dp.back().choices.end(), [](const CmpEntry& l, const CmpEntry& r) static
 			{
 				if (!l.simd() && r.simd())return true;
 				if (l.simd() && !r.simd())return false;

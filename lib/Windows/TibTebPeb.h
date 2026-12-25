@@ -15,7 +15,7 @@
 #include "../Util/TextEncoding/TextEncodingStringConvertStatic.h"
 #include "ApiSetMap.h"
 #include "Structs/WinStructs.h"
-#include "WinSock2_NoMinMax.h"
+#include "Windows_NoMinMax.h"
 namespace Windows
 {
 	struct ThisPeb;

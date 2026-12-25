@@ -3,14 +3,15 @@
 #include <wrl/client.h>
 #include "../../../Util/DataStructures/StringView.h"
 #include "../../../Util/DataStructures/TString.h"
-#include "../../../Util/NoCopyNoMove.h"
-#include "D2DGeometry.h"
-#include "D2DTextFormat.h"
+#include "../../../Util/Macro/NoCopyMove.h"
 #include "DWriteFactory.h"
+#include "Geometry.h"
+#include "TextFormat.h"
 namespace Direct2D
 {
-	struct TextLayout:NoCopy
+	struct TextLayout
 	{
+		NO_COPY(TextLayout)
 	private:
 		template<class T>using ComPtr = Microsoft::WRL::ComPtr<T>;
 

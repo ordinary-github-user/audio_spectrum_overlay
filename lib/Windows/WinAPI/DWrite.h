@@ -1,13 +1,13 @@
 #pragma once
+#if !defined(NOMINMAX)
+	#define NOMINMAX
+#endif
 #include <DWrite.h>//IDWriteTextFormat
 #include "../../Util/Run.h"
 #include "../DllCaller.h"
 #include "../LoadLibrary.h"
-#include "../WinSock2_NoMinMax.h"
 #include "SetDefaultDllSearchPath.h"
-
 #pragma comment(lib, "Dwrite")
-
 namespace Dwrite
 {
 	const Run pe{ []STATIC_LAMBDA_INLINE{Windows::loadLibrary<L"Dwrite.dll">(); } };

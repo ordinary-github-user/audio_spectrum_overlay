@@ -7,18 +7,13 @@
 #include "../../Util/NoUniqueAddress.h"
 #include "../../Util/Random/RNG.h"
 #include "../../Util/Traits/Like.h"
-#include "../../Util/UpdateRate.h"
 #include "../../Windows/ExeBaseAddress.h"
-#include "../../Windows/Input/RawInput.h"
 #include "../../Windows/Message.h"
 #include "../../Windows/ScreenDim.h"
-#include "../../Windows/WinAPI/Dwmapi.h"
 #include "../../Windows/Window.h"
 #include "../../Windows/WindowClass.h"
-#include "../../Windows/WinSock2_NoMinMax.h"
-#include "Direct2D/D2DGraphics.h"
-
-template<class Input = RawInput<>, class Graphics = Direct2D::Graphics>
+#include "../../Windows/Windows_NoMinMax.h"
+template<class Input, class Graphics>
 struct Overlay
 {
 	NO_COPY_MOVE(Overlay)
@@ -29,7 +24,6 @@ private:
 	Windows::Window m_window;
 	Windows::WindowStyle m_windowStyle;
 	Windows::WindowStyleEx m_windowStyleEx;
-	String16 m_windowTitle;
 	Windows::WindowClassEx m_class;
 	NO_UNIQUE_ADDRESS Input m_input;
 	NO_UNIQUE_ADDRESS Graphics m_graphics;
@@ -37,26 +31,17 @@ private:
 	//Windows::Window m_targetWindow{};
 
 	bool m_resize{};
+	bool m_move{};
 	bool m_show{ true };
 
-	INLINE bool initWindow()noexcept
+	INLINE bool initWindow($StringOf<c16> auto&& windowTitle)noexcept
 	{
 		if (!m_class.reg())
 			return false;
-#if 1
-		m_window = Windows::Window::create(m_windowStyleEx, m_windowStyle, m_class.name(), m_windowTitle, m_pos, m_size);
-#else
-		RECT rect{ 0,0, static_cast<long>(m_size[0]),static_cast<long>(m_size[1]) };
-		User32::AdjustWindowRectEx(&rect, UNDERLYING(m_windowStyle), false, UNDERLYING(m_windowStyleEx));
-		m_window = Windows::Window::create(m_windowStyleEx, m_windowStyle, m_class.name(), m_windowTitle, m_pos, { rect.right - rect.left,rect.bottom - rect.top });
-#endif
+		m_window = Windows::Window::create(m_windowStyleEx, m_windowStyle, m_class.name(), windowTitle, m_pos, m_size);
 		if (!m_window)
 			return false;
-		Win32u::NtUserSetLayeredWindowAttributes(m_window.handle(), RGB(0, 0, 0), 255, LWA_ALPHA);
-		static constexpr MARGINS margin{ -1,0,0,0 };
-		Dwmapi::DwmExtendFrameIntoClientArea(m_window.handle(), &margin);
-		//show();
-		return true;
+		return Graphics::initWindow(m_window);
 	}
 public:
 
@@ -71,15 +56,14 @@ public:
 		m_window{},
 		m_windowStyle{ windowStyle },
 		m_windowStyleEx{ windowStyleEx },
-		m_windowTitle{ MOV(windowTitle) },
 		m_class{ MOV(className), NTDLL::NtdllDefWindowProc_W.address() },//[](HWND, u32, WPARAM, LPARAM)->LRESULT {return 1; }
-		m_input{ [this] LAMBDA_INLINE {if (!initWindow()) CRASH(); return m_window.handle(); }() },//TODO
+		m_input{ [&] LAMBDA_INLINE {if (!initWindow(FWD(windowTitle))) CRASH(); return m_window.handle(); }() },//TODO
 		m_graphics{ m_window.handle(),m_size }
 	{}
 
 	INLINE Overlay(
 		const Math::Vector2<i32>& size = Windows::getFirstScreenSize(),
-		Windows::WindowStyleEx initStyleEx = Windows::WindowStyleEx::layered | Windows::WindowStyleEx::transparent | Windows::WindowStyleEx::noactivate | Windows::WindowStyleEx::topmost)noexcept :
+		Windows::WindowStyleEx initStyleEx = Graphics::defaultStyleEx)noexcept :
 		Overlay{ size, FixedString{L""},Windows::WindowStyle::popup, initStyleEx, randString16<8, 16>() }
 	{}
 
@@ -115,9 +99,16 @@ public:
 
 	INLINE void resize(const Math::Vector2<u32>& size, const Math::Vector2<i32>& position)noexcept
 	{
-		m_resize = true;
-		m_size = size;
-		m_pos = position;
+		if (m_size != size)
+		{
+			m_resize = true;
+			m_size = size;
+		}
+		if (m_pos != position)
+		{
+			m_move = true;
+			m_pos = position;
+		}
 	}
 	INLINE const Math::Vector2<u32>& size()const noexcept { return m_size; }
 	INLINE void prepareFrame()noexcept
@@ -205,11 +196,17 @@ private:
 
 	INLINE void resizeImpl()noexcept
 	{
-		if (m_resize)
+		if (m_resize) [[unlikely]]
 		{
 			m_graphics.resize(m_size);
-			m_window.move(m_pos, m_size);
+			m_window.move(m_pos, m_size, false);
 			m_resize = false;
+			m_move = false;
+		}
+		else if (m_move) [[unlikely]]
+		{
+			m_window.setPosition(m_pos);
+			m_move = false;
 		}
 	}
 };

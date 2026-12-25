@@ -1,6 +1,5 @@
 #pragma once
-
-#include "D2DHwndRenderTarget.h"
+#include "HwndRenderTarget.h"
 namespace Direct2D
 {
 	struct Layer

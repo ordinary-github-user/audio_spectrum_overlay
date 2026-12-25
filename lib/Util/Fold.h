@@ -14,7 +14,7 @@ namespace Fold
 
 	template<class T, T...I>INLINE constexpr auto comma_impl     (auto&& action, std::integer_sequence<T, I...>)noexcept { return(..., action(IV<I>)); }
 	template<class T, T...I>INLINE constexpr auto binary_or_impl (auto&& action, std::integer_sequence<T, I...>)noexcept { return(...| action(IV<I>)); }
-	template<class T, T...I>INLINE constexpr auto binary_and_impl(auto&& action, std::integer_sequence<T, I...>)noexcept { return(...| action(IV<I>)); }
+	template<class T, T...I>INLINE constexpr auto binary_and_impl(auto&& action, std::integer_sequence<T, I...>)noexcept { return(...& action(IV<I>)); }
 	template<class T, T...I>INLINE constexpr auto all_impl       (auto&& action, std::integer_sequence<T, I...>)noexcept { return(...&&action(IV<I>)); }
 	template<class T, T...I>INLINE constexpr auto any_impl       (auto&& action, std::integer_sequence<T, I...>)noexcept { return(...||action(IV<I>)); }
 	template<class T, T...I>INLINE constexpr auto product_impl   (auto&& action, std::integer_sequence<T, I...>)noexcept { return(...* action(IV<I>)); }

@@ -1,7 +1,7 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <immintrin.h>
-#include "Algorithm/Sort.h"
 #include "Assert.h"
 #include "Bits.h"
 #include "ByteConcat.h"
@@ -233,7 +233,7 @@ namespace Strcmp
 					result.push_back(pEntry->lastChoice);
 					pEntry = dp + pEntry->lastChoice.offset;
 				}
-				Algo::sort(result,[](const CmpEntry<Index>& l, const CmpEntry<Index>& r) static
+				std::sort(result.begin(), result.end() ,[](const CmpEntry<Index>& l, const CmpEntry<Index>& r) static
 				{
 					if (!l.simd() && r.simd())return true;
 					if (l.simd() && !r.simd())return false;

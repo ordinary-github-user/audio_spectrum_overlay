@@ -2,6 +2,7 @@
 #include "../../Util/BasicTypes.h"
 #include "../../Util/Compact.h"
 #include "../../Util/Compiler.h"
+#include "../../Util/Constant.h"
 #include "../../Util/DataStructures/BytePatternImpl.h"
 #include "../../Util/DataStructures/FixedStringImpl.h"
 #include "../MappedPeView.h"
@@ -70,19 +71,26 @@ namespace Windows
 	requires(dll == "ntdll" || dll == "win32u")
 	[[nodiscard]] INLINE u32 ssn(const void* p, MappedPeView pe)noexcept
 	{
-		static constexpr auto prefix{ (dll == "ntdll") ? FixedString{"Zw"} : FixedString{"Nt"}};
 		static constexpr auto base{ compact<(dll == "ntdll") ? 0 : 0x1000> };
+		static constexpr auto prefix{ (dll == "ntdll") ? FixedString{"Zw"} : FixedString{"Nt"}};
+		static constexpr auto prefix_match{[]<usize...I>(std::index_sequence<I...>)static consteval
+		{
+			return [](const c8* p)STATIC_LAMBDA_INLINE
+			{
+				return (... && (p[I] == constant<prefix[I]>));
+			};
+		}(std::make_index_sequence<prefix.size()>{})};
 		u32 position{};
-		pe.exports([&](const void* addr, StringView8 name) LAMBDA_INLINE
+		pe.exports([&](const void* addr, const c8* name)LAMBDA_INLINE
 		{
 			if constexpr (dll == "ntdll")
 			{
-				if (addr < p && name.starts_with<prefix>())
+				if (addr < p && prefix_match(name))
 					++position;
 			}
 			else
 			{
-				if (addr < p && name.starts_with<prefix>() && !is_win32u_fake_syscall(addr))
+				if (addr < p && prefix_match(name) && !is_win32u_fake_syscall(addr))
 					++position;
 			}
 		});
@@ -124,7 +132,7 @@ namespace Windows
 				(
 					byte_pattern_simd_preload<"B8 ? ? ? ? BA ? ? ? ? FF D2 C2 ? ?">.match((const u8*)p) ||
 					byte_pattern_simd_preload<"B8 ? ? ? ? BA ? ? ? ? FF D2 C3">.match((const u8*)p) ||
-					byte_pattern_simd_preload<"B8 ? ? ? ? E8 00 00 00 00 5A 80 7A 14 4B 75 0E 64 FF 15 C0 00 00 00 C2 14 00 ? ? ? ? BA ? ? ? ? FF D2 C2 ? ?">.match((const u8*)p))
+					byte_pattern_simd_preload<"B8 ? ? ? ? E8 00 00 00 00 5A 80 7A ? ? 75 0E 64 FF 15 C0 00 00 00 C2 ? ? ? ? ? ? BA ? ? ? ? FF D2 C2 ? ?">.match((const u8*)p))
 				)) ?
 				*reinterpret_cast<const u32*>((const u8*)p + 1) :
 				idx;

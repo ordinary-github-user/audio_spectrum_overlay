@@ -2,7 +2,7 @@
 #include <d2d1_1.h>
 #include <wrl/client.h>
 #include "../../../Math/Tensor.h"
-#include "D2DFactory.h"
+#include "Factory.h"
 namespace Direct2D
 {
 	struct HwndRenderTarget

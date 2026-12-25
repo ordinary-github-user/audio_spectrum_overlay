@@ -1,6 +1,7 @@
 #pragma once
+#include "../DllCaller.h"
 #include "../Structs/WinStructs.h"
-#include "../Syscall/SyscallCaller.h"
+#include "../Syscall/Caller.h"
 #include "User32.h"//TODO
 
 #if !defined(DISABLE_SYSCALL)
@@ -8,7 +9,6 @@
 #endif
 
 #if DISABLE_SYSCALL
-	#include "../DllCaller.h"
 	#define DEF_WIN32U_SYSCALL(name, ret, ...) DLLCALL_CALLER_CACHED(name,__stdcall,ret __VA_OPT__(,__VA_ARGS__))
 #else
 	#define DEF_WIN32U_SYSCALL(name,ret,...) SYSCALL_CALLER_CACHED(name,win32u,ret __VA_OPT__(,__VA_ARGS__))
@@ -33,7 +33,7 @@ namespace Win32u
 	DEF_WIN32U_SYSCALL(NtUserPeekMessage,BOOL,(PMSG,pMsg),(HWND,hWnd),(u32,MsgFilterMin),(u32,MsgFilterMax),(u32,RemoveMsg),(u32,Unknown));
 	DEF_WIN32U_SYSCALL(NtUserGetMessage,BOOL,(PMSG,pMsg),(HWND,hWnd),(u32,MsgFilterMin),(u32,MsgFilterMax));
 	DEF_WIN32U_SYSCALL(NtUserGetWindowBand,u32,(HWND,hwnd),(Windows::Band*,pBand));
-	DEF_WIN32U_SYSCALL(NtUserSetWindowBand,NtStatus,(HWND,hwnd),(HWND,hwndInsertAfter),(Windows::Band,band));
+	DEF_WIN32U_SYSCALL(NtUserSetWindowBand,BOOL,(HWND,hwnd),(HWND,hwndInsertAfter),(Windows::Band,band));
 	DEF_WIN32U_SYSCALL(NtUserSetWindowDisplayAffinity,BOOL,(HWND,hwnd),(Windows::WindowDisplayAffinity,flag));
 	DEF_WIN32U_SYSCALL(NtUserGetWindowDisplayAffinity,BOOL,(HWND,hwnd),(Windows::WindowDisplayAffinity*,pFlag));
 	DEF_WIN32U_SYSCALL(NtUserGetRawInputDeviceInfo,u32,(HANDLE,hDevice),(u32,uiCommand),(void*,pData),(u32*,pcbSize));

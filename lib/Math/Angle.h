@@ -1,6 +1,5 @@
 ﻿#pragma once
 #include "../Util/Inline.h"
-#include "../Util/Unreachable.h"
 #include "DegreeRadian.h"
 namespace Math
 {
@@ -300,25 +299,29 @@ namespace Math
 	template<class T>constexpr bool isFinite(const Quaternion<T>& q)noexcept { return isFinite(q.w) && isFinite(q.x) && isFinite(q.y) && isFinite(q.z); }
 
 	template<class T>
-	constexpr Quaternion<T> operator*(const Quaternion<T>& lhs, const Quaternion<T>& rhs)noexcept
+	constexpr Quaternion<T> operator*(const Quaternion<T>& l, const Quaternion<T>& r)noexcept
 	{
 		return
 		{
-			lhs.x * rhs.w + lhs.w * rhs.x + lhs.z * rhs.y - lhs.y * rhs.z,
-			lhs.y * rhs.w - lhs.z * rhs.x + lhs.w * rhs.y + lhs.x * rhs.z,
-			lhs.z * rhs.w + lhs.y * rhs.x - lhs.x * rhs.y + lhs.w * rhs.z,
-			lhs.w * rhs.w - lhs.x * rhs.x - lhs.y * rhs.y - lhs.z * rhs.z
+			l.x * r.w + l.w * r.x + l.z * r.y - l.y * r.z,
+			l.y * r.w - l.z * r.x + l.w * r.y + l.x * r.z,
+			l.z * r.w + l.y * r.x - l.x * r.y + l.w * r.z,
+			l.w * r.w - l.x * r.x - l.y * r.y - l.z * r.z
 		};
 	}
 
 	template<class T>
-	constexpr Quaternion<T>& operator*=(Quaternion<T>& lhs, const Quaternion<T>& rhs)noexcept
+	constexpr Quaternion<T>& operator*=(Quaternion<T>& l, const Quaternion<T>& r)noexcept
 	{
-		lhs.x = lhs.x * rhs.w + lhs.w * rhs.x + lhs.z * rhs.y - lhs.y * rhs.z;
-		lhs.y = lhs.y * rhs.w - lhs.z * rhs.x + lhs.w * rhs.y + lhs.x * rhs.z;
-		lhs.z = lhs.z * rhs.w + lhs.y * rhs.x - lhs.x * rhs.y + lhs.w * rhs.z;
-		lhs.w = lhs.w * rhs.w - lhs.x * rhs.x - lhs.y * rhs.y - lhs.z * rhs.z;
-		return lhs;
+		const T x{ l.x * r.w + l.w * r.x + l.z * r.y - l.y * r.z };
+		const T y{ l.y * r.w - l.z * r.x + l.w * r.y + l.x * r.z };
+		const T z{ l.z * r.w + l.y * r.x - l.x * r.y + l.w * r.z };
+		const T w{ l.w * r.w - l.x * r.x - l.y * r.y - l.z * r.z };
+		l.x = x;
+		l.y = y;
+		l.z = z;
+		l.w = w;
+		return l;
 	}
 
 	template<class T>

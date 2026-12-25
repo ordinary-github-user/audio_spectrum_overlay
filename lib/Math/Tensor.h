@@ -9,7 +9,6 @@
 #include "../Util/DataStructures/OptionalImpl.h"
 #include "../Util/ElementAt.h"
 #include "../Util/Fold.h"
-#include "../Util/Identity.h"
 #include "../Util/Inline.h"
 #include "../Util/Iota.h"
 #include "../Util/Macro/If.h"
@@ -213,8 +212,8 @@ namespace Math
 	{
 		using Element = std::remove_pointer_t<decltype([]static
 		{
-			if constexpr (sizeof...(Ns) == 0)return Identity<T*>{};
-			else return Identity<Tensor<T, Ns...>*>{};
+			if constexpr (sizeof...(Ns) == 0)return static_cast<T*>(nullptr);
+			else return static_cast<Tensor<T, Ns...>*>(nullptr);
 		}())>;
 		using Index = Compact<N>;
 		Element m_data[N];
@@ -225,12 +224,14 @@ namespace Math
 		template<class Self>constexpr LikePtr<Self, Element> begin(this Self&& self)noexcept { return &self.m_data[0]; }
 		template<class Self>constexpr LikePtr<Self, Element> end(this Self&& self)noexcept { return &self.m_data[N]; }
 		template<class Self>constexpr Like<Self, Element> operator[](this Self&& self, Index index)noexcept { return static_cast<Like<Self, Element>>(FWD(self).m_data[index]); }
+	#if !MSVC//msvc bug
 		template<class Self>
-		constexpr Like<Self, T> operator[](this Self&& self, Index index0, Identity<Index, Ns>...indexes)noexcept
+		constexpr Like<Self, T> operator[](this Self&& self, Index index0, Compact<Ns>...indexes)noexcept
 		requires(sizeof...(Ns) != 0)
 		{
 			return (FWD(self)[index0] | ... | TensorIndex{ indexes });
 		}
+	#endif
 
 		constexpr Tensor operator-()const noexcept { static constexpr auto [...I] { iota<N> }; return { -m_data[compact<I>]... }; }
 		//constexpr Tensor operator+()const noexcept { static constexpr auto [...I] { iota<N> }; return { +m_data[compact<I>]... }; }
@@ -573,8 +574,8 @@ namespace Math
 	{
 		using Element = std::remove_pointer_t<decltype([]static
 		{
-			if constexpr (sizeof...(Ns) == 0)return Identity<T*>{};
-			else return Identity<Tensor<T, Ns...>*>{};
+			if constexpr (sizeof...(Ns) == 0)return static_cast<T*>(nullptr);
+			else return static_cast<Tensor<T, Ns...>*>(nullptr);
 		}())>;
 		using Index = Compact<N>;
 		Element m_data[N];
@@ -585,12 +586,14 @@ namespace Math
 		template<class Self>constexpr LikePtr<Self, Element> begin(this Self&& self)noexcept { return &self.m_data[0]; }
 		template<class Self>constexpr LikePtr<Self, Element> end(this Self&& self)noexcept { return &self.m_data[N]; }
 		template<class Self>constexpr Like<Self, Element> operator[](this Self&& self, Index index)noexcept { return static_cast<Like<Self, Element>>(FWD(self).m_data[index]); }
+	#if !MSVC//msvc bug
 		template<class Self>
-		constexpr Like<Self, T> operator[](this Self&& self, Index index0, Identity<Index, Ns>...indexes)noexcept
+		constexpr Like<Self, T> operator[](this Self&& self, Index index0, Compact<Ns>...indexes)noexcept
 		requires(sizeof...(Ns) != 0)
 		{
 			return (FWD(self)[index0] | ... | TensorIndex{ indexes });
 		}
+	#endif
 
 		constexpr TensorImpl operator-()const noexcept { return { -m_data[I]... }; }
 		//constexpr TensorImpl operator+()const noexcept { return { +m_data[I]... }; }
@@ -1043,8 +1046,10 @@ namespace details::TensorTests
 #else
 	STATIC_ASSERT(Tensor<i32, 3>{1, 2, 3}[1] == 2);
 #endif
+#if !MSVC//msvc bug
 	STATIC_ASSERT(Tensor<i32, 2, 3>{{{1, 2, 3}, { 4, 5, 6 }}}[1, 2] == 6);
 	STATIC_ASSERT(Tensor<i32, 2, 2, 3>{{{{{ 1, 2, 3}, { 4,  5,  6 }}}, { {{ 7,  8,  9}, {10, 11, 12}} }}}[1, 0, 2] == 9);
+#endif
 	//reshape
 	STATIC_ASSERT(reshape<2>(Tensor<i32, 3>{1, 2, 3}) == Tensor<i32, 2>{1, 2});
 	STATIC_ASSERT(reshape<4>(Tensor<i32, 3>{1, 2, 3}) == Tensor<i32, 4>{1, 2, 3, 0});

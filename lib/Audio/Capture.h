@@ -2,7 +2,6 @@
 #include <Audioclient.h>
 #include <mmdeviceapi.h>
 #include <Propsys.h>//IPropertyStore
-#include <Propvarutil.h>
 #include <SDKDDKVer.h>
 #include "../Util/BasicTypes.h"
 #include "../Util/Compiler.h"
@@ -311,15 +310,6 @@ public:
 			Windows::COM::uninit();
 		}
 	}
-	//INLINE void reset()noexcept
-	//{
-	//	this->~AudioCapture();
-	//	m_pEnumerator = {};
-	//	m_pDevice = {};
-	//	m_pAudioClient = {};
-	//	m_pCaptureClient = {};
-	//	m_pWaveFormatEx = {};
-	//}
 	INLINE bool initialized()const noexcept
 	{
 		return m_pEnumerator
@@ -355,8 +345,7 @@ public:
 		IPropertyStore* properties;
 		if (FAILED(m_pDevice->OpenPropertyStore(STGM_READ, &properties)))
 			return result;
-		PROPVARIANT value;
-		PropVariantInit(&value);
+		PROPVARIANT value{};
 		if (SUCCEEDED(properties->GetValue(device_friendly_name, &value)) && value.vt == VT_LPWSTR && value.pwszVal)
 			result.unchecked_emplace(StringView16{ value.pwszVal });
 		Combase::PropVariantClear(&value);

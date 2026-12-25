@@ -11,7 +11,7 @@
 #include "../Util/Reference.h"
 #include "Structs/PeStructs.h"
 #include "TibTebPeb.h"
-#include "WinSock2_NoMinMax.h"
+#include "Windows_NoMinMax.h"
 namespace Windows
 {
 	struct MappedPeView

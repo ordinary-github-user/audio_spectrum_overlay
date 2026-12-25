@@ -59,7 +59,7 @@ template<class T>concept $StaticKeyBind = details::is_static_keybind<std::remove
 template<class T>concept $DynamicKeyBind = details::is_dynamic_keybind<std::remove_cvref_t<T>>;
 
 template<auto is_pressed, $NotCvref...binds>
-requires(sizeof...(binds) > 0 && all_unique<binds::name...> && (...&&$Sig<decltype(is_pressed), bool(const typename binds::Key)>))
+requires(sizeof...(binds) > 0 && unique_values<binds::name...> && (...&&$Sig<decltype(is_pressed), bool(const typename binds::Key)>))
 struct KeyStates
 {
 private:

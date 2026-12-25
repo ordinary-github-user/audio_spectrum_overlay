@@ -2,5 +2,5 @@
 #if !defined(NOMINMAX)
 	#define NOMINMAX
 #endif
-#include <WinSock2.h>
+#include <Windows.h>
 #include <winternl.h>//CLIENT_ID

@@ -10,10 +10,10 @@
 #include "../Util/Enum.h"
 #include "../Util/Truncate.h"
 #include "ExeBaseAddress.h"
-#include "NtStatus.h"
+#include "NtStatusImpl.h"
 #include "WinAPI/User32.h"
 #include "WinAPI/Win32u.h"
-#include "WinSock2_NoMinMax.h"
+#include "Windows_NoMinMax.h"
 
 //constexpr bool operator==(const RECT& l, const RECT& r)noexcept
 //{
@@ -134,13 +134,13 @@ namespace Windows
 			return result;
 		}
 
-		NtStatus setBand(Band band)const noexcept { return Win32u::NtUserSetWindowBand(m_handle, HWND_TOPMOST, band); }
+		BOOL setBand(Band band)const noexcept { return Win32u::NtUserSetWindowBand(m_handle, HWND_TOPMOST, band); }
 
 		WNDPROC pMsgProc()const noexcept { return reinterpret_cast<WNDPROC>(User32::GetWindowLongPtrW(m_handle, /*GWL_WNDPROC*/-4)); }
 
 		bool setStyle(WindowStyle v) const noexcept { return User32::SetWindowLongPtrW(m_handle, GWL_STYLE, UNDERLYING(v)) != 0; }
 		bool setStyleEx(WindowStyleEx v) const noexcept { return User32::SetWindowLongPtrW(m_handle, GWL_EXSTYLE, UNDERLYING(v)) != 0; }
-		isize setWndProc(isize wndproc)const noexcept {return User32::SetWindowLongPtrW(m_handle, /*GWL_WNDPROC*/(-4), wndproc) != 0;}
+		isize setWndProc(isize wndproc)const noexcept {return User32::SetWindowLongPtrW(m_handle, /*GWL_WNDPROC*/-4, wndproc);}
 		isize setWndProc(WNDPROC wndproc)const noexcept {return setWndProc(reinterpret_cast<isize>(wndproc)); }
 
 		HWND parent()const noexcept { return truncate<HWND>(User32::GetWindowLongPtrW(m_handle, GWLP_HWNDPARENT)); }

@@ -1,9 +1,11 @@
 #pragma once
+#if !defined(NOMINMAX)
+	#define NOMINMAX
+#endif
 #include <D2D1.h>
 #include "../../Util/Run.h"
 #include "../DllCaller.h"
 #include "../LoadLibrary.h"
-#include "../WinSock2_NoMinMax.h"
 #include "SetDefaultDllSearchPath.h"
 #pragma comment(lib, "d2d1.lib")
 #pragma comment(lib, "dxguid")

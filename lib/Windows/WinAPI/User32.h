@@ -2,7 +2,7 @@
 #include "../../Util/Run.h"
 #include "../DllCaller.h"
 #include "../LoadLibrary.h"
-#include "../WinSock2_NoMinMax.h"
+#include "../Windows_NoMinMax.h"
 #include "SetDefaultDllSearchPath.h"
 namespace User32
 {
@@ -16,7 +16,7 @@ namespace User32
 	//DllCaller AdjustWindowRectEx{ dllCaller<Stateful, BOOL(__stdcall*)(RECT* lpRect,u32 dwStyle,BOOL bMenu,u32 dwExStyle)>(TS("AdjustWindowRectEx")) };
 	//DllCaller CreateWindowExW{ dllCaller<Stateful, HWND(__stdcall*)(u32 dwExStyle,const c16* lpClassName,const c16* lpWindowName,u32 dwStyle,int X,int Y,int nWidth,int nHeight,HWND hWndParent,HMENU hMenu,HINSTANCE hInstance,void* lpParam)>(TS("CreateWindowExW")) };
 
-	DLLCALL_CALLER_CACHED(ClientToScreen		,__stdcall, HWND,(HWND,hWnd),(POINT*,pPoint));
+	DLLCALL_CALLER_CACHED(ClientToScreen		,__stdcall, BOOL,(HWND,hWnd),(POINT*,pPoint));
 	DLLCALL_CALLER_CACHED(GetWindow				,__stdcall, HWND,(HWND,hWnd),(u32,uCmd));
 	DLLCALL_CALLER_CACHED(GetSystemMetrics		,__stdcall, int,(int,nIndex));
 	DLLCALL_CALLER_CACHED(GetClientRect			,__stdcall, BOOL,(HWND,hWnd),(RECT*,lpRect));
@@ -29,11 +29,6 @@ namespace User32
 	DLLCALL_CALLER_CACHED(UnregisterClassW		,__stdcall, BOOL,(const c16*,lpClassName),(HINSTANCE,hInstance));
 	DLLCALL_CALLER_CACHED(RegisterClassExW		,__stdcall, ATOM,(const WNDCLASSEXW*,Arg1));
 	DLLCALL_CALLER_CACHED(CreateWindowInBand	,__stdcall, HWND,(u32,dwExStyle),(const c16*,lpClassName),(const c16*,lpWindowName),(u32,dwStyle),(int,X),(int,Y),(int,nWidth),(int,nHeight),(HWND,hWndParent),(HMENU,hMenu),(HINSTANCE,hInstance),(void*,lpParam),(Windows::Band,band));
-#if _WIN64
 	DLLCALL_CALLER_CACHED(SetWindowLongPtrW		,__stdcall, isize,(HWND,hWnd),(int,nIndex),(isize,dwNewLong));
 	DLLCALL_CALLER_CACHED(GetWindowLongPtrW		,__stdcall, isize,(HWND,hWnd),(int,nIndex));
-#else
-	DLLCALL_CALLER_CACHED(SetWindowLongPtrW		,__stdcall, LONG,(HWND,hWnd),(int,nIndex),(LONG,dwNewLong));
-	DLLCALL_CALLER_CACHED(GetWindowLongPtrW		,__stdcall, LONG,(HWND,hWnd),(int,nIndex));
-#endif
 };

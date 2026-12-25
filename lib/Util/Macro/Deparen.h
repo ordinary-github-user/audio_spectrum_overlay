@@ -1,8 +1,6 @@
 #pragma once
-//https://stackoverflow.com/a/62984543
-#define DEPAREN(...) ESC(ISH __VA_ARGS__)
-#define ISH(...) ISH __VA_ARGS__
-#define ESC(...) ESC_(__VA_ARGS__)
-#define ESC_(...) VAN ## __VA_ARGS__
-#define VANISH
+#include "Identity.h"
+#include "If.h"
+#include "Parenthesized.h"
+#define DEPAREN(...) IF(PARENTHESIZED(__VA_ARGS__), IDENTITY) __VA_ARGS__
 #define DEPAREN2(...) DEPAREN(DEPAREN(__VA_ARGS__))
